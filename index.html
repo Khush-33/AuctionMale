@@ -2630,7 +2630,7 @@
         const prev = calcSel.value;
         calcSel.innerHTML = '<option value="">Select team...</option>' + S().teams.map(t => {
           const have = S().players.filter(p => p.team === t.id).length;
-          return `<option value="${t.id}">${t.name} — ${have}/7 — ${fmt(teamRem(t))} left</option>`;
+          return `<option value="${t.id}">${t.name} — ${have}/${DEF().squadSize} — ${fmt(teamRem(t))} left</option>`;
         }).join('');
         if (prev) calcSel.value = prev;
         if (prev) calcMaxBid();
@@ -2639,10 +2639,6 @@
       if (!isAdmin) {
         if (!p) { div.innerHTML = `<div style="text-align:center;padding:4rem 1rem;color:var(--muted)"><div style="font-size:3rem;margin-bottom:1rem">⏳</div><div style="font-size:16px">Waiting for next draw...</div></div>${gridHtml}`; return }
         div.innerHTML = `<div class="acard" style="${p.icon ? 'border:1px solid rgba(245,158,11,.3)' : ''}">
-      <div class="acard-photo-area">
-        <img class="acard-photo-img" id="acard-photo-img" referrerpolicy="no-referrer" style="display:none" alt="">
-        <div class="acard-photo-fb" id="acard-photo-fb">${gender === 'female' ? '👩' : '🧑'}</div>
-      </div>
       <div class="acard-info">
         <div style="margin-bottom:8px">${roleBadge(p.role)}${p.icon ? '&nbsp;<span class="badge b-gold">⭐ Icon</span>' : ''}</div>
         <div class="pname">${p.name}</div>
@@ -2652,11 +2648,6 @@
         ${as.sel ? `<div style="margin-top:1rem;padding:8px 16px;background:rgba(34,197,94,0.1);border-radius:var(--radius);display:inline-block;font-size:13px;color:#86efac;font-weight:500">Leading: ${(S().teams.find(t => t.id === as.sel) || {}).name || ''}</div>` : ''}
       </div>
     </div>${gridHtml}`;
-        requestAnimationFrame(() => {
-          const imgEl = document.getElementById('acard-photo-img');
-          const fbEl = document.getElementById('acard-photo-fb');
-          if (imgEl && fbEl) displayPlayerPhoto(p, imgEl, fbEl);
-        });
         return;
       }
 
@@ -2684,10 +2675,6 @@
       </div>
     </div>
     <div class="acard" style="${p.icon ? 'border:1px solid rgba(245,158,11,.3)' : ''}">
-      <div class="acard-photo-area">
-        <img class="acard-photo-img" id="acard-photo-img" referrerpolicy="no-referrer" style="display:none" alt="">
-        <div class="acard-photo-fb" id="acard-photo-fb">${gender === 'female' ? '👩' : '🧑'}</div>
-      </div>
       <div class="acard-info">
         <div style="margin-bottom:8px">${roleBadge(p.role)}${p.icon ? '&nbsp;<span class="badge b-gold">⭐ Icon</span>' : ''}</div>
         <div class="pname">${p.name}</div>
@@ -2719,11 +2706,6 @@
       <button class="btn btn-s" onclick="sellPlayer()" ${!as.sel ? 'disabled' : ''}>✓ Confirm Sale</button>
       <button class="btn btn-d" onclick="skipPlayer()">Skip / Unsold</button>
     </div>${gridHtml}`;
-      requestAnimationFrame(() => {
-        const imgEl = document.getElementById('acard-photo-img');
-        const fbEl = document.getElementById('acard-photo-fb');
-        if (imgEl && fbEl) displayPlayerPhoto(p, imgEl, fbEl);
-      });
     }
 
     function renderLiveView() {

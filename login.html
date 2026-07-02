@@ -267,7 +267,13 @@
       window.location.href = 'index.html?admin=1';
     } catch(e) {
       console.error('Login error:', e);
-      const msg = e?.code === 'auth/user-not-found' ? 'User not found.' : e?.code === 'auth/wrong-password' ? 'Wrong password.' : e?.message || 'Invalid username or password.';
+      let msg = 'Invalid username or password. Please try again.';
+      if (e?.code === 'auth/user-not-found') msg = 'User not found.';
+      else if (e?.code === 'auth/wrong-password') msg = 'Wrong password.';
+      else if (e?.code === 'auth/invalid-credential') msg = 'Wrong password. Please check your password and try again.';
+      else if (e?.code === 'auth/invalid-email') msg = 'Invalid email address.';
+      else if (e?.code === 'auth/too-many-requests') msg = 'Too many failed attempts. Please wait and try again.';
+      else if (e?.code === 'auth/network-request-failed') msg = 'Network error. Please check your connection.';
       showErr(msg);
       btn.disabled = false;
       btn.textContent = 'Sign In';
