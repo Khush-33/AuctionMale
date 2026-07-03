@@ -2514,22 +2514,22 @@
       const f = S().players.filter(p => (!search || p.name.toLowerCase().includes(search)) && (!role || p.role === role) && (!status || (status === 'sold' ? !!p.team : !p.team)) && (!icon || (icon === 'icon' ? p.icon : !p.icon)));
       tb.innerHTML = f.map(p => {
         const t = S().teams.find(x => x.id === p.team);
-        // For non-admin: entire row is clickable to show player card
-        const rowClick = !isAdmin ? `onclick="showPlayerCard(${p.id})" style="cursor:pointer;${p.icon ? 'background:rgba(245,158,11,0.03)' : ''}"` : p.icon ? `style="background:rgba(245,158,11,0.03)"` : ''
+        // Entire row is clickable for both admin and viewer to show player card
+        const rowClick = `onclick="showPlayerCard(${p.id})" style="cursor:pointer;${p.icon ? 'background:rgba(245,158,11,0.03)' : ''}"`
         return `<tr ${rowClick}>
       <td style="color:var(--muted)">${p.id}</td><td style="font-weight:500;white-space:normal">${p.name}</td>
       <td>${p.age}</td><td>${roleBadge(p.role)}</td><td>${iconBadge(p)}</td><td>${fmt(effBase(p))}</td>
       <td>${p.team ? '<span style="color:var(--green);font-size:12px">Sold</span>' : '<span style="color:#f97316;font-size:12px">Unsold</span>'}</td>
       <td>${p.soldPrice ? fmt(p.soldPrice) : '-'}</td><td style="white-space:normal">${t ? t.name : '-'}</td>
-      ${isAdmin ? `<td><div style="display:flex;gap:3px;flex-wrap:wrap">
+      ${isAdmin ? `<td><div style="display:flex;gap:3px;flex-wrap:wrap" onclick="event.stopPropagation()">
         <button class="btn" style="padding:3px 7px;font-size:11px" onclick="editPlayer(${p.id})">Edit</button>
         <button class="btn ${p.icon ? 'btn-gold' : ''}" style="padding:3px 7px;font-size:11px" onclick="toggleIcon(${p.id})">${p.icon ? '★' : '☆'}</button>
         ${p.team ? `<button class="btn btn-d" style="padding:3px 7px;font-size:11px" onclick="unsellPlayer(${p.id})">Unsell</button>` : `<button class="btn btn-s" style="padding:3px 7px;font-size:11px" onclick="quickSell(${p.id})">Sell</button>`}
       </div></td>`: '<td></td>'}
     </tr>`;
       }).join('');
-      // Add hint for non-admin viewers
-      if (!isAdmin && f.length > 0) {
+      // Add hint for all users
+      if (f.length > 0) {
         const hint = document.getElementById('playersTapHint');
         if (!hint) {
           const hintEl = document.createElement('div');
