@@ -2631,6 +2631,7 @@
     const TOURNAMENT_STATS = { male: {}, female: {} };
     let _lastShownStampTs = 0;
     let _stampHideTimer = null;
+    let _lvActiveStamp = null;
 
     // shorthand — current state
     const S = () => STATE[gender];
@@ -3182,14 +3183,18 @@
 
       const as = S().auctionState;
       checkLiveStamp(as);
-      const stampActive = !!(as.lastStamp && as.lastStamp.playerId && (Date.now() - as.lastStamp.ts < 1500));
-      const holdStamp = stampActive && !as.currentId;
+      const now = Date.now();
+      if (_lvActiveStamp && now >= _lvActiveStamp.until) _lvActiveStamp = null;
+      const holdStamp = !!(_lvActiveStamp && !as.currentId && now < _lvActiveStamp.until);
       const p = as.currentId
         ? S().players.find(x => x.id === as.currentId)
-        : (holdStamp ? S().players.find(x => x.id === as.lastStamp.playerId) : null);
+        : (holdStamp ? S().players.find(x => x.id === _lvActiveStamp.playerId) : null);
       if (holdStamp) {
         clearTimeout(window._lvHoldTimer);
-        window._lvHoldTimer = setTimeout(() => { renderLiveView(); }, Math.max(50, 1520 - (Date.now() - as.lastStamp.ts)));
+        window._lvHoldTimer = setTimeout(() => {
+          if (_lvActiveStamp && Date.now() >= _lvActiveStamp.until) _lvActiveStamp = null;
+          renderLiveView();
+        }, Math.max(50, _lvActiveStamp.until - now + 20));
       }
 
       const lvPhoto = document.getElementById('lv-photo');
@@ -3243,9 +3248,9 @@
       // Bidding info (or final Sold/Unsold snapshot during 1.5s stamp hold)
       if (bidBox) {
         bidBox.style.display = 'flex';
-        const bid = holdStamp ? (as.lastStamp.bid || p.soldPrice || effBase(p)) : (as.bid || effBase(p));
+        const bid = holdStamp ? (_lvActiveStamp.bid || p.soldPrice || effBase(p)) : (as.bid || effBase(p));
         const selT = holdStamp
-          ? (as.lastStamp.type === 'sold' ? { name: as.lastStamp.teamName } : null)
+          ? (_lvActiveStamp.type === 'sold' ? { name: _lvActiveStamp.teamName } : null)
           : S().teams.find(t => t.id === as.sel);
 
         const bidValEl = document.getElementById('lv-bid-val');
@@ -3253,7 +3258,7 @@
         bidValEl.style.color = p.icon ? 'var(--gold)' : (gender === 'female' ? 'var(--f-accent2)' : 'var(--m-accent2)');
 
         const bidTeamEl = document.getElementById('lv-bid-team');
-        if (holdStamp && as.lastStamp.type === 'unsold') {
+        if (holdStamp && _lvActiveStamp.type === 'unsold') {
           bidTeamEl.innerHTML = '<span style="color:#15803d;background:#dcfce7;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;vertical-align:middle">UNSOLD</span>';
         } else if (selT) {
           const lbl = holdStamp ? 'SOLD TO' : 'Leading';
@@ -3293,12 +3298,24 @@
       S().auctionState.sel = S().auctionState.sel === id ? null : id; saveToFirestore(); renderAuction(); renderLiveView();
     };
     function checkLiveStamp(as) {
+      const liveEl = document.getElementById('liveView');
+      const liveOpen = !!(liveEl && liveEl.classList.contains('on'));
+      const ov = document.getElementById('auctionStampOverlay');
+      if (!liveOpen) {
+        if (ov && ov.classList.contains('show')) ov.classList.remove('show');
+        return;
+      }
+      if (as && as.currentId && _lvActiveStamp && as.currentId !== _lvActiveStamp.playerId) {
+        _lvActiveStamp = null;
+        clearTimeout(_stampHideTimer);
+        if (ov) ov.classList.remove('show');
+      }
       if (!as || !as.lastStamp || !as.lastStamp.ts) return;
-      if (as.lastStamp.ts <= _lastShownStampTs) return;
-      if (Date.now() - as.lastStamp.ts > 1500) return;
-      const aucOpen = !!(document.getElementById('liveView') && document.getElementById('liveView').classList.contains('on'));
-      if (!aucOpen) return;
-      showAuctionStamp(as.lastStamp.type, as.lastStamp.sub || '', as.lastStamp.ts);
+      const stampKey = String(as.lastStamp.ts) + '|' + (as.lastStamp.playerId || '') + '|' + (as.lastStamp.type || '');
+      if (stampKey === _lastShownStampTs) return;
+      if (Math.abs(Date.now() - as.lastStamp.ts) > 5000) return;
+      _lvActiveStamp = { ...as.lastStamp, until: Date.now() + 1500 };
+      showAuctionStamp(as.lastStamp.type, as.lastStamp.sub || '', stampKey);
     }
 
     function launchPartyPoppers() {
@@ -3363,6 +3380,8 @@
     }
 
     function showAuctionStamp(type, subText, ts = Date.now()) {
+      const liveEl = document.getElementById('liveView');
+      if (!liveEl || !liveEl.classList.contains('on')) return;
       _lastShownStampTs = ts;
       const ov = document.getElementById('auctionStampOverlay');
       const box = document.getElementById('auctionStampBox');
@@ -3377,8 +3396,7 @@
       ov.classList.add('show');
       if (type === 'sold') launchPartyPoppers();
       clearTimeout(_stampHideTimer);
-      const waitMs = Math.max(200, 1500 - (Date.now() - ts));
-      _stampHideTimer = setTimeout(() => { ov.classList.remove('show'); }, waitMs);
+      _stampHideTimer = setTimeout(() => { ov.classList.remove('show'); }, 1500);
     }
 
     window.sellPlayer = async () => {
@@ -3393,9 +3411,9 @@
       S().players[i].soldPrice = bid; S().players[i].team = as.sel;
       as.lastStamp = { type: 'sold', playerId: p.id, teamName: t.name, bid, sub: stampSub, ts: Date.now() };
       as.currentId = null; as.bid = 0; as.sel = null;
+      renderAll();
       await saveToFirestore();
       showMsg(p.name + ' sold to ' + t.name + ' for ' + fmt(bid) + '!', 'ok');
-      renderAll();
     };
     window.skipPlayer = () => {
       if (!isAdmin) return;
@@ -3480,7 +3498,14 @@
     };
     window.closeSpotlight = () => document.getElementById('spotlight').classList.remove('on');
     window.openLiveView = () => { document.getElementById('liveView').classList.add('on'); renderLiveView(); };
-    window.closeLiveView = () => document.getElementById('liveView').classList.remove('on');
+    window.closeLiveView = () => {
+      document.getElementById('liveView').classList.remove('on');
+      _lvActiveStamp = null;
+      clearTimeout(window._lvHoldTimer);
+      clearTimeout(_stampHideTimer);
+      const ov = document.getElementById('auctionStampOverlay');
+      if (ov) ov.classList.remove('show');
+    };
 
     // ── Player Card for non-admin viewers ──
     window.showPlayerCard = async (id) => {
