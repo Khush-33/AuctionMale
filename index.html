@@ -1696,7 +1696,7 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      z-index: 9400;
+      z-index: 10050;
       padding: 1rem;
     }
     .auction-stamp-overlay.show { display: flex; }
@@ -1748,7 +1748,7 @@
       width: 100vw;
       height: 100vh;
       pointer-events: none;
-      z-index: 9450;
+      z-index: 10060;
       display: none;
     }
 
@@ -3266,8 +3266,7 @@
       if (!p) { showMsg('Not found', 'err'); return }
       if (p.team) { showMsg(p.name + ' already sold!', 'err'); return }
       const as = S().auctionState;
-      checkLiveStamp(as);
-      as.currentId = id; as.bid = effBase(p); as.sel = null;
+      as.currentId = id; as.bid = effBase(p); as.sel = null; delete as.lastStamp;
       if (!as.drawn.includes(id)) as.drawn.push(id);
       saveToFirestore(); renderAuction(); renderLiveView();
     };
@@ -3482,7 +3481,7 @@
       document.getElementById('spotlight').classList.add('on');
     };
     window.closeSpotlight = () => document.getElementById('spotlight').classList.remove('on');
-    window.openLiveView = () => { renderLiveView(); document.getElementById('liveView').classList.add('on'); };
+    window.openLiveView = () => { document.getElementById('liveView').classList.add('on'); renderLiveView(); };
     window.closeLiveView = () => document.getElementById('liveView').classList.remove('on');
 
     // ── Player Card for non-admin viewers ──
