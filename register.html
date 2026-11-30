@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanderao Premier League Season 6 — Player Registration</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fff7c8;
+    --card: #ffffff;
+    --ink: #231c2e;
+    --border: rgba(35,28,46,0.16);
+    --accent: #7dd3fc;
+    --mint: #b8f7c8;
+    --gold: #ffe97f;
+    --peach: #ffd1ba;
+    --pink: #f9a8d4;
+    --text: #231c2e;
+    --muted: #5d5570;
+    --shadow-card: 4px 4px 0px #231c2e;
+    --shadow-btn: 2.5px 2.5px 0px #231c2e;
+  }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    background: var(--bg);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem 2.5rem;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(35,28,46,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(35,28,46,0.035) 1px, transparent 1px);
+    background-size: 42px 42px;
+    pointer-events: none;
+  }
+  .bg-glow {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    transition: background 0.35s ease;
+    background:
+      linear-gradient(128deg, rgba(176,247,200,0.82) 0%, rgba(176,247,200,0.82) 28%, transparent 28.15%),
+      linear-gradient(308deg, rgba(186,230,253,0.82) 0%, rgba(186,230,253,0.82) 25%, transparent 25.15%),
+      linear-gradient(38deg, rgba(254,215,186,0.62) 0%, rgba(254,215,186,0.62) 15%, transparent 15.15%);
+  }
+  .bg-glow.female {
+    background:
+      linear-gradient(128deg, rgba(251,207,232,0.86) 0%, rgba(251,207,232,0.86) 28%, transparent 28.15%),
+      linear-gradient(308deg, rgba(187,247,208,0.78) 0%, rgba(187,247,208,0.78) 25%, transparent 25.15%),
+      linear-gradient(38deg, rgba(233,213,255,0.72) 0%, rgba(233,213,255,0.72) 15%, transparent 15.15%);
+  }
+
+  .wrap {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 500px;
+    animation: fadeUp 0.4s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .top-links {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    gap: 8px;
+  }
+  .top-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform .15s cubic-bezier(.34,1.56,.64,1), background .15s;
+  }
+  .top-pill:hover {
+    background: var(--gold);
+    transform: translate(-1px, -1px) rotate(-1deg);
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 1.25rem;
+  }
+  .header-icon {
+    font-size: 2.6rem;
+    display: inline-block;
+    animation: bounce 2.3s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-5px) rotate(6deg); }
+  }
+  .header h1 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800;
+    font-size: 1.85rem;
+    line-height: 1.08;
+    transform: skewX(-6deg);
+    margin-top: 0.25rem;
+  }
+  .header .sub-tag {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: var(--mint);
+    border: 1.5px solid var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    box-shadow: 2px 2px 0 var(--ink);
+    transform: rotate(-1.5deg);
+  }
+
+  /* Stepper */
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 1rem;
+  }
+  .step-pill {
+    flex: 1;
+    text-align: center;
+    padding: 6px 4px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    transition: all .18s ease;
+    white-space: nowrap;
+  }
+  .step-pill.active {
+    background: var(--gold);
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    transform: translateY(-1px) rotate(-1deg);
+  }
+  .step-pill.done {
+    background: var(--mint);
+    color: #064e3b;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--ink);
+    border-radius: 18px;
+    padding: 1.65rem 1.5rem;
+    box-shadow: var(--shadow-card);
+    position: relative;
+  }
+
+  .step-panel { display: none; animation: stepIn .22s ease both; }
+  .step-panel.active { display: block; }
+  @keyframes stepIn {
+    from { opacity: 0; transform: translateX(10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .step-badge {
+    display: inline-block;
+    padding: 4px 13px;
+    border-radius: 999px;
+    background: #bae6fd;
+    border: 1.5px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    transform: rotate(-1.5deg);
+    margin-bottom: 0.9rem;
+  }
+  .step-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 1.15rem;
+    line-height: 1.45;
+  }
+
+  .field { margin-bottom: 1rem; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+    font-weight: 700;
+  }
+  .field input {
+    width: 100%;
+    padding: 0.75rem 0.95rem;
+    background: #ffffff;
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    color: var(--ink);
+    outline: none;
+    transition: background .15s, box-shadow .15s;
+  }
+  .field input:focus {
+    background: #fffbeb;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 10px;
+  }
+
+  /* Choice pills */
+  .seg-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .choice-card {
+    padding: 0.72rem 0.65rem;
+    border-radius: 12px;
+    border: 1.5px solid var(--ink);
+    background: #ffffff;
+    cursor: pointer;
+    text-align: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform .15s cubic-bezier(.34,1.56,.64,1), background .15s;
+  }
+  .choice-card:hover { background: #fff7c8; transform: translateY(-1px); }
+  .choice-card.sel-male { background: #6ee7b7; }
+  .choice-card.sel-female { background: #f9a8d4; }
+
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .role-card {
+    padding: 0.75rem 0.4rem;
+    border-radius: 12px;
+    border: 1.5px solid var(--ink);
+    background: #ffffff;
+    cursor: pointer;
+    text-align: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform .15s cubic-bezier(.34,1.56,.64,1), background .15s;
+  }
+  .role-card span { display: block; font-size: 20px; margin-bottom: 3px; }
+  .role-card:hover { background: #fff7c8; transform: translateY(-1px); }
+  .role-card.sel { background: #7dd3fc; transform: rotate(-1.5deg); }
+
+  .size-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .size-chip {
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 1.5px 1.5px 0 var(--ink);
+    transition: transform .14s cubic-bezier(.34,1.56,.64,1), background .14s;
+  }
+  .size-chip:hover { background: #fff7c8; transform: translateY(-1px); }
+  .size-chip.sel { background: var(--gold); transform: rotate(-2deg); }
+
+  /* Photo upload */
+  .photo-drop {
+    border: 2px dashed var(--ink);
+    border-radius: 14px;
+    background: #f0fdf4;
+    padding: 1.25rem;
+    text-align: center;
+    cursor: pointer;
+    transition: background .15s, transform .15s;
+  }
+  .photo-drop:hover { background: #dcfce7; transform: translateY(-1px); }
+  .preview-box {
+    margin-top: 1rem;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 0.75rem;
+    border-radius: 14px;
+    border: 1.5px solid var(--ink);
+    background: #fff7c8;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .preview-box img {
+    width: 72px;
+    height: 88px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1.5px solid var(--ink);
+    background: #ffffff;
+  }
+
+  /* Payment QR box */
+  .qr-box {
+    border: 1.5px solid var(--ink);
+    border-radius: 14px;
+    background: #fffdf5;
+    padding: 1rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .qr-box img {
+    max-width: 210px;
+    max-height: 210px;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1.5px solid var(--ink);
+    background: #ffffff;
+    padding: 6px;
+    margin: 0.5rem auto;
+    display: block;
+  }
+  .summary-chip {
+    background: #f0fdf4;
+    border: 1.5px solid var(--ink);
+    border-radius: 12px;
+    padding: 0.75rem 0.9rem;
+    margin-bottom: 1rem;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  /* Buttons & Error */
+  .err {
+    background: #fecdd3;
+    border: 1.5px solid var(--ink);
+    color: #881337;
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: none;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .nav-btns {
+    display: flex;
+    gap: 8px;
+    margin-top: 1.25rem;
+  }
+  .btn {
+    padding: 0.82rem 1.1rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--ink);
+    background: #ffffff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: var(--shadow-btn);
+    transition: transform .15s cubic-bezier(.34,1.56,.64,1), background .15s, box-shadow .15s;
+  }
+  .btn:hover { background: var(--gold); transform: translate(-1px,-1px); box-shadow: 3.5px 3.5px 0 var(--ink); }
+  .btn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-next { flex: 1; background: #7dd3fc; }
+  .btn-next:hover { background: #38bdf8; }
+  .btn-submit { flex: 1; background: #86efac; }
+  .btn-submit:hover { background: #4ade80; }
+
+  .success-wrap {
+    display: none;
+    text-align: center;
+    padding: 0.5rem 0;
+  }
+  .success-wrap.active { display: block; animation: fadeUp .3s ease both; }
+  .success-title {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin: 0.5rem 0;
+  }
+  .spinner {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid rgba(35,28,46,0.2);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media(max-width:440px) {
+    .row2 { grid-template-columns: 1fr; }
+    .role-grid { grid-template-columns: 1fr; }
+    .step-pill { font-size: 10px; padding: 5px 2px; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow" id="bgGlow"></div>
+
+<div class="wrap">
+  <div class="top-links">
+    <a href="index.html" class="top-pill">← Back to Auction</a>
+    <a href="login.html" class="top-pill" style="background:#ffe97f">Admin Login</a>
+  </div>
+
+  <div class="header">
+    <span class="header-icon">🏏</span>
+    <h1>Player Registration</h1>
+    <div class="sub-tag">Sanderao Premier League — Season 6</div>
+  </div>
+
+  <div class="stepper" id="stepper">
+    <div class="step-pill active" data-step="1">1. Basics</div>
+    <div class="step-pill" data-step="2">2. Cricket</div>
+    <div class="step-pill" data-step="3">3. Photo</div>
+    <div class="step-pill" data-step="4">4. Payment</div>
+  </div>
+
+  <div class="card">
+    <div class="err" id="errBox"></div>
+
+    <!-- STEP 1: BASICS -->
+    <div class="step-panel active" id="step-1">
+      <div class="step-badge" style="background:#ffe97f">Step 1 — Basic Info</div>
+      <p class="step-desc">Let's start with your category, name, age, and mobile number.</p>
+
+      <div class="field">
+        <label>Tournament Category *</label>
+        <div class="seg-grid">
+          <button type="button" class="choice-card sel-male" id="catMale" onclick="setGender('male')">🧑 Men's Auction</button>
+          <button type="button" class="choice-card" id="catFemale" onclick="setGender('female')">👩 Women's Auction</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Full Name *</label>
+        <input type="text" id="rName" placeholder="e.g. Aarav Mehta" autocomplete="name" onkeydown="handleEnter(event, 1)">
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Age *</label>
+          <input type="number" id="rAge" min="10" max="80" placeholder="e.g. 24" onkeydown="handleEnter(event, 1)">
+        </div>
+        <div class="field">
+          <label>Mobile Number *</label>
+          <input type="tel" id="rMobile" maxlength="15" placeholder="10-digit mobile" autocomplete="tel" onkeydown="handleEnter(event, 1)">
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button type="button" class="btn btn-next" onclick="nextStep(1)">Next: Cricket Details →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: CRICKET & JERSEY -->
+    <div class="step-panel" id="step-2">
+      <div class="step-badge" style="background:#b8f7c8">Step 2 — Cricket &amp; Jersey</div>
+      <p class="step-desc">Pick your playing role, jersey preferences, and optional CricHeroes profile.</p>
+
+      <div class="field">
+        <label>Playing Role *</label>
+        <div class="role-grid">
+          <button type="button" class="role-card" data-role="Batsmen" onclick="setRole('Batsmen', this)"><span>🏏</span>Batter</button>
+          <button type="button" class="role-card" data-role="Bowler" onclick="setRole('Bowler', this)"><span>🎯</span>Bowler</button>
+          <button type="button" class="role-card sel" data-role="All-rounder" onclick="setRole('All-rounder', this)"><span>⚡</span>All-rounder</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Jersey Size *</label>
+        <div class="size-row" id="sizeRow">
+          <button type="button" class="size-chip" onclick="setSize('XS', this)">XS</button>
+          <button type="button" class="size-chip" onclick="setSize('S', this)">S</button>
+          <button type="button" class="size-chip" onclick="setSize('M', this)">M</button>
+          <button type="button" class="size-chip sel" onclick="setSize('L', this)">L</button>
+          <button type="button" class="size-chip" onclick="setSize('XL', this)">XL</button>
+          <button type="button" class="size-chip" onclick="setSize('XXL', this)">XXL</button>
+          <button type="button" class="size-chip" onclick="setSize('3XL', this)">3XL</button>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Jersey Number *</label>
+          <input type="number" id="rJerseyNum" min="0" max="999" placeholder="e.g. 07" onkeydown="handleEnter(event, 2)">
+        </div>
+        <div class="field">
+          <label>CricHeroes Link (Optional)</label>
+          <input type="url" id="rCricHeroes" placeholder="https://cricheroes.com/..." onkeydown="handleEnter(event, 2)">
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button type="button" class="btn" onclick="goStep(1)">← Back</button>
+        <button type="button" class="btn btn-next" onclick="nextStep(2)">Next: Player Photo →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: PHOTO -->
+    <div class="step-panel" id="step-3">
+      <div class="step-badge" style="background:#ffd1ba">Step 3 — Player Photo</div>
+      <p class="step-desc">Upload a clear photo for your live auction card (you can also skip and add later).</p>
+
+      <label for="rPhotoFile" class="photo-drop" style="display:block">
+        <div style="font-size:2rem;margin-bottom:4px">📸</div>
+        <div style="font-size:13px;font-weight:700" id="photoLabel">Tap to choose your photo</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px">JPG or PNG — auto-compressed for fast loading</div>
+      </label>
+      <input type="file" id="rPhotoFile" accept="image/*" style="display:none" onchange="onPhotoSelect(this)">
+
+      <div class="preview-box" id="photoPreviewBox">
+        <img id="photoPreviewImg" src="" alt="Preview">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:14px" id="previewName">Player</div>
+          <div style="font-size:12px;color:var(--muted)" id="previewMeta">All-rounder · Jersey #—</div>
+          <button type="button" class="btn" style="margin-top:6px;padding:4px 10px;font-size:11px;background:#fecdd3" onclick="clearPhoto()">Remove Photo</button>
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button type="button" class="btn" onclick="goStep(2)">← Back</button>
+        <button type="button" class="btn btn-next" onclick="nextStep(3)">Next: Payment &amp; Submit →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: PAYMENT QR & SUBMIT -->
+    <div class="step-panel" id="step-4">
+      <div class="step-badge" style="background:#bae6fd">Step 4 — Payment &amp; Confirm</div>
+      <p class="step-desc">Scan the registration QR code below, then hit submit to join the Players list.</p>
+
+      <div class="summary-chip" id="regSummary"></div>
+
+      <div class="qr-box" id="qrBox">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px">💳 Registration Payment QR</div>
+        <div id="qrContent" style="font-size:12px;color:var(--muted);padding:0.75rem 0">Loading payment QR...</div>
+      </div>
+
+      <div class="field">
+        <label>UPI Transaction ID / Payment Note (Optional)</label>
+        <input type="text" id="rPayRef" placeholder="e.g. UPI Ref / Last 4 digits" onkeydown="handleEnter(event, 4)">
+      </div>
+
+      <div class="nav-btns">
+        <button type="button" class="btn" onclick="goStep(3)">← Back</button>
+        <button type="button" class="btn btn-submit" id="submitBtn" onclick="submitRegistration()">✓ Submit &amp; Join Players List</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-wrap" id="successWrap">
+      <div style="font-size:3rem">🎉</div>
+      <div class="success-title">You're Registered!</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem" id="successSub">Your entry has been added to the Players list.</p>
+      <div class="summary-chip" id="successDetails" style="text-align:left"></div>
+      <div class="nav-btns">
+        <a href="index.html" id="viewPlayersBtn" class="btn btn-next" style="text-decoration:none;text-align:center">👀 View Players List →</a>
+        <button type="button" class="btn" onclick="resetForm()">+ Register Another</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCcnwWCrx74Z_HSZaO5d3r8nkuzqX0Y8HU",
+    authDomain: "liveauction-5f69a.firebaseapp.com",
+    projectId: "liveauction-5f69a",
+    storageBucket: "liveauction-5f69a.firebasestorage.app",
+    messagingSenderId: "1090117671517",
+    appId: "1:1090117671517:web:dd0ea582d0e0f810d34bb4",
+    measurementId: "G-YP9TC288YK"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  let currentStep = 1;
+  let regGender = 'male';
+  let regRole = 'All-rounder';
+  let regJerseySize = 'L';
+  let regPhotoDataUrl = '';
+  let qrData = null;
+
+  // Listen to admin-uploaded payment QR in real time
+  onSnapshot(doc(db, 'auction', 'paymentQr'), (snap) => {
+    qrData = snap.exists() ? snap.data() : null;
+    renderQrBox();
+  }, () => {
+    renderQrBox();
+  });
+
+  function renderQrBox() {
+    const el = document.getElementById('qrContent');
+    if (!el) return;
+    if (qrData && qrData.dataUrl) {
+      const note = qrData.note ? `<div style="font-size:12px;font-weight:700;color:var(--ink);margin-top:4px">${escapeHtml(qrData.note)}</div>` : '';
+      el.innerHTML = `<img src="${qrData.dataUrl}" alt="Payment QR Code">${note}<div style="font-size:11px;color:var(--muted);margin-top:4px">Scan with any UPI app to pay</div>`;
+    } else {
+      el.innerHTML = `<div style="padding:0.5rem 0;color:var(--muted)">Admin hasn't uploaded a payment QR yet. You can still submit your registration!</div>`;
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function showErr(msg) {
+    const b = document.getElementById('errBox');
+    b.textContent = msg;
+    b.style.display = 'block';
+  }
+  function clearErr() {
+    const b = document.getElementById('errBox');
+    b.style.display = 'none';
+  }
+
+  window.setGender = (g) => {
+    regGender = g;
+    document.getElementById('catMale').className = 'choice-card' + (g === 'male' ? ' sel-male' : '');
+    document.getElementById('catFemale').className = 'choice-card' + (g === 'female' ? ' sel-female' : '');
+    document.getElementById('bgGlow').className = g === 'female' ? 'bg-glow female' : 'bg-glow';
+  };
+
+  window.setRole = (role, btn) => {
+    regRole = role;
+    document.querySelectorAll('.role-card').forEach(b => b.classList.remove('sel'));
+    if (btn) btn.classList.add('sel');
+  };
+
+  window.setSize = (sz, btn) => {
+    regJerseySize = sz;
+    document.querySelectorAll('.size-chip').forEach(b => b.classList.remove('sel'));
+    if (btn) btn.classList.add('sel');
+  };
+
+  function compressImage(file, maxW = 700, maxH = 1000, quality = 0.74) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Failed to read file'));
+      reader.onload = e => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image file'));
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+          if (h > maxH) { w = Math.round(w * maxH / h); h = maxH; }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window.onPhotoSelect = async (input) => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    clearErr();
+    try {
+      document.getElementById('photoLabel').textContent = 'Compressing photo...';
+      regPhotoDataUrl = await compressImage(file);
+      document.getElementById('photoPreviewImg').src = regPhotoDataUrl;
+      document.getElementById('previewName').textContent = document.getElementById('rName').value.trim() || 'Player';
+      const jn = document.getElementById('rJerseyNum').value.trim();
+      const roleDisp = regRole === 'Batsmen' ? 'Batter' : regRole;
+      document.getElementById('previewMeta').textContent = `${roleDisp} · Size ${regJerseySize}${jn ? ' · #' + jn : ''}`;
+      document.getElementById('photoPreviewBox').style.display = 'flex';
+      document.getElementById('photoLabel').textContent = '✓ Photo ready (tap to change)';
+    } catch (e) {
+      showErr('Could not process photo: ' + e.message);
+      document.getElementById('photoLabel').textContent = 'Tap to choose your photo';
+    }
+  };
+
+  window.clearPhoto = () => {
+    regPhotoDataUrl = '';
+    document.getElementById('rPhotoFile').value = '';
+    document.getElementById('photoPreviewBox').style.display = 'none';
+    document.getElementById('photoLabel').textContent = 'Tap to choose your photo';
+  };
+
+  window.goStep = (n) => {
+    clearErr();
+    currentStep = n;
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('step-' + n).classList.add('active');
+    document.querySelectorAll('.step-pill').forEach(pill => {
+      const s = parseInt(pill.dataset.step, 10);
+      pill.classList.remove('active', 'done');
+      if (s === n) pill.classList.add('active');
+      else if (s < n) pill.classList.add('done');
+    });
+    if (n === 3 && regPhotoDataUrl) {
+      document.getElementById('previewName').textContent = document.getElementById('rName').value.trim() || 'Player';
+      const jn = document.getElementById('rJerseyNum').value.trim();
+      const roleDisp = regRole === 'Batsmen' ? 'Batter' : regRole;
+      document.getElementById('previewMeta').textContent = `${roleDisp} · Size ${regJerseySize}${jn ? ' · #' + jn : ''}`;
+    }
+    if (n === 4) {
+      renderSummary();
+    }
+  };
+
+  function validateStep(step) {
+    clearErr();
+    if (step === 1) {
+      const name = document.getElementById('rName').value.trim();
+      const age = parseInt(document.getElementById('rAge').value, 10);
+      const mobile = document.getElementById('rMobile').value.replace(/\D/g, '');
+      if (!name) { showErr('Please enter your full name.'); return false; }
+      if (!age || age < 10 || age > 80) { showErr('Please enter a valid age (10–80).'); return false; }
+      if (mobile.length < 10) { showErr('Please enter a valid 10-digit mobile number.'); return false; }
+    }
+    if (step === 2) {
+      const jn = document.getElementById('rJerseyNum').value.trim();
+      if (jn === '' || isNaN(Number(jn)) || Number(jn) < 0 || Number(jn) > 999) {
+        showErr('Please enter a jersey number between 0 and 999.');
+        return false;
+      }
+      const ch = document.getElementById('rCricHeroes').value.trim();
+      if (ch && !/^https?:\/\//i.test(ch)) {
+        showErr('CricHeroes link should start with https:// or http:// (or leave it empty).');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  window.nextStep = (from) => {
+    if (!validateStep(from)) return;
+    goStep(from + 1);
+  };
+
+  window.handleEnter = (e, step) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (step < 4) window.nextStep(step);
+    else window.submitRegistration();
+  };
+
+  function renderSummary() {
+    const name = document.getElementById('rName').value.trim();
+    const age = document.getElementById('rAge').value.trim();
+    const mobile = document.getElementById('rMobile').value.trim();
+    const jn = document.getElementById('rJerseyNum').value.trim();
+    const roleDisp = regRole === 'Batsmen' ? 'Batter' : regRole;
+    const catDisp = regGender === 'male' ? "Men's" : "Women's";
+    document.getElementById('regSummary').innerHTML =
+      `<strong>${escapeHtml(name)}</strong> (${age} yrs · ${catDisp})<br>` +
+      `Role: <strong>${roleDisp}</strong> · Jersey: <strong>#${escapeHtml(jn)} (${regJerseySize})</strong> · 📱 ${escapeHtml(mobile)}`;
+  }
+
+  window.submitRegistration = async () => {
+    if (!validateStep(1) || !validateStep(2)) return;
+    clearErr();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Saving...';
+
+    const name = document.getElementById('rName').value.trim();
+    const age = parseInt(document.getElementById('rAge').value, 10);
+    const mobile = document.getElementById('rMobile').value.trim();
+    const jerseyNumber = parseInt(document.getElementById('rJerseyNum').value, 10);
+    const cricheroes = document.getElementById('rCricHeroes').value.trim();
+    const paymentRef = document.getElementById('rPayRef').value.trim();
+
+    const payload = {
+      gender: regGender,
+      name,
+      age,
+      mobile,
+      role: regRole,
+      jerseySize: regJerseySize,
+      jerseyNumber,
+      cricheroes,
+      paymentRef,
+      photoDataUrl: regPhotoDataUrl || '',
+      createdAt: Date.now(),
+      syncedPlayerId: null
+    };
+
+    try {
+      await addDoc(collection(db, 'registrations'), payload);
+      document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('stepper').style.display = 'none';
+      const roleDisp = regRole === 'Batsmen' ? 'Batter' : regRole;
+      document.getElementById('successDetails').innerHTML =
+        `<div><strong>Name:</strong> ${escapeHtml(name)}</div>` +
+        `<div><strong>Category:</strong> ${regGender === 'male' ? "Men's" : "Women's"} Auction</div>` +
+        `<div><strong>Role:</strong> ${roleDisp}</div>` +
+        `<div><strong>Jersey:</strong> #${jerseyNumber} (${regJerseySize})</div>` +
+        `<div><strong>Mobile:</strong> ${escapeHtml(mobile)}</div>` +
+        (cricheroes ? `<div><strong>CricHeroes:</strong> Added</div>` : '');
+      document.getElementById('viewPlayersBtn').href = `index.html?page=players&gender=${regGender}`;
+      document.getElementById('successWrap').classList.add('active');
+    } catch (e) {
+      console.error('Registration submit error:', e);
+      if (e && e.code === 'permission-denied') {
+        showErr('Firestore permission denied — please paste the updated firestore.rules into Firebase Console → Firestore → Rules.');
+      } else {
+        showErr('Could not save registration: ' + (e.message || 'Check connection'));
+      }
+      btn.disabled = false;
+      btn.textContent = '✓ Submit & Join Players List';
+    }
+  };
+
+  window.resetForm = () => {
+    ['rName', 'rAge', 'rMobile', 'rJerseyNum', 'rCricHeroes', 'rPayRef'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    window.clearPhoto();
+    document.getElementById('successWrap').classList.remove('active');
+    document.getElementById('stepper').style.display = 'flex';
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = false;
+    btn.textContent = '✓ Submit & Join Players List';
+    window.goStep(1);
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    if (document.getElementById('successWrap').classList.contains('active')) return;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'BUTTON' || tag === 'A') return;
+    e.preventDefault();
+    if (currentStep < 4) window.nextStep(currentStep);
+    else window.submitRegistration();
+  });
+</script>
+</body>
+</html>

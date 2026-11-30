@@ -1,7 +1,9 @@
 {
   "rewrites": [
     { "source": "/login", "destination": "/login.html" },
-    { "source": "/app", "destination": "/index.html" }
+    { "source": "/app", "destination": "/index.html" },
+    { "source": "/register", "destination": "/register.html" },
+    { "source": "/scoring", "destination": "/scoring.html" }
   ],
   "headers": [
     {

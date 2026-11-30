@@ -5,7 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sanderao Premier League Season 6 🏏 — Auction</title>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap"
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
     rel="stylesheet">
   <style>
     * {
@@ -15,67 +16,96 @@
     }
 
     :root {
-      --bg: #0a0f1e;
-      --surface: #111827;
-      --surface2: #1a2235;
-      --border: rgba(255, 255, 255, 0.07);
-      --border2: rgba(255, 255, 255, 0.12);
-      --m-accent: #3b82f6;
-      --m-accent2: #60a5fa;
-      --f-accent: #c026d3;
-      --f-accent2: #e879f9;
+      --bg: #fff7c8;
+      --surface: #ffffff;
+      --surface2: #f0fdf4;
+      --ink: #231c2e;
+      --border: rgba(35, 28, 46, 0.14);
+      --border2: #231c2e;
+      --m-accent: #38bdf8;
+      --m-accent2: #0284c7;
+      --m-pop: #4ade80;
+      --f-accent: #f472b6;
+      --f-accent2: #db2777;
+      --f-pop: #fde047;
       --accent: var(--m-accent);
       --accent2: var(--m-accent2);
-      --gold: #f59e0b;
-      --green: #22c55e;
-      --red: #ef4444;
-      --text: #f1f5f9;
-      --muted: #64748b;
-      --radius: 10px;
-      --radius-lg: 14px;
+      --gold: #d97706;
+      --green: #059669;
+      --red: #dc2626;
+      --text: #231c2e;
+      --muted: #5d5570;
+      --shadow-card: 3px 3px 0px #231c2e;
+      --shadow-btn: 2px 2px 0px #231c2e;
+      --radius: 12px;
+      --radius-lg: 16px;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     body {
       background: var(--bg);
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Space Grotesk', sans-serif;
       color: var(--text);
-      min-height: 100vh
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }
 
+    #mainApp {
+      flex: 1 0 auto;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Light clean grid */
     .bg-grid {
       position: fixed;
       inset: 0;
       z-index: 0;
-      background-image: linear-gradient(rgba(59, 130, 246, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(59, 130, 246, 0.02) 1px, transparent 1px);
-      background-size: 40px 40px;
-      pointer-events: none
+      background-image:
+        linear-gradient(rgba(35, 28, 46, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(35, 28, 46, 0.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
     }
 
+    /* Bright, cheerful diagonal color blocks */
     .bg-glow {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      transition: background 0.5s
+      transition: background 0.35s ease;
     }
 
     .bg-glow.male {
-      background: radial-gradient(ellipse 60% 35% at 50% 0%, rgba(59, 130, 246, 0.07), transparent 70%)
+      background:
+        linear-gradient(128deg, rgba(176, 247, 200, 0.82) 0%, rgba(176, 247, 200, 0.82) 28%, transparent 28.15%),
+        linear-gradient(308deg, rgba(186, 230, 253, 0.82) 0%, rgba(186, 230, 253, 0.82) 25%, transparent 25.15%),
+        linear-gradient(38deg, rgba(254, 215, 186, 0.62) 0%, rgba(254, 215, 186, 0.62) 15%, transparent 15.15%);
     }
 
     .bg-glow.female {
-      background: radial-gradient(ellipse 60% 35% at 50% 0%, rgba(192, 38, 211, 0.08), transparent 70%)
+      background:
+        linear-gradient(128deg, rgba(251, 207, 232, 0.86) 0%, rgba(251, 207, 232, 0.86) 28%, transparent 28.15%),
+        linear-gradient(308deg, rgba(187, 247, 208, 0.78) 0%, rgba(187, 247, 208, 0.78) 25%, transparent 25.15%),
+        linear-gradient(38deg, rgba(233, 213, 255, 0.72) 0%, rgba(233, 213, 255, 0.72) 15%, transparent 15.15%);
     }
 
-    /* ── GENDER TOGGLE ── */
+    /* -- GENDER TOGGLE -- */
     .gender-bar {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 0.5rem 0.75rem;
-      background: rgba(10, 15, 30, 0.95);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      padding: 0.55rem 1rem;
+      background: #fffef8;
+      border-bottom: 1.5px solid var(--ink);
       position: sticky;
       top: 0;
       z-index: 102;
@@ -87,7 +117,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .gender-bar-row2 {
@@ -100,25 +131,26 @@
 
     .gtoggle {
       display: flex;
-      background: var(--surface2);
-      border-radius: 30px;
-      padding: 4px;
+      background: #fff6c8;
+      border-radius: 999px;
+      padding: 3px;
       gap: 4px;
-      border: 1px solid var(--border2)
+      border: 1.5px solid var(--ink);
+      box-shadow: var(--shadow-btn);
     }
 
     .gtoggle button {
-      padding: 6px 14px;
-      border-radius: 24px;
-      border: none;
+      padding: 6px 15px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
       background: transparent;
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: all .25s;
+      transition: all .18s cubic-bezier(.34, 1.56, .64, 1);
       color: var(--muted);
-      letter-spacing: .5px;
+      letter-spacing: .2px;
       display: flex;
       align-items: center;
       gap: 5px;
@@ -126,20 +158,22 @@
     }
 
     .gtoggle button.active.male {
-      background: var(--m-accent);
-      color: #fff;
-      box-shadow: 0 0 20px rgba(59, 130, 246, 0.4)
+      background: #6ee7b7;
+      color: var(--ink);
+      border-color: var(--ink);
+      box-shadow: 1.5px 1.5px 0 var(--ink);
     }
 
     .gtoggle button.active.female {
-      background: var(--f-accent);
-      color: #fff;
-      box-shadow: 0 0 20px rgba(192, 38, 211, 0.4)
+      background: #f9a8d4;
+      color: var(--ink);
+      border-color: var(--ink);
+      box-shadow: 1.5px 1.5px 0 var(--ink);
     }
 
     .gtoggle button:not(.active):hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.05)
+      color: var(--ink);
+      background: #ffffff;
     }
 
     .gb-left {
@@ -151,40 +185,45 @@
 
     .gb-right {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       align-items: center;
-      flex-wrap: nowrap
+      flex-wrap: wrap
     }
 
-    /* ── TOPBAR ── */
+    /* -- TOPBAR -- */
     .topbar {
       position: sticky;
       top: var(--gbar-h, 90px);
       z-index: 101;
-      background: rgba(10, 15, 30, 0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 0.45rem 1rem;
+      background: #ccfbe0;
+      border-bottom: 1.5px solid var(--ink);
+      padding: 0.55rem 1rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap
+      gap: 10px;
+      flex-wrap: wrap;
+      transition: background .25s ease;
     }
 
     .topbar-brand {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 1rem;
-      letter-spacing: 2px;
-      transition: color .3s
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: 1.12rem;
+      letter-spacing: 0.2px;
+      color: var(--ink) !important;
+      display: inline-block;
+      transform: skewX(-7deg);
+      transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
     }
 
-    .topbar-brand.male {
-      color: var(--m-accent2)
+    .topbar-brand:hover {
+      transform: skewX(0deg) scale(1.02);
     }
 
+    .topbar-brand.male,
     .topbar-brand.female {
-      color: var(--f-accent2)
+      color: var(--ink);
     }
 
     .topbar-right {
@@ -195,48 +234,61 @@
     }
 
     .viewer-badge {
-      padding: 3px 10px;
-      border-radius: 20px;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      color: var(--gold);
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #ffe875;
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
       font-size: 11px;
-      letter-spacing: 1px;
+      font-weight: 700;
+      letter-spacing: .6px;
       text-transform: uppercase;
-      white-space: nowrap
+      white-space: nowrap;
+      box-shadow: var(--shadow-btn);
+      transform: rotate(-2deg);
+      transition: transform .18s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .viewer-badge:hover {
+      transform: rotate(1.5deg) scale(1.05);
     }
 
     .admin-badge {
-      padding: 3px 10px;
-      border-radius: 20px;
+      padding: 4px 11px;
+      border-radius: 999px;
       font-size: 11px;
-      letter-spacing: 1px;
+      font-weight: 700;
+      letter-spacing: .6px;
       text-transform: uppercase;
-      white-space: nowrap
+      white-space: nowrap;
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      box-shadow: var(--shadow-btn);
+      transform: rotate(-2deg);
+      transition: transform .18s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .admin-badge:hover {
+      transform: rotate(1.5deg) scale(1.05);
     }
 
     .admin-badge.male {
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      color: var(--m-accent2)
+      background: #bbf7d0;
     }
 
     .admin-badge.female {
-      background: rgba(192, 38, 211, 0.12);
-      border: 1px solid rgba(192, 38, 211, 0.3);
-      color: var(--f-accent2)
+      background: #fbcfe8;
     }
 
-    /* ── NAV ── */
+    /* -- NAV -- */
     .nav {
       display: flex;
-      gap: 4px;
-      padding: 0.6rem 1rem;
-      border-bottom: 1px solid var(--border);
+      gap: 7px;
+      padding: 0.62rem 1rem;
+      border-bottom: 1.5px solid var(--ink);
       overflow-x: auto;
       scrollbar-width: none;
-      background: rgba(10, 15, 30, 0.6);
-      backdrop-filter: blur(8px);
+      background: #fffef8;
       position: sticky;
       top: var(--nav-top, 140px);
       z-index: 100
@@ -247,35 +299,43 @@
     }
 
     .nav button {
-      padding: 5px 13px;
-      border-radius: var(--radius);
-      border: 1px solid transparent;
-      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border2);
+      background: #ffffff;
       cursor: pointer;
       font-size: 12px;
-      font-family: 'DM Sans', sans-serif;
-      color: var(--muted);
-      transition: all .15s;
+      font-family: 'Space Grotesk', sans-serif;
+      color: var(--ink);
+      transition: transform .16s cubic-bezier(.34, 1.56, .64, 1), background .15s, box-shadow .15s;
       white-space: nowrap;
-      font-weight: 500;
-      flex-shrink: 0
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 1.5px 1.5px 0 var(--ink);
     }
 
     .nav button.active.male {
-      background: rgba(59, 130, 246, 0.15);
-      color: var(--m-accent2);
-      border-color: rgba(59, 130, 246, 0.3)
+      background: #7dd3fc;
+      color: var(--ink);
+      box-shadow: 2.5px 2.5px 0 var(--ink);
+      transform: translateY(-1px) rotate(-1.5deg);
     }
 
     .nav button.active.female {
-      background: rgba(192, 38, 211, 0.15);
-      color: var(--f-accent2);
-      border-color: rgba(192, 38, 211, 0.3)
+      background: #f9a8d4;
+      color: var(--ink);
+      box-shadow: 2.5px 2.5px 0 var(--ink);
+      transform: translateY(-1px) rotate(-1.5deg);
     }
 
     .nav button:hover:not(.active) {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text)
+      background: #fef08a;
+      transform: translateY(-1px) rotate(1deg);
+      box-shadow: 2.5px 2.5px 0 var(--ink);
+    }
+
+    @media(max-width:640px) {
+      .gb-right { width: 100%; justify-content: center; }
     }
 
     @media(max-width:480px) {
@@ -290,21 +350,27 @@
       }
     }
 
-    /* ── CONTENT ── */
+    /* -- CONTENT -- */
     .app {
       max-width: 1100px;
       margin: 0 auto;
-      padding: 1.5rem 1.25rem 4rem;
+      padding: 1.5rem 1.25rem 3.5rem;
       position: relative;
-      z-index: 1
+      z-index: 2
     }
 
     .page {
-      display: none
+      display: none;
+      animation: pagePop .22s ease both;
     }
 
     .page.active {
       display: block
+    }
+
+    @keyframes pagePop {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .auction-section {
@@ -315,87 +381,126 @@
       display: block
     }
 
-    /* ── BADGES ── */
+    /* -- BADGES -- */
     .badge {
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 20px;
+      padding: 3px 10px;
+      border-radius: 999px;
       font-size: 11px;
-      font-weight: 500
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      border: 1.5px solid var(--ink);
     }
 
     .b-blue {
-      background: rgba(59, 130, 246, 0.15);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.25)
+      background: #bae6fd;
+      color: #075985;
     }
 
     .b-pink {
-      background: rgba(192, 38, 211, 0.15);
-      color: #f0abfc;
-      border: 1px solid rgba(192, 38, 211, 0.25)
+      background: #fbcfe8;
+      color: #831843;
     }
 
     .b-green {
-      background: rgba(34, 197, 94, 0.12);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.2)
+      background: #bbf7d0;
+      color: #064e3b;
     }
 
     .b-amber {
-      background: rgba(245, 158, 11, 0.12);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.2)
+      background: #fed7aa;
+      color: #7c2d12;
     }
 
     .b-gold {
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--gold);
-      border: 1px solid rgba(245, 158, 11, 0.3)
+      background: #fde68a;
+      color: #78350f;
     }
 
-    /* ── CARDS ── */
+    /* -- PLAYFUL SLANTED SECTION TITLES -- */
+    .ed-title {
+      display: inline-block;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--ink);
+      margin-bottom: 14px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      transform: rotate(-1.5deg);
+      transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .card:hover .ed-title {
+      transform: rotate(1.5deg) translateY(-1px);
+    }
+
+    /* -- CARDS -- */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: #ffffff;
+      border: 1.5px solid var(--ink);
       border-radius: var(--radius-lg);
-      padding: 1.1rem 1.25rem
+      padding: 1.25rem 1.35rem;
+      box-shadow: var(--shadow-card);
     }
 
     .mc {
-      background: var(--surface2);
-      border-radius: var(--radius);
-      padding: 1rem;
+      background: #ffe97f;
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1rem;
       text-align: center;
-      border: 1px solid var(--border)
+      border: 1.5px solid var(--ink);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s;
+    }
+
+    .mc:nth-child(1) { background: #ffe97f; }
+    .mc:nth-child(2) { background: #b8f7c8; }
+    .mc:nth-child(3) { background: #ffd1ba; }
+    .mc:nth-child(4) { background: #bfe5ff; }
+
+    .mc:hover {
+      transform: translateY(-4px) rotate(-1.2deg);
+      box-shadow: 5px 5px 0px var(--ink);
     }
 
     .mc-l {
       font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
+      color: #3f364d;
+      margin-bottom: 5px;
       letter-spacing: 1px;
       text-transform: uppercase;
-      font-weight: 500
+      font-weight: 700
     }
 
     .mc-v {
-      font-size: 22px;
-      font-weight: 600;
-      color: var(--text)
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-block;
+      transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .mc:hover .mc-v {
+      transform: scale(1.08) rotate(2deg);
     }
 
     .g4 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 1.5rem
     }
 
     .g2 {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 1rem
+      gap: 1.15rem
     }
 
     @media(max-width:700px) {
@@ -408,7 +513,7 @@
       }
     }
 
-    /* ── TABLE ── */
+    /* -- TABLE -- */
     table {
       width: 100%;
       border-collapse: collapse;
@@ -417,19 +522,20 @@
 
     th {
       text-align: left;
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-      color: var(--muted);
-      font-weight: 500;
+      padding: 10px 10px;
+      border-bottom: 1.5px solid var(--ink);
+      background: #fff3b0;
+      color: var(--ink);
+      font-weight: 700;
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: .5px
+      letter-spacing: .7px
     }
 
     td {
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-bottom: 1px solid var(--border);
-      color: var(--text)
+      color: var(--ink)
     }
 
     tr:last-child td {
@@ -437,74 +543,85 @@
     }
 
     tr:hover td {
-      background: rgba(255, 255, 255, 0.02)
+      background: #ecfdf5
     }
 
-    /* ── BUTTONS ── */
+    /* -- BUTTONS -- */
     .btn {
-      padding: 6px 13px;
+      padding: 7px 14px;
       border-radius: var(--radius);
-      border: 1px solid var(--border2);
-      background: transparent;
+      border: 1.5px solid var(--ink);
+      background: #ffffff;
       cursor: pointer;
       font-size: 12px;
-      font-family: 'DM Sans', sans-serif;
-      color: var(--text);
-      transition: all .15s;
+      font-family: 'Space Grotesk', sans-serif;
+      color: var(--ink);
+      transition: transform .15s cubic-bezier(.34, 1.56, .64, 1), background .15s, box-shadow .15s;
       white-space: nowrap;
-      font-weight: 500
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: var(--shadow-btn);
     }
 
     .btn:hover {
-      background: rgba(255, 255, 255, 0.07)
+      background: #fef08a;
+      transform: translate(-1px, -2px) rotate(-1deg);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .btn:active {
+      transform: translate(1px, 1px) rotate(0deg);
+      box-shadow: 1px 1px 0 var(--ink);
     }
 
     .btn:disabled {
-      opacity: .35;
-      cursor: not-allowed
+      opacity: .4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
     }
 
     .btn-p {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff
+      background: #7dd3fc;
+      border-color: var(--ink);
+      color: var(--ink);
     }
 
     .btn-p:hover {
-      opacity: .85
+      background: #38bdf8;
     }
 
     .btn-d {
-      background: rgba(239, 68, 68, 0.12);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.3)
+      background: #fecdd3;
+      color: #881337;
+      border-color: var(--ink);
     }
 
     .btn-d:hover {
-      background: rgba(239, 68, 68, 0.2)
+      background: #fda4af;
     }
 
     .btn-s {
-      background: rgba(34, 197, 94, 0.12);
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.25)
+      background: #86efac;
+      color: #064e3b;
+      border-color: var(--ink);
     }
 
     .btn-s:hover {
-      background: rgba(34, 197, 94, 0.2)
+      background: #4ade80;
     }
 
     .btn-gold {
-      background: rgba(245, 158, 11, 0.12);
-      color: var(--gold);
-      border-color: rgba(245, 158, 11, 0.3)
+      background: #fde047;
+      color: #78350f;
+      border-color: var(--ink);
     }
 
     .btn-gold:hover {
-      background: rgba(245, 158, 11, 0.2)
+      background: #facc15;
     }
 
-    /* ── FILTER BAR ── */
+    /* -- FILTER BAR -- */
     .fbar {
       display: flex;
       gap: 8px;
@@ -515,53 +632,62 @@
 
     .fbar input,
     .fbar select {
-      padding: 6px 10px;
-      border: 1px solid var(--border2);
+      padding: 7px 11px;
+      border: 1.5px solid var(--ink);
       border-radius: var(--radius);
       font-size: 12px;
-      background: var(--surface);
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      max-width: 180px
+      background: #ffffff;
+      color: var(--ink);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      max-width: 185px;
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+    }
+
+    .fbar input:focus,
+    .fbar select:focus {
+      outline: none;
+      background: #fffbeb;
     }
 
     .fbar select option {
-      background: #1a2235
+      background: #ffffff;
+      color: var(--ink);
     }
 
-    /* ── MSG ── */
+    /* -- MSG -- */
     .msg {
-      padding: 10px 14px;
+      padding: 11px 15px;
       border-radius: var(--radius);
       font-size: 13px;
+      font-weight: 700;
       margin-bottom: 1rem;
-      display: none
+      display: none;
+      border: 1.5px solid var(--ink);
+      box-shadow: var(--shadow-card);
     }
 
     .msg-ok {
-      background: rgba(34, 197, 94, 0.1);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.2)
+      background: #bbf7d0;
+      color: #064e3b;
     }
 
     .msg-err {
-      background: rgba(239, 68, 68, 0.1);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.2)
+      background: #fecdd3;
+      color: #881337;
     }
 
-    /* ── MODAL ── */
+    /* -- MODAL -- */
     .ov {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, .75);
+      background: rgba(26, 24, 38, 0.56);
       z-index: 999;
       display: none;
       align-items: flex-start;
       justify-content: center;
       padding: 40px 16px;
       overflow-y: auto;
-      backdrop-filter: blur(4px)
     }
 
     .ov.open {
@@ -569,21 +695,24 @@
     }
 
     .modal {
-      background: var(--surface);
+      background: #ffffff;
       border-radius: var(--radius-lg);
       padding: 1.5rem;
       width: 100%;
       max-width: 440px;
-      border: 1px solid var(--border2);
+      border: 1.5px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
       position: relative;
       margin: auto
     }
 
     .modal h3 {
-      font-size: 15px;
-      font-weight: 600;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
       margin-bottom: 1.2rem;
-      padding-right: 2rem
+      padding-right: 2rem;
+      color: var(--ink);
     }
 
     .cx {
@@ -591,16 +720,25 @@
       top: 1rem;
       right: 1rem;
       cursor: pointer;
-      font-size: 18px;
-      color: var(--muted);
-      background: none;
-      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #ffe875;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       line-height: 1;
-      padding: 2px 6px
+      transition: all .15s;
+      box-shadow: 1.5px 1.5px 0 var(--ink);
     }
 
     .cx:hover {
-      color: var(--text)
+      background: #fda4af;
+      transform: rotate(90deg);
     }
 
     .fr {
@@ -612,32 +750,35 @@
       color: var(--muted);
       display: block;
       margin-bottom: 5px;
-      font-weight: 500;
-      letter-spacing: .5px;
+      font-weight: 700;
+      letter-spacing: .6px;
       text-transform: uppercase
     }
 
     .fr input,
     .fr select {
-      padding: 8px 12px;
-      border: 1px solid var(--border2);
+      padding: 9px 12px;
+      border: 1.5px solid var(--ink);
       border-radius: var(--radius);
       font-size: 13px;
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
+      background: #ffffff;
+      color: var(--ink);
       width: 100%;
       display: block;
-      font-family: 'DM Sans', sans-serif
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 500;
     }
 
     .fr input:focus,
     .fr select:focus {
       outline: none;
-      border-color: var(--accent)
+      background: #f0f9ff;
+      box-shadow: 2px 2px 0 var(--ink);
     }
 
     .fr select option {
-      background: #1a2235
+      background: #ffffff;
+      color: var(--ink);
     }
 
     .mbtns {
@@ -647,10 +788,11 @@
     }
 
     .acard {
-      background: var(--surface2);
+      background: #ffffff;
       border-radius: var(--radius-lg);
       margin-bottom: 1rem;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -659,7 +801,8 @@
     .acard-photo-area {
       width: 100%;
       height: 320px;
-      background: #0a0f1e;
+      background: #fff3b0;
+      border-bottom: 1.5px solid var(--ink);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -691,27 +834,37 @@
     }
 
     .pname {
-      font-size: 26px;
-      font-weight: 600;
-      color: var(--text);
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--ink);
       margin-bottom: 4px;
-      line-height: 1.2;
-      font-family: 'Bebas Neue', sans-serif;
-      letter-spacing: 1px
+      line-height: 1.15;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      letter-spacing: 0.2px;
+      display: inline-block;
+      transform: skewX(-5deg);
     }
 
     .pmeta {
       font-size: 13px;
-      color: var(--muted)
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .cbid {
-      font-size: 42px;
-      font-weight: 700;
+      font-size: 46px;
+      font-weight: 800;
       color: var(--accent2);
       margin: .75rem 0 .25rem;
-      font-family: 'Bebas Neue', sans-serif;
-      letter-spacing: 2px
+      font-family: 'Bricolage Grotesque', sans-serif;
+      letter-spacing: 0.5px;
+      display: inline-block;
+      transform: rotate(-2deg);
+      transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .acard:hover .cbid {
+      transform: rotate(1deg) scale(1.05);
     }
 
     .bidrow {
@@ -719,171 +872,241 @@
       gap: 8px;
       justify-content: center;
       flex-wrap: wrap;
-      margin-top: .75rem
+      margin-top: .9rem
     }
 
     .tpill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
-      border-radius: var(--radius);
-      background: var(--surface2);
-      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid var(--ink);
       font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
-      transition: all .15s
+      transition: all .15s cubic-bezier(.34, 1.56, .64, 1);
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+      color: var(--ink);
     }
 
     .tpill:hover {
-      border-color: var(--border2)
+      background: #ffe97f;
+      transform: translateY(-1px) rotate(-1deg);
     }
 
     .tpill.sel.male {
-      background: rgba(59, 130, 246, 0.15);
-      color: var(--m-accent2);
-      border-color: rgba(59, 130, 246, 0.4)
+      background: #b8f7c8;
+      color: var(--ink);
+      box-shadow: 2.5px 2.5px 0 var(--ink);
+      transform: rotate(-1.5deg);
     }
 
     .tpill.sel.female {
-      background: rgba(192, 38, 211, 0.15);
-      color: var(--f-accent2);
-      border-color: rgba(192, 38, 211, 0.4)
+      background: #f9a8d4;
+      color: var(--ink);
+      box-shadow: 2.5px 2.5px 0 var(--ink);
+      transform: rotate(-1.5deg);
     }
 
     .tpill.noaff {
-      opacity: .3;
+      opacity: .32;
       cursor: not-allowed;
-      pointer-events: none
+      pointer-events: none;
+      box-shadow: none;
     }
 
     .tgrid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 1rem
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1.1rem
     }
 
     .tcard {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: #ffffff;
+      border: 1.5px solid var(--ink);
       border-radius: var(--radius-lg);
-      padding: 1.1rem;
-      transition: border-color .15s
+      padding: 1.3rem 1.15rem 1.15rem;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), box-shadow .18s
     }
 
+    .tcard::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      border-bottom: 1.5px solid var(--ink);
+      background: #ffe97f;
+    }
+
+    .tcard:nth-child(5n+1)::before { background: #ffe97f; }
+    .tcard:nth-child(5n+2)::before { background: #b8f7c8; }
+    .tcard:nth-child(5n+3)::before { background: #bfe5ff; }
+    .tcard:nth-child(5n+4)::before { background: #ffd1ba; }
+    .tcard:nth-child(5n+5)::before { background: #e9d5ff; }
+
     .tcard:hover {
-      border-color: var(--border2)
+      transform: translateY(-3px) rotate(-0.8deg);
+      box-shadow: 5px 5px 0 var(--ink);
     }
 
     .tabtab {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       margin-bottom: 1rem;
       flex-wrap: wrap
     }
 
     .tt {
-      padding: 5px 14px;
-      border-radius: var(--radius);
+      padding: 6px 15px;
+      border-radius: 999px;
       font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      transition: all .15s
+      border: 1.5px solid var(--ink);
+      background: #ffffff;
+      color: var(--ink);
+      transition: all .15s;
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+    }
+
+    .tt:hover {
+      background: #ccfbe0;
     }
 
     .tt.active {
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--text);
-      border-color: var(--border2)
+      background: #ffe97f;
+      color: var(--ink);
+      box-shadow: 2.5px 2.5px 0 var(--ink);
+      transform: rotate(-1.5deg);
     }
 
     .draw-box {
-      background: var(--surface2);
+      background: #d2fce0;
       border-radius: var(--radius-lg);
       padding: 1.5rem;
       text-align: center;
       margin-bottom: 1rem;
-      border: 1px dashed rgba(255, 255, 255, 0.1)
+      border: 2px dashed var(--ink);
+      box-shadow: var(--shadow-card);
     }
 
     .draw-box.male {
-      border-color: rgba(59, 130, 246, 0.3)
+      background: #d2fce0;
     }
 
     .draw-box.female {
-      border-color: rgba(192, 38, 211, 0.3)
+      background: #ffd9ec;
     }
 
     .draw-input {
       font-size: 44px;
-      font-weight: 700;
+      font-weight: 800;
       text-align: center;
-      border: 2px solid var(--border2);
+      border: 1.5px solid var(--ink);
       border-radius: var(--radius-lg);
-      padding: .5rem;
-      width: 130px;
-      color: var(--accent2);
-      background: var(--surface);
-      font-family: 'Bebas Neue', sans-serif
+      padding: .45rem;
+      width: 138px;
+      color: var(--ink);
+      background: #ffffff;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      box-shadow: var(--shadow-btn);
+      transform: rotate(-2deg);
+      transition: transform .18s cubic-bezier(.34, 1.56, .64, 1);
     }
 
     .draw-input:focus {
       outline: none;
-      border-color: var(--accent)
+      background: #fffbeb;
+      transform: rotate(0deg) scale(1.04);
     }
 
     .pid-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
-      gap: 5px;
+      grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+      gap: 6px;
       margin-top: .75rem
     }
 
     .pid-cell {
-      padding: 5px 2px;
+      padding: 6px 2px;
       text-align: center;
       font-size: 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      color: var(--muted)
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      border-radius: 9px;
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      background: #ffffff;
     }
 
     .pid-sold {
-      background: rgba(34, 197, 94, 0.1);
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.25)
+      background: #b8f7c8;
+      color: #064e3b;
     }
 
     .pid-active {
-      font-weight: 600;
-      border-color: var(--accent)
+      font-weight: 700;
+      transform: scale(1.06) rotate(-2deg);
+      box-shadow: 2px 2px 0 var(--ink);
     }
 
     .pid-active.male {
-      background: var(--m-accent);
-      color: #fff
+      background: #ffe875;
+      color: var(--ink);
     }
 
     .pid-active.female {
-      background: var(--f-accent);
-      color: #fff
+      background: #f9a8d4;
+      color: var(--ink);
     }
 
     .pid-skip {
-      background: rgba(239, 68, 68, 0.08);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.2)
+      background: #fecdd3;
+      color: #881337;
     }
 
-    /* ── SPOTLIGHT ── */
+    #page-rules .rule-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.1rem;
+      border: 1.5px solid var(--ink);
+      border-left-width: 5px;
+      box-shadow: var(--shadow-card);
+      transition: transform .18s ease;
+    }
+
+    #page-rules .rule-box:hover {
+      transform: translateY(-2px) rotate(-0.6deg);
+    }
+
+    #page-rules .rule-box:nth-child(1) { background: #fff8cc; }
+    #page-rules .rule-box:nth-child(2) { background: #fef08a; }
+    #page-rules .rule-box:nth-child(3) { background: #d2fce0; }
+    #page-rules .rule-box:nth-child(4) { background: #ffe0d0; }
+    #page-rules .rule-box:nth-child(5) { background: #ffd9e2; }
+    #page-rules .rule-box:nth-child(6) { background: #eeddff; }
+
+    #page-rules input {
+      background: #ffffff !important;
+      color: var(--ink) !important;
+      border: 1.5px solid var(--ink) !important;
+      font-weight: 600;
+    }
+
+    /* -- SPOTLIGHT -- */
     #spotlight {
       position: fixed;
       inset: 0;
       z-index: 9999;
       display: none;
-      background: rgba(0, 0, 0, 0.92);
-      backdrop-filter: blur(6px)
+      background: rgba(18, 16, 28, 0.90);
     }
 
     #spotlight.on {
@@ -899,18 +1122,19 @@
       height: 100vh;
       overflow: hidden;
       position: relative;
+      color: #fff;
     }
 
     .sp-card.male-card {
-      background: linear-gradient(120deg, #060d1f 0%, #0e1e44 60%, #152b66 100%)
+      background: linear-gradient(125deg, #062c43 0%, #075985 55%, #0d9488 100%)
     }
 
     .sp-card.female-card {
-      background: linear-gradient(120deg, #14001e 0%, #2d0a3d 60%, #5b1572 100%)
+      background: linear-gradient(125deg, #4c0519 0%, #9d174d 55%, #7e22ce 100%)
     }
 
     .sp-card.icon-card {
-      background: linear-gradient(120deg, #1a0d00 0%, #2d1c00 60%, #5c3b00 100%)
+      background: linear-gradient(125deg, #451a03 0%, #92400e 55%, #b45309 100%)
     }
 
     /* Left: full-height photo column */
@@ -922,18 +1146,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.28);
     }
 
     .sp-photo-col::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(to right, transparent 80%, rgba(0, 0, 0, 0.45) 100%);
+      background: linear-gradient(to right, transparent 80%, rgba(0, 0, 0, 0.35) 100%);
       pointer-events: none;
     }
 
-    /* Full photo — no cropping */
+    /* Full photo - no cropping */
     #sp-photo,
     #lv-photo {
       width: 100%;
@@ -950,8 +1174,8 @@
       align-items: center;
       justify-content: center;
       font-size: 100px;
-      background: rgba(255, 255, 255, 0.03);
-      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.05);
+      border-right: 1px solid rgba(255, 255, 255, 0.15);
     }
 
     /* Right: details column */
@@ -967,43 +1191,45 @@
 
     .sp-lbl {
       font-size: 11px;
-      letter-spacing: 4px;
+      letter-spacing: 3.5px;
       text-transform: uppercase;
-      margin-bottom: 1.2rem;
-      font-weight: 600
+      margin-bottom: 1rem;
+      font-weight: 700
     }
 
     .sp-lbl.male {
-      color: #6ea3f7
+      color: #fde68a
     }
 
     .sp-lbl.female {
-      color: #d8a8e8
+      color: #fef08a
     }
 
     .sp-name {
-      font-size: clamp(28px, 5vw, 70px);
-      font-weight: 700;
+      font-size: clamp(28px, 5vw, 66px);
+      font-weight: 800;
       color: #fff;
       margin-bottom: .4rem;
       line-height: 1.05;
-      font-family: 'Bebas Neue', sans-serif;
-      letter-spacing: 2px
+      font-family: 'Bricolage Grotesque', sans-serif;
+      letter-spacing: 0.5px;
+      transform: skewX(-4deg);
     }
 
     .sp-sub {
       font-size: 14px;
       margin-bottom: 1.5rem;
-      opacity: .65;
+      opacity: .88;
+      font-family: 'Space Mono', monospace;
       letter-spacing: .5px
     }
 
     .sp-sub.male {
-      color: #a8c4f5
+      color: #bbf7d0
     }
 
     .sp-sub.female {
-      color: #d8a8e8
+      color: #fbcfe8
     }
 
     .sp-grid {
@@ -1011,27 +1237,29 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: .75rem;
       margin-bottom: 1.5rem;
-      max-width: 420px
+      max-width: 440px
     }
 
     .sp-stat {
-      background: rgba(255, 255, 255, .07);
+      background: rgba(255, 255, 255, .12);
       border-radius: 12px;
-      padding: .75rem .8rem;
-      border: 1px solid rgba(255, 255, 255, .06)
+      padding: .75rem .85rem;
+      border: 1.5px solid rgba(255, 255, 255, .25);
     }
 
     .sp-sl {
       font-size: 10px;
       text-transform: uppercase;
       letter-spacing: 1.5px;
-      color: rgba(255, 255, 255, .45);
+      color: rgba(255, 255, 255, .75);
+      font-weight: 700;
       margin-bottom: 6px
     }
 
     .sp-sv {
+      font-family: 'Bricolage Grotesque', sans-serif;
       font-size: 20px;
-      font-weight: 700;
+      font-weight: 800;
       color: #fff
     }
 
@@ -1039,11 +1267,12 @@
       position: absolute;
       top: 1rem;
       right: 1rem;
-      color: rgba(255, 255, 255, .5);
+      color: var(--ink);
       cursor: pointer;
-      font-size: 20px;
-      background: rgba(255, 255, 255, .08);
-      border: 1px solid rgba(255, 255, 255, .12);
+      font-size: 16px;
+      font-weight: 700;
+      background: #ffe875;
+      border: 1.5px solid var(--ink);
       border-radius: 50%;
       width: 36px;
       height: 36px;
@@ -1053,55 +1282,52 @@
       line-height: 1;
       z-index: 10;
       transition: all .15s;
-      flex-shrink: 0
+      flex-shrink: 0;
+      box-shadow: 2px 2px 0 var(--ink);
     }
 
     .sp-cx:hover {
-      background: rgba(255, 255, 255, .18);
-      color: #fff
+      background: #fda4af;
+      transform: rotate(90deg);
     }
 
     .sp-badge {
       display: inline-block;
-      padding: 5px 16px;
-      border-radius: 20px;
+      padding: 5px 15px;
+      border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 1rem;
-      letter-spacing: .5px
+      letter-spacing: .5px;
+      border: 1.5px solid var(--ink);
     }
 
     .sp-bat-m {
-      background: rgba(59, 130, 246, .25);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, .3)
+      background: #bae6fd;
+      color: #075985;
     }
 
     .sp-bat-f {
-      background: rgba(192, 38, 211, .25);
-      color: #f0abfc;
-      border: 1px solid rgba(192, 38, 211, .3)
+      background: #fbcfe8;
+      color: #9d174d;
     }
 
     .sp-bowl {
-      background: rgba(245, 158, 11, .25);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, .3)
+      background: #fed7aa;
+      color: #9a3412;
     }
 
     .sp-all {
-      background: rgba(34, 197, 94, .25);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, .3)
+      background: #bbf7d0;
+      color: #065f46;
     }
 
     .sp-icon-b {
-      background: rgba(245, 158, 11, .2);
-      color: var(--gold);
-      border: 1px solid rgba(245, 158, 11, .4)
+      background: #fde68a;
+      color: #78350f;
     }
 
-    /* ── MOBILE OVERLAYS & MODALS & CARDS ── */
+    /* -- MOBILE OVERLAYS & MODALS & CARDS -- */
     @media(max-width:640px) {
 
       /* Spotlight & Live View full-screen overlay */
@@ -1118,14 +1344,14 @@
         /* 60% of screen height */
         width: 100% !important;
         height: 60vh !important;
-        background: rgba(0, 0, 0, 0.45) !important;
+        background: rgba(0, 0, 0, 0.35) !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
       }
 
       .sp-photo-col::after {
-        background: linear-gradient(to bottom, transparent 85%, rgba(0, 0, 0, 0.6) 100%) !important;
+        background: linear-gradient(to bottom, transparent 85%, rgba(0, 0, 0, 0.5) 100%) !important;
       }
 
       #sp-photo,
@@ -1140,7 +1366,7 @@
       .sp-photo-fb {
         font-size: 80px !important;
         border-right: none !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
       }
 
       .sp-details {
@@ -1161,7 +1387,7 @@
         font-size: clamp(20px, 5vw, 28px) !important;
         margin-bottom: 2px !important;
         line-height: 1.1 !important;
-        letter-spacing: 1px;
+        letter-spacing: 0.5px;
       }
 
       .sp-sub {
@@ -1223,7 +1449,7 @@
         right: 0.6rem !important;
         width: 30px !important;
         height: 30px !important;
-        font-size: 16px !important;
+        font-size: 15px !important;
       }
 
       /* Player Card Modal */
@@ -1242,7 +1468,7 @@
         /* 60% of card height */
         width: 100% !important;
         height: 60% !important;
-        background: #0a0f1e !important;
+        background: #f0fdf4 !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -1259,7 +1485,7 @@
 
       .pcard-photo-fb {
         font-size: 72px !important;
-        background: #0a0f1e !important;
+        background: #f0fdf4 !important;
       }
 
       .pcard-body {
@@ -1307,7 +1533,7 @@
 
       /* Live Auction Tab - Main Auction Card (.acard) */
       .acard {
-        /* Let height be natural – allow scrolling on the page */
+        /* Let height be natural - allow scrolling on the page */
         flex-direction: column !important;
         display: flex !important;
       }
@@ -1335,14 +1561,13 @@
       }
     }
 
-    /* ── LIVE VIEW ── */
+    /* -- LIVE VIEW -- */
     #liveView {
       position: fixed;
       inset: 0;
       z-index: 9998;
       display: none;
-      background: rgba(0, 0, 0, 0.92);
-      backdrop-filter: blur(6px)
+      background: rgba(18, 16, 28, 0.92);
     }
 
     #liveView.on {
@@ -1356,57 +1581,60 @@
     }
 
     .lv-dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      animation: pulse 1s infinite;
-      display: inline-block
+      animation: pulse 1.1s infinite;
+      display: inline-block;
+      border: 1.5px solid var(--ink);
     }
 
     .lv-dot.male {
-      background: #3b82f6
+      background: #22c55e;
     }
 
     .lv-dot.female {
-      background: #c026d3
+      background: #ec4899;
     }
 
     @keyframes pulse {
 
       0%,
       100% {
-        opacity: 1
+        opacity: 1;
+        transform: scale(1);
       }
 
       50% {
-        opacity: .3
+        opacity: .45;
+        transform: scale(0.82);
       }
     }
 
     .lv-name {
       font-size: 38px;
-      font-weight: 700;
-      color: var(--text);
+      font-weight: 800;
+      color: #fff;
       line-height: 1.2;
       margin-bottom: .5rem;
-      font-family: 'Bebas Neue', sans-serif;
-      letter-spacing: 1px
+      font-family: 'Bricolage Grotesque', sans-serif;
+      letter-spacing: 0.5px
     }
 
     .lv-bid {
       font-size: 58px;
-      font-weight: 700;
+      font-weight: 800;
       margin-bottom: .25rem;
-      font-family: 'Bebas Neue', sans-serif;
-      letter-spacing: 2px
+      font-family: 'Bricolage Grotesque', sans-serif;
+      letter-spacing: 1px;
     }
 
     .lv-bid.male {
-      color: var(--m-accent2)
+      color: #6ee7b7
     }
 
     .lv-bid.female {
-      color: var(--f-accent2)
+      color: #fde047
     }
 
     .lv-stats {
@@ -1414,6 +1642,34 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 1rem;
       margin-top: 2rem
+    }
+
+    #liveView .lv-stats .mc {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: none;
+    }
+
+    #liveView .lv-stats .mc-l {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    #liveView .lv-stats .mc-v {
+      color: #fff !important;
+    }
+
+    #lv-bid-box {
+      background: rgba(255, 255, 255, 0.12) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+    }
+
+    #lv-bid-box div[style*="color:var(--muted)"],
+    #liveView div[style*="color:var(--muted)"] {
+      color: rgba(255, 255, 255, 0.8) !important;
+    }
+
+    #lv-bid-team {
+      color: #ffffff !important;
     }
 
     .topup-row {
@@ -1425,29 +1681,34 @@
     }
 
     .rule-box {
-      background: var(--surface2);
-      border-radius: var(--radius);
-      padding: 1rem;
-      border-left: 3px solid var(--accent)
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.1rem;
+      border: 1.5px solid var(--ink);
+      border-left-width: 5px;
+      box-shadow: var(--shadow-card);
     }
 
     .site-footer {
-      margin-top: 2rem;
-      padding: 1rem 1.25rem 2rem;
+      margin-top: auto;
+      padding: 1.15rem 1.25rem 1.5rem;
       text-align: center;
       color: var(--muted);
       font-size: 13px;
-      border-top: 1px solid var(--border);
-      background: rgba(10, 15, 30, 0.6);
+      border-top: 1.5px solid var(--ink);
+      background: #ffeb85;
+      position: relative;
+      z-index: 2;
     }
 
     .site-footer a {
-      color: var(--accent2);
-      text-decoration: none;
+      color: var(--ink);
+      text-decoration: underline;
+      font-weight: 700;
     }
 
     .site-footer strong {
-      color: var(--text);
+      color: var(--ink);
     }
 
     .loading-screen {
@@ -1462,21 +1723,30 @@
       gap: 1rem
     }
 
+    .loading-screen > div:first-child {
+      animation: funkyBounce 1.4s ease-in-out infinite;
+    }
+
+    @keyframes funkyBounce {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-8px) rotate(8deg); }
+    }
+
     .spinner {
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       animation: spin 0.8s linear infinite
     }
 
     .spinner.male {
-      border: 3px solid rgba(59, 130, 246, 0.2);
-      border-top-color: var(--m-accent)
+      border: 3.5px solid rgba(35, 28, 46, 0.15);
+      border-top-color: #0284c7;
     }
 
     .spinner.female {
-      border: 3px solid rgba(192, 38, 211, 0.2);
-      border-top-color: var(--f-accent)
+      border: 3.5px solid rgba(35, 28, 46, 0.15);
+      border-top-color: #db2777;
     }
 
     @keyframes spin {
@@ -1485,7 +1755,7 @@
       }
     }
 
-    /* ── PLAYER CARD MODAL (non-admin viewer) ── */
+    /* -- PLAYER CARD MODAL (non-admin viewer) -- */
     #playerCardModal {
       position: fixed;
       inset: 0;
@@ -1494,38 +1764,39 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(8px)
+      background: rgba(26, 24, 38, 0.62);
     }
 
     #playerCardModal.open {
       display: flex
     }
 
-    /* Player Card Modal — 60/40 horizontal split on all screens */
+    /* Player Card Modal - 60/40 horizontal split on all screens */
     .pcard-inner {
       width: 100%;
-      max-width: 560px;
-      background: var(--surface);
+      max-width: 580px;
+      background: #ffffff;
       border-radius: var(--radius-lg);
-      border: 1px solid var(--border2);
+      border: 1.5px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
       overflow: hidden;
       position: relative;
       /* Horizontal 60/40 flex layout */
       display: flex;
       flex-direction: row;
-      height: min(90vw, 380px);
+      height: min(90vw, 390px);
       max-height: 88vh;
     }
 
-    /* Photo side — 60% */
+    /* Photo side - 60% */
     .pcard-photo-wrap {
       flex: 0 0 60%;
       width: 60%;
       height: 100%;
       position: relative;
       overflow: hidden;
-      background: #0a0f1e;
+      background: #fff3b0;
+      border-right: 1.5px solid var(--ink);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1547,10 +1818,10 @@
       align-items: center;
       justify-content: center;
       font-size: 72px;
-      background: #0a0f1e;
+      background: #f0fdf4;
     }
 
-    /* Details side — 40% */
+    /* Details side - 40% */
     .pcard-body {
       flex: 1;
       width: 40%;
@@ -1562,16 +1833,18 @@
     }
 
     .pcard-name {
-      font-family: 'Bebas Neue', sans-serif;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
       font-size: clamp(18px, 4vw, 28px);
-      letter-spacing: 1.5px;
-      color: #fff;
+      letter-spacing: 0.2px;
+      color: var(--ink);
       line-height: 1.1;
       margin-bottom: .2rem;
     }
 
     .pcard-meta {
       font-size: 11px;
+      font-family: 'Space Mono', monospace;
       color: var(--muted);
       margin-bottom: .6rem
     }
@@ -1585,10 +1858,10 @@
     }
 
     .pcard-stat {
-      background: var(--surface2);
+      background: #fff7c8;
       border-radius: var(--radius);
-      padding: .4rem .6rem;
-      border: 1px solid var(--border);
+      padding: .45rem .65rem;
+      border: 1.5px solid var(--ink);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1599,23 +1872,27 @@
       text-transform: uppercase;
       letter-spacing: 1px;
       color: var(--muted);
+      font-weight: 700;
       margin-bottom: 0;
     }
 
     .pcard-sv {
       font-size: 13px;
       font-weight: 700;
-      color: var(--text)
+      color: var(--ink)
     }
 
     .pcard-sold-info {
       border-radius: var(--radius);
-      padding: .4rem .6rem;
+      padding: .45rem .65rem;
       font-size: 11px;
-      margin-top: .4rem
+      margin-top: .4rem;
+      background: #bbf7d0;
+      border: 1.5px solid var(--ink);
+      color: #064e3b;
     }
 
-    /* Tall phones — give more height */
+    /* Tall phones - give more height */
     @media(min-height:700px) {
       .pcard-inner {
         height: min(92vw, 440px);
@@ -1645,8 +1922,7 @@
 <body>
   <div class="bg-grid"></div>
   <div class="bg-glow male" id="bgGlow"></div>
-
-  <!-- Loading -->
+    <!-- Loading -->
   <div class="loading-screen" id="loadingScreen">
     <div style="font-size:2.5rem">🏏</div>
     <div class="spinner male" id="loadSpinner"></div>
@@ -1668,14 +1944,18 @@
         </div>
         <div class="gb-right">
           <button class="btn" id="liveBtn" onclick="openLiveView()"
-            style="display:flex;align-items:center;gap:5px;padding:5px 10px"><span class="lv-dot male"
+            style="display:flex;align-items:center;gap:5px;padding:5px 10px;background:#bbf7d0"><span class="lv-dot male"
               id="lvDot"></span> Live</button>
-          <button class="btn" onclick="exportData()" style="padding:5px 10px">Export</button>
-          <button class="btn" onclick="downloadPPT()" style="padding:5px 10px" title="Download Players PPT">📄 PPT</button>
+          <button class="btn" onclick="exportData()" style="padding:5px 10px;background:#ffffff">Export</button>
+          <button class="btn" onclick="downloadPPT()" style="padding:5px 10px;background:#ffffff" title="Download Players PPT">📄
+            PPT</button>
           <button class="btn btn-d" id="resetBtn" style="display:none;padding:5px 10px"
             onclick="if(confirm('Reset ALL data for this auction?'))hardReset()">Reset</button>
           <button class="btn" id="logoutBtn" style="display:none;padding:5px 10px" onclick="doLogout()">Logout</button>
-          <a href="login.html" class="btn" id="loginLink" style="padding:5px 10px">Admin Login</a>
+          <a href="register.html" class="btn" id="registerLink" style="padding:5px 10px;background:#ffd1ba">📝 Register</a>
+          <a href="scoring.html" class="btn" id="scoringLink" style="padding:5px 10px;background:#bae6fd">🏏 Scoring</a>
+          <button class="btn btn-gold" id="qrBtn" style="display:none;padding:5px 10px" onclick="openQrModal()">💳 Pay QR</button>
+          <a href="login.html" class="btn" id="loginLink" style="padding:5px 10px;background:#ffe875">Admin Login</a>
         </div>
       </div>
     </div>
@@ -1704,11 +1984,11 @@
         <div class="g4" id="dashMetrics"></div>
         <div class="g2">
           <div class="card">
-            <div style="font-size:14px;font-weight:600;margin-bottom:12px">Players by Role</div>
+            <div class="ed-title" style="background:#bbf7d0">Players by Role</div>
             <div id="roleBreakdown"></div>
           </div>
           <div class="card">
-            <div style="font-size:14px;font-weight:600;margin-bottom:12px">Team Budgets</div>
+            <div class="ed-title" style="background:#bae6fd">Team Budgets</div>
             <div id="teamsBudget"></div>
           </div>
         </div>
@@ -1727,7 +2007,7 @@
               <label
                 style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Team</label>
               <select id="calcTeam" onchange="calcMaxBid()"
-                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;min-width:200px">
+                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'Space Grotesk',sans-serif;min-width:200px">
                 <option value="">Select team...</option>
               </select>
             </div>
@@ -1764,7 +2044,7 @@
                 <div
                   style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">
                   Reserve for remaining</div>
-                <div id="calcReserve" style="font-size:18px;font-weight:600;color:#f97316"></div>
+                <div id="calcReserve" style="font-size:18px;font-weight:600;color:#c2410c"></div>
               </div>
               <div id="calcMaxBox" style="border-radius:var(--radius);padding:10px 16px;border:1px solid var(--border)">
                 <div
@@ -1884,7 +2164,7 @@
               Starting Budget</div>
             <div style="font-size:15px;font-weight:600" id="r-budget"></div>
           </div>
-          <div class="rule-box" style="border-left-color:#f97316">
+          <div class="rule-box" style="border-left-color:#c2410c">
             <div
               style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">
               Max Bid (Normal)</div>
@@ -1909,32 +2189,32 @@
             <div><label
                 style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Normal
                 Base (₹)</label><input id="ru-normal" type="number"
-                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:rgba(255,255,255,.04);color:var(--text);width:100%;font-family:'DM Sans',sans-serif">
+                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:rgba(255,255,255,.04);color:var(--text);width:100%;font-family:'Space Grotesk',sans-serif">
             </div>
             <div><label
                 style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Icon
                 Base (₹)</label><input id="ru-icon" type="number"
-                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:rgba(255,255,255,.04);color:var(--text);width:100%;font-family:'DM Sans',sans-serif">
+                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:rgba(255,255,255,.04);color:var(--text);width:100%;font-family:'Space Grotesk',sans-serif">
             </div>
             <div><label
                 style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Starting
                 Budget (₹)</label><input id="ru-budget" type="number"
-                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:rgba(255,255,255,.04);color:var(--text);width:100%;font-family:'DM Sans',sans-serif">
+                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:rgba(255,255,255,.04);color:var(--text);width:100%;font-family:'Space Grotesk',sans-serif">
             </div>
             <div><label
                 style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Max
                 Bid Normal (₹)</label><input id="ru-maxnormal" type="number"
-                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:rgba(255,255,255,.04);color:var(--text);width:100%;font-family:'DM Sans',sans-serif">
+                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:rgba(255,255,255,.04);color:var(--text);width:100%;font-family:'Space Grotesk',sans-serif">
             </div>
             <div><label
                 style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Max
                 Bid Icon (₹)</label><input id="ru-maxicon" type="number"
-                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:rgba(255,255,255,.04);color:var(--text);width:100%;font-family:'DM Sans',sans-serif">
+                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:rgba(255,255,255,.04);color:var(--text);width:100%;font-family:'Space Grotesk',sans-serif">
             </div>
             <div><label
                 style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Top-up
                 Amount (₹)</label><input id="ru-topup" type="number"
-                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:rgba(255,255,255,.04);color:var(--text);width:100%;font-family:'DM Sans',sans-serif">
+                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:rgba(255,255,255,.04);color:var(--text);width:100%;font-family:'Space Grotesk',sans-serif">
             </div>
           </div>
           <button class="btn btn-p" style="margin-top:1rem" onclick="saveRules()">Save Rules</button>
@@ -1957,7 +2237,8 @@
 
   <footer class="site-footer">
     <div><strong>Contact: Aryan Computers Solutions</strong> <a href="tel:9172811523">9172811523</a> for queries</div>
-    <div><strong>Instagram:</strong> <a href="https://instagram.com/aryjain07" target="_blank" rel="noopener noreferrer">@aryjain07</a></div>
+    <div><strong>Instagram:</strong> <a href="https://instagram.com/aryjain07" target="_blank"
+        rel="noopener noreferrer">@aryjain07</a></div>
   </footer>
 
   <!-- SPOTLIGHT -->
@@ -2096,6 +2377,21 @@
             <option>All-rounder</option>
           </select></div>
       </div>
+      <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px">
+        <div class="fr"><label>Mobile</label><input id="pMobile" type="tel" placeholder="10-digit"></div>
+        <div class="fr"><label>Jersey Size</label><select id="pJerseySize">
+            <option value="">—</option>
+            <option>XS</option>
+            <option>S</option>
+            <option>M</option>
+            <option>L</option>
+            <option>XL</option>
+            <option>XXL</option>
+            <option>3XL</option>
+          </select></div>
+        <div class="fr"><label>Jersey #</label><input id="pJerseyNum" type="number" placeholder="07"></div>
+      </div>
+      <div class="fr"><label>CricHeroes Profile Link (Optional)</label><input id="pCricHeroes" type="url" placeholder="https://cricheroes.com/..."></div>
       <div class="fr"><label>Custom Base Price (₹) — 0 = rule default</label><input id="pBase" type="number" value="0">
       </div>
       <div class="fr">
@@ -2158,10 +2454,35 @@
     </div>
   </div>
 
+  <!-- PAYMENT QR MODAL (Admin) -->
+  <div class="ov" id="qrModal" onclick="maybeClose('qrModal',event)">
+    <div class="modal"><button class="cx" onclick="closeModal('qrModal')">✕</button>
+      <h3>Registration Payment QR</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:1rem">Upload your UPI QR code here. Players will see this QR code on the registration page.</p>
+      <div id="qrCurrentWrap" style="display:none;text-align:center;margin-bottom:1rem;padding:0.75rem;background:#fff7c8;border:1.5px solid var(--ink);border-radius:12px">
+        <img id="qrCurrentImg" src="" alt="Payment QR" style="max-width:200px;max-height:200px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;padding:4px">
+        <div style="margin-top:8px"><button type="button" class="btn btn-d" style="padding:4px 10px;font-size:11px" onclick="removePaymentQr()">Remove QR</button></div>
+      </div>
+      <div class="fr">
+        <label>Choose QR Image</label>
+        <label for="qrFileInput" id="qrFileLabel" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1.5px dashed var(--ink);border-radius:var(--radius);cursor:pointer;font-size:12px;font-weight:700;background:#f0fdf4">📷 Upload QR from device</label>
+        <input type="file" id="qrFileInput" accept="image/*" style="display:none" onchange="previewPaymentQr(this)">
+      </div>
+      <div class="fr">
+        <label>Fee / Payment Note (Optional)</label>
+        <input id="qrNoteInput" placeholder="e.g. Registration Fee: ₹200 · Send screenshot on WhatsApp">
+      </div>
+      <div class="mbtns">
+        <button class="btn btn-p" onclick="savePaymentQr()">Save QR</button>
+        <button class="btn" onclick="closeModal('qrModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
     import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 
     const firebaseConfig = {
@@ -2231,6 +2552,11 @@
     let isAdmin = urlParams.get('admin') === '1';
     let _unsubMale = null, _unsubFemale = null;
     let hasAutoNavigated = false;
+    const PENDING_REGS = { male: [], female: [] };
+    let PAYMENT_QR = { dataUrl: "", note: "" };
+    let _qrPendingDataUrl = null;
+    let _syncingRegs = false;
+    const TOURNAMENT_STATS = { male: {}, female: {} };
 
     // shorthand — current state
     const S = () => STATE[gender];
@@ -2277,6 +2603,13 @@
       requestAnimationFrame(() => { updateStickyOffsets(); });
       // Auto-navigate to Live Auction if auction is currently active
       if (!hasAutoNavigated) {
+        const pg = urlParams.get("page");
+        const ug = urlParams.get("gender");
+        if (ug === "male" || ug === "female") { if (ug !== gender) switchGender(ug); }
+        if (pg && document.getElementById("page-" + pg)) {
+          const navBtn = Array.from(document.querySelectorAll('.nav button')).find(b => (b.getAttribute('onclick') || '').includes("'" + pg + "'"));
+          showPage(pg, navBtn);
+        }
         autoNavToLive();
         hasAutoNavigated = true;
       }
@@ -2298,7 +2631,7 @@
       const def = g === 'male' ? MALE_DEFAULTS : FEMALE_DEFAULTS;
       let unsub = g === 'male' ? _unsubMale : _unsubFemale;
       if (unsub) unsub();
-      const safetyTimer = setTimeout(() => { if (!STATE.male.loaded && !STATE.female.loaded) showApp(); }, 5000);
+      const safetyTimer = setTimeout(() => { if (!STATE.male.loaded && !STATE.female.loaded) { showApp(); renderAll(); } }, 5000);
 
       unsub = onSnapshot(doc(db, 'auction', def.fsDoc), (snap) => {
         clearTimeout(safetyTimer);
@@ -2317,6 +2650,7 @@
 
         const isNowActive = STATE[g].auctionState && STATE[g].auctionState.currentId;
         STATE[g].loaded = true;
+        if (isAdmin) syncPendingRegistrations(g);
 
         if (STATE.male.loaded && STATE.female.loaded) {
           showApp();
@@ -2365,15 +2699,23 @@
     // Start listener immediately on load
     startListener('male');
     startListener('female');
+    startRegistrationsListener();
+    startPaymentQrListener();
+    startTournamentStatsListener();
 
     onAuthStateChanged(auth, (user) => {
       isAdmin = !!(user && ADMIN_EMAILS.includes(user.email));
       applyRole();
+      if (isAdmin) {
+        if (STATE.male.loaded) syncPendingRegistrations('male');
+        if (STATE.female.loaded) syncPendingRegistrations('female');
+      }
     });
 
     function applyRole() {
       const badge = document.getElementById('roleBadge');
       const resetBtn = document.getElementById('resetBtn');
+      const qrBtn = document.getElementById('qrBtn');
       const logoutBtn = document.getElementById('logoutBtn');
       const loginLink = document.getElementById('loginLink');
       const teamsAdminBtns = document.getElementById('teamsAdminBtns');
@@ -2384,6 +2726,7 @@
         badge.textContent = '⚡ Admin';
         badge.className = `admin-badge ${gender}`;
         resetBtn.style.display = 'inline-flex';
+        if (qrBtn) qrBtn.style.display = 'inline-flex';
         logoutBtn.style.display = 'inline-flex';
         loginLink.style.display = 'none';
         if (teamsAdminBtns) teamsAdminBtns.style.display = 'flex';
@@ -2394,6 +2737,7 @@
         badge.textContent = '👀 Viewer';
         badge.className = 'viewer-badge';
         resetBtn.style.display = 'none';
+        if (qrBtn) qrBtn.style.display = 'none';
         logoutBtn.style.display = 'none';
         loginLink.style.display = 'inline-flex';
         if (teamsAdminBtns) teamsAdminBtns.style.display = 'none';
@@ -2440,6 +2784,7 @@
       document.getElementById('btnFemale').className = `${g === 'female' ? 'active ' : ''} female`;
       // Brand
       const brand = document.getElementById('topbarBrand');
+      const tbEl = document.getElementById('topbarEl'); if (tbEl) tbEl.style.background = g === 'female' ? '#ffd4e8' : '#ccfbe0';
       brand.className = `topbar-brand ${g}`;
       brand.textContent = g === 'male' ? "🏏 Men's Auction — Sanderao Premier League Season 6" : "🏏 Women's Auction — Sanderao Premier League Season 6";
       // Live dot
@@ -2489,7 +2834,7 @@
       const dm = document.getElementById('dashMetrics'); if (!dm) return;
       dm.innerHTML = `<div class="mc"><div class="mc-l">Total Players</div><div class="mc-v">${S().players.length}</div></div>
     <div class="mc"><div class="mc-l">Sold</div><div class="mc-v" style="color:var(--green)">${sold.length}</div></div>
-    <div class="mc"><div class="mc-l">Remaining</div><div class="mc-v" style="color:#f97316">${unsold.length}</div></div>
+    <div class="mc"><div class="mc-l">Remaining</div><div class="mc-v" style="color:#c2410c">${unsold.length}</div></div>
     <div class="mc"><div class="mc-l">Icon Players</div><div class="mc-v" style="color:var(--gold)">⭐ ${iconC}</div></div>`;
       const roles = {}; S().players.forEach(p => { roles[p.role] = (roles[p.role] || 0) + 1 });
       const rb = document.getElementById('roleBreakdown');
@@ -2499,7 +2844,7 @@
         S().teams.map(t => {
           const sp = teamSpent(t.id), pct = Math.min(Math.round(sp / t.budget * 100), 100);
           return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="font-weight:500">${t.name}</span><span style="color:var(--muted)">${fmt(sp)}/${fmt(t.budget)}</span></div>
-        <div style="height:5px;background:var(--surface2);border-radius:3px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${pct > 80 ? 'var(--red)' : accentColor()};border-radius:3px;transition:width .3s"></div></div></div>`;
+        <div style="height:8px;background:#fff4b8;border-radius:999px;overflow:hidden;border:1px solid rgba(35,28,46,0.22)"><div style="height:100%;width:${pct}%;background:${pct > 80 ? 'var(--red)' : accentColor()};border-radius:3px;transition:width .3s"></div></div></div>`;
         }).join('');
     }
 
@@ -2511,17 +2856,44 @@
       const role = (document.getElementById('filterRole') || { value: '' }).value;
       const status = (document.getElementById('filterStatus') || { value: '' }).value;
       const icon = (document.getElementById('filterIcon') || { value: '' }).value;
-      const f = S().players.filter(p => (!search || p.name.toLowerCase().includes(search)) && (!role || p.role === role) && (!status || (status === 'sold' ? !!p.team : !p.team)) && (!icon || (icon === 'icon' ? p.icon : !p.icon)));
+      const pendingMapped = (PENDING_REGS[gender] || [])
+        .filter(r => !S().players.some(p => p.regId === r.id))
+        .map((r) => ({
+          id: 'reg_' + r.id,
+          displayId: 'NEW',
+          name: r.name,
+          age: r.age,
+          role: r.role || 'All-rounder',
+          icon: false,
+          photo: r.photoDataUrl || '',
+          mobile: r.mobile || '',
+          jerseySize: r.jerseySize || '',
+          jerseyNumber: r.jerseyNumber,
+          cricheroes: r.cricheroes || '',
+          paymentRef: r.paymentRef || '',
+          basePrice: 0,
+          soldPrice: null,
+          team: null,
+          _isPendingReg: true
+        }));
+      const combinedPlayers = [...S().players, ...pendingMapped];
+      const f = combinedPlayers.filter(p => (!search || p.name.toLowerCase().includes(search)) && (!role || p.role === role) && (!status || (status === 'sold' ? !!p.team : !p.team)) && (!icon || (icon === 'icon' ? p.icon : !p.icon)));
       tb.innerHTML = f.map(p => {
         const t = S().teams.find(x => x.id === p.team);
         // Entire row is clickable for both admin and viewer to show player card
-        const rowClick = `onclick="showPlayerCard(${p.id})" style="cursor:pointer;${p.icon ? 'background:rgba(245,158,11,0.03)' : ''}"`
+        const idArg = typeof p.id === 'string' ? `'${p.id}'` : p.id;
+        const jTag = (p.jerseyNumber !== undefined && p.jerseyNumber !== '' && p.jerseyNumber !== null) || p.jerseySize
+          ? `<span style="font-size:11px;color:var(--muted);margin-left:5px">#${p.jerseyNumber ?? ''}${p.jerseySize ? ' (' + p.jerseySize + ')' : ''}</span>` : '';
+        const ts = (TOURNAMENT_STATS[gender] || {})[String(p.id)];
+        const stTag = ts && (ts.runs > 0 || ts.wickets > 0 || ts.mvp > 0)
+          ? `<div style="font-size:11px;color:var(--green);font-weight:700;margin-top:2px">🏏 ${ts.runs}r (${ts.balls}b)${ts.wickets ? ' · 🎯 ' + ts.wickets + 'w' : ''} · ⭐ ${Number(ts.mvp || 0).toFixed(2)} MVP</div>` : '';
+        const rowClick = `onclick="showPlayerCard(${idArg})" style="cursor:pointer;${p.icon ? 'background:rgba(245,158,11,0.05)' : ''}"`
         return `<tr ${rowClick}>
-      <td style="color:var(--muted)">${p.id}</td><td style="font-weight:500;white-space:normal">${p.name}</td>
+      <td style="color:var(--muted)">${p.displayId || p.id}</td><td style="font-weight:600;white-space:normal">${p.name}${jTag}${stTag}</td>
       <td>${p.age}</td><td>${roleBadge(p.role)}</td><td>${iconBadge(p)}</td><td>${fmt(effBase(p))}</td>
-      <td>${p.team ? '<span style="color:var(--green);font-size:12px">Sold</span>' : '<span style="color:#f97316;font-size:12px">Unsold</span>'}</td>
+      <td>${p.team ? '<span style="color:var(--green);font-size:12px">Sold</span>' : '<span style="color:#c2410c;font-size:12px">Unsold</span>'}</td>
       <td>${p.soldPrice ? fmt(p.soldPrice) : '-'}</td><td style="white-space:normal">${t ? t.name : '-'}</td>
-      ${isAdmin ? `<td><div style="display:flex;gap:3px;flex-wrap:wrap" onclick="event.stopPropagation()">
+      ${isAdmin && !p._isPendingReg ? `<td><div style="display:flex;gap:3px;flex-wrap:wrap" onclick="event.stopPropagation()">
         <button class="btn" style="padding:3px 7px;font-size:11px" onclick="editPlayer(${p.id})">Edit</button>
         <button class="btn ${p.icon ? 'btn-gold' : ''}" style="padding:3px 7px;font-size:11px" onclick="toggleIcon(${p.id})">${p.icon ? '★' : '☆'}</button>
         ${p.team ? `<button class="btn btn-d" style="padding:3px 7px;font-size:11px" onclick="unsellPlayer(${p.id})">Unsell</button>` : `<button class="btn btn-s" style="padding:3px 7px;font-size:11px" onclick="quickSell(${p.id})">Sell</button>`}
@@ -2645,7 +3017,7 @@
         <div class="pmeta">Age ${p.age} &nbsp;·&nbsp; #${p.id} &nbsp;·&nbsp; Max: ${fmt(effMax(p))}</div>
         <div class="cbid" style="color:${p.icon ? 'var(--gold)' : accentColor()}">${fmt(bid)}</div>
         <div style="font-size:12px;color:var(--muted)">Current Bid &nbsp;·&nbsp; Base: ${fmt(effBase(p))}</div>
-        ${as.sel ? `<div style="margin-top:1rem;padding:8px 16px;background:rgba(34,197,94,0.1);border-radius:var(--radius);display:inline-block;font-size:13px;color:#86efac;font-weight:500">Leading: ${(S().teams.find(t => t.id === as.sel) || {}).name || ''}</div>` : ''}
+        ${as.sel ? `<div style="margin-top:1rem;padding:8px 16px;background:#d1fae5;border:1px solid rgba(5,150,105,0.3);border-radius:999px;display:inline-block;font-size:13px;color:#065f46;font-weight:600">Leading: ${(S().teams.find(t => t.id === as.sel) || {}).name || ''}</div>` : ''}
         <div style="margin-top:1rem"><button class="btn" style="padding:5px 10px;font-size:11px" onclick="showPlayerCard(${p.id})">View Card</button></div>
       </div>
     </div>${gridHtml}`;
@@ -2664,8 +3036,8 @@
       if (!p) { div.innerHTML = drawHtml + gridHtml; return }
       const maxBid = effMax(p);
       div.innerHTML = `${drawHtml}
-    <div style="background:var(--surface2);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;border:1px solid var(--border)">
-      <div style="font-size:28px;font-weight:700;color:var(--muted);font-family:'Bebas Neue',sans-serif">#${p.id}</div>
+    <div style="background:#fff8d6;border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink)">
+      <div style="font-size:28px;font-weight:700;color:var(--muted);font-family:'Bricolage Grotesque',sans-serif">#${p.id}</div>
       <div style="flex:1;min-width:150px">
         <div style="font-size:17px;font-weight:600">${p.name}${p.icon ? ' ⭐' : ''}</div>
         <div style="font-size:12px;color:var(--muted)">Age ${p.age} &nbsp;·&nbsp; ${p.role} &nbsp;·&nbsp; Max: ${fmt(maxBid)}</div>
@@ -2925,22 +3297,36 @@
 
     // ── Player Card for non-admin viewers ──
     window.showPlayerCard = async (id) => {
-      const p = S().players.find(x => x.id === id); if (!p) return;
+      let p = S().players.find(x => x.id === id);
+      if (!p && typeof id === 'string' && id.startsWith('reg_')) {
+        const rid = id.slice(4);
+        const r = (PENDING_REGS[gender] || []).find(x => x.id === rid);
+        if (r) {
+          p = { id: 'NEW', name: r.name, age: r.age, role: r.role || 'All-rounder', icon: false, photo: r.photoDataUrl || '', jerseySize: r.jerseySize, jerseyNumber: r.jerseyNumber, cricheroes: r.cricheroes, basePrice: 0, soldPrice: null, team: null };
+        }
+      }
+      if (!p) return;
       const t = S().teams.find(x => x.id === p.team);
       // badges
       const bc = p.role === 'Batsmen' ? (gender === 'male' ? 'sp-bat-m' : 'sp-bat-f') : p.role === 'Bowler' ? 'sp-bowl' : 'sp-all';
       document.getElementById('pcard-badges').innerHTML = `<span class="sp-badge ${bc}">${p.role}</span>${p.icon ? '&nbsp;<span class="sp-badge sp-icon-b">⭐ Icon</span>' : ''}`;
       document.getElementById('pcard-name').textContent = p.name;
-      document.getElementById('pcard-meta').textContent = `Player #${p.id}`;
+      const jerseyPart = (p.jerseyNumber !== undefined && p.jerseyNumber !== '' && p.jerseyNumber !== null) || p.jerseySize
+        ? ` · Jersey #${p.jerseyNumber ?? '—'}${p.jerseySize ? ' (' + p.jerseySize + ')' : ''}` : '';
+      document.getElementById('pcard-meta').textContent = `Player #${p.id}${jerseyPart}`;
       document.getElementById('pcard-age').textContent = p.age || '—';
       document.getElementById('pcard-role').textContent = p.role;
       document.getElementById('pcard-price').textContent = fmt(effBase(p));
-      // sold info
+      // sold info + optional CricHeroes link
       const siEl = document.getElementById('pcard-sold-info');
+      const chHtml = p.cricheroes ? `<div style="margin-top:4px;font-size:11px"><a href="${p.cricheroes}" target="_blank" rel="noopener noreferrer" style="color:var(--accent2);font-weight:700;text-decoration:underline">🏏 CricHeroes Profile ↗</a></div>` : '';
+      const ts = (TOURNAMENT_STATS[gender] || {})[String(p.id)];
+      const tsHtml = ts && (ts.runs > 0 || ts.wickets > 0 || ts.mvp > 0)
+        ? `<div style="margin-top:4px;padding:3px 8px;border-radius:8px;background:#e0f2fe;border:1px solid rgba(2,132,199,0.3);font-size:11px;font-weight:700;color:#075985">🏏 ${ts.runs}r (${ts.balls}b) · 🎯 ${ts.wickets}w · ⭐ ${Number(ts.mvp || 0).toFixed(2)} MVP</div>` : '';
       if (p.team && t) {
-        siEl.innerHTML = `<div class="pcard-sold-info"><span style="color:#86efac;font-weight:600">✅ Sold</span> to <strong>${t.name}</strong> for <strong style="color:${accentColor()}">${fmt(p.soldPrice)}</strong></div>`;
+        siEl.innerHTML = `<div class="pcard-sold-info"><span style="color:#047857;font-weight:700">✅ Sold</span> to <strong>${t.name}</strong> for <strong style="color:${accentColor()}">${fmt(p.soldPrice)}</strong></div>${tsHtml}${chHtml}`;
       } else {
-        siEl.innerHTML = `<div style="padding:.5rem 0;font-size:13px;color:#f97316">⏳ Unsold — Available for auction</div>`;
+        siEl.innerHTML = `<div style="padding:.35rem 0;font-size:12px;color:#c2410c;font-weight:600">⏳ Unsold — Available for auction</div>${tsHtml}${chHtml}`;
       }
       // photo
       const imgEl = document.getElementById('pcard-photo');
@@ -2967,7 +3353,8 @@
     window.openAddPlayer = () => {
       if (!isAdmin) return;
       document.getElementById('playerModalTitle').textContent = 'Add Player';
-      ['pName', 'pAge'].forEach(id => document.getElementById(id).value = '');
+      ['pName', 'pAge', 'pMobile', 'pJerseyNum', 'pCricHeroes'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('pJerseySize').value = '';
       document.getElementById('pPhoto').value = '';
       document.getElementById('pPhotoFile').value = '';
       document.getElementById('pPhotoPreviewWrap').style.display = 'none';
@@ -3004,6 +3391,10 @@
         document.getElementById('pPhotoFileLabel').textContent = '📷 Choose photo from device';
       }
       document.getElementById('pRole').value = p.role; document.getElementById('pBase').value = p.basePrice || 0;
+      document.getElementById('pMobile').value = p.mobile || '';
+      document.getElementById('pJerseySize').value = p.jerseySize || '';
+      document.getElementById('pJerseyNum').value = (p.jerseyNumber !== undefined && p.jerseyNumber !== null) ? p.jerseyNumber : '';
+      document.getElementById('pCricHeroes').value = p.cricheroes || '';
       document.getElementById('pIcon').checked = !!p.icon; document.getElementById('pEditId').value = p.id;
       document.getElementById('addPlayerModal').classList.add('open');
     };
@@ -3086,6 +3477,11 @@
       if (!isAdmin) return;
       const name = document.getElementById('pName').value.trim(), age = parseInt(document.getElementById('pAge').value) || 0;
       const role = document.getElementById('pRole').value, base = parseInt(document.getElementById('pBase').value) || 0;
+      const mobile = document.getElementById('pMobile').value.trim();
+      const jerseySize = document.getElementById('pJerseySize').value;
+      const jnRaw = document.getElementById('pJerseyNum').value.trim();
+      const jerseyNumber = jnRaw === '' ? '' : (parseInt(jnRaw, 10) || 0);
+      const cricheroes = document.getElementById('pCricHeroes').value.trim();
       const icon = document.getElementById('pIcon').checked, eid = parseInt(document.getElementById('pEditId').value) || 0;
       if (!name) { showMsg('Enter player name', 'err'); return }
       let photo = document.getElementById('pPhoto').value.trim();
@@ -3101,8 +3497,8 @@
           photo = 'stored'; // marker: photo is in Firestore playerPhotos collection
         } catch (e) { showMsg('Photo save failed: ' + e.message, 'err'); return; }
       }
-      if (eid) { const i = S().players.findIndex(p => p.id === eid); S().players[i] = { ...S().players[i], name, age, photo, role, basePrice: base, icon } }
-      else { const mx = S().players.reduce((m, p) => Math.max(m, p.id), 0); S().players.push({ id: mx + 1, name, age, photo, role, icon, basePrice: base, soldPrice: null, team: null }) }
+      if (eid) { const i = S().players.findIndex(p => p.id === eid); S().players[i] = { ...S().players[i], name, age, mobile, jerseySize, jerseyNumber, cricheroes, photo, role, basePrice: base, icon } }
+      else { const mx = S().players.reduce((m, p) => Math.max(m, p.id), 0); S().players.push({ id: mx + 1, name, age, mobile, jerseySize, jerseyNumber, cricheroes, photo, role, icon, basePrice: base, soldPrice: null, team: null }) }
       await saveToFirestore(); closeModal('addPlayerModal'); showMsg(eid ? 'Updated!' : 'Player added!', 'ok'); renderAll();
     };
     window.quickSell = (id) => {
@@ -3240,7 +3636,7 @@
     // ═══════════════════════════════════════════════════════
     // DOWNLOAD PLAYERS PPT
     // ═══════════════════════════════════════════════════════
-    window.downloadPPT = async function() {
+    window.downloadPPT = async function () {
       const btn = document.querySelector('[onclick="downloadPPT()"]');
       if (btn) { btn.disabled = true; btn.textContent = '⏳ PPT'; }
       showMsg('Generating PPT, please wait…', 'ok');
@@ -3385,13 +3781,194 @@
         await pptx.writeFile({ fileName: `SPL_Season6_${gLabel.replace("'", "")}_Players.pptx` });
         showMsg('✅ PPT downloaded!', 'ok');
 
-      } catch(err) {
+      } catch (err) {
         console.error('PPT generation error:', err);
         showMsg('❌ PPT failed: ' + (err.message || 'unknown error'), 'err');
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = '📄 PPT'; }
       }
     };
+
+    // ═══════════════════════════════════════════════════════
+    // REGISTRATION SYNC & ADMIN PAYMENT QR
+    // ═══════════════════════════════════════════════════════
+    function startRegistrationsListener() {
+      onSnapshot(collection(db, 'registrations'), (snap) => {
+        PENDING_REGS.male = [];
+        PENDING_REGS.female = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (!d.syncedPlayerId && (d.gender === 'male' || d.gender === 'female')) {
+            PENDING_REGS[d.gender].push({ id: docSnap.id, ...d });
+          }
+        });
+        PENDING_REGS.male.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        PENDING_REGS.female.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        if (isAdmin) {
+          if (STATE.male.loaded) syncPendingRegistrations('male');
+          if (STATE.female.loaded) syncPendingRegistrations('female');
+        }
+        renderPlayers();
+      }, (err) => {
+        console.warn('Registrations listener:', err);
+      });
+    }
+
+    async function syncPendingRegistrations(g) {
+      if (!isAdmin || _syncingRegs || !STATE[g].loaded) return;
+      const list = (PENDING_REGS[g] || []).filter(r => !STATE[g].players.some(p => p.regId === r.id));
+      if (!list.length) return;
+      _syncingRegs = true;
+      try {
+        let mx = STATE[g].players.reduce((m, p) => Math.max(m, p.id), 0);
+        for (const r of list) {
+          mx += 1;
+          let photoVal = '';
+          if (r.photoDataUrl) {
+            try {
+              await savePhotoToFirestore(mx, g, r.photoDataUrl);
+              photoVal = 'stored';
+            } catch (e) { console.warn('Photo move failed', e); }
+          }
+          STATE[g].players.push({
+            id: mx,
+            name: r.name,
+            age: parseInt(r.age, 10) || 0,
+            mobile: r.mobile || '',
+            jerseySize: r.jerseySize || '',
+            jerseyNumber: (r.jerseyNumber !== undefined && r.jerseyNumber !== null) ? r.jerseyNumber : '',
+            cricheroes: r.cricheroes || '',
+            paymentRef: r.paymentRef || '',
+            role: r.role || 'All-rounder',
+            icon: false,
+            photo: photoVal,
+            basePrice: 0,
+            soldPrice: null,
+            team: null,
+            regId: r.id
+          });
+          await updateDoc(doc(db, 'registrations', r.id), { syncedPlayerId: mx, photoDataUrl: '' });
+        }
+        await saveToFirestore(g);
+        if (g === gender) renderAll();
+      } catch (e) {
+        console.error('Sync registrations error:', e);
+      } finally {
+        _syncingRegs = false;
+      }
+    }
+
+    function startPaymentQrListener() {
+      onSnapshot(doc(db, 'auction', 'paymentQr'), (snap) => {
+        PAYMENT_QR = snap.exists() ? snap.data() : { dataUrl: '', note: '' };
+      }, () => {});
+    }
+
+    window.openQrModal = () => {
+      if (!isAdmin) return;
+      _qrPendingDataUrl = PAYMENT_QR.dataUrl || '';
+      document.getElementById('qrNoteInput').value = PAYMENT_QR.note || '';
+      document.getElementById('qrFileInput').value = '';
+      if (_qrPendingDataUrl) {
+        document.getElementById('qrCurrentImg').src = _qrPendingDataUrl;
+        document.getElementById('qrCurrentWrap').style.display = 'block';
+        document.getElementById('qrFileLabel').textContent = '📷 Change QR Image';
+      } else {
+        document.getElementById('qrCurrentWrap').style.display = 'none';
+        document.getElementById('qrCurrentImg').src = '';
+        document.getElementById('qrFileLabel').textContent = '📷 Upload QR from device';
+      }
+      document.getElementById('qrModal').classList.add('open');
+    };
+
+    window.previewPaymentQr = async (input) => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        _qrPendingDataUrl = await compressImage(file, 800, 800, 0.85);
+        document.getElementById('qrCurrentImg').src = _qrPendingDataUrl;
+        document.getElementById('qrCurrentWrap').style.display = 'block';
+        document.getElementById('qrFileLabel').textContent = '📷 Change QR Image';
+      } catch (e) {
+        showMsg('QR image failed: ' + e.message, 'err');
+      }
+    };
+
+    window.removePaymentQr = () => {
+      _qrPendingDataUrl = '';
+      document.getElementById('qrFileInput').value = '';
+      document.getElementById('qrCurrentImg').src = '';
+      document.getElementById('qrCurrentWrap').style.display = 'none';
+      document.getElementById('qrFileLabel').textContent = '📷 Upload QR from device';
+    };
+
+    window.savePaymentQr = async () => {
+      if (!isAdmin) return;
+      const note = document.getElementById('qrNoteInput').value.trim();
+      try {
+        await setDoc(doc(db, 'auction', 'paymentQr'), {
+          dataUrl: _qrPendingDataUrl || '',
+          note,
+          updatedAt: Date.now()
+        });
+        closeModal('qrModal');
+        showMsg('Payment QR updated!', 'ok');
+      } catch (e) {
+        console.error('Save QR error:', e);
+        showMsg('Failed to save QR: ' + (e.message || 'check connection'), 'err');
+      }
+    };
+
+    function startTournamentStatsListener() {
+      ['male', 'female'].forEach((g) => {
+        onSnapshot(doc(db, 'tournaments', g), (snap) => {
+          const map = {};
+          const ensure = (id) => {
+            const k = String(id);
+            if (!map[k]) map[k] = { runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, bowlBalls: 0, mvp: 0 };
+            return map[k];
+          };
+          if (snap.exists() && snap.data().mvpByPlayer) { Object.assign(map, snap.data().mvpByPlayer); } else if (snap.exists()) {
+            const matches = Array.isArray(snap.data().matches) ? snap.data().matches : [];
+            for (const m of matches) {
+              if (m.status === 'scheduled') continue;
+              for (const inn of (m.innings || [])) {
+                for (const b of Object.values(inn.batters || {})) {
+                  const s = ensure(b.id);
+                  s.runs += (b.runs || 0);
+                  s.balls += (b.balls || 0);
+                  s.fours += (b.fours || 0);
+                  s.sixes += (b.sixes || 0);
+                  let pts = (b.runs || 0) + (b.fours || 0) + (b.sixes || 0) * 2;
+                  if (b.runs >= 50) pts += 15;
+                  else if (b.runs >= 30) pts += 8;
+                  if (b.balls >= 10 && (b.runs / b.balls) * 100 >= 150) pts += 4;
+                  s.mvp += pts;
+                }
+                for (const bw of Object.values(inn.bowlers || {})) {
+                  const s = ensure(bw.id);
+                  s.wickets += (bw.wickets || 0);
+                  s.bowlBalls += (bw.balls || 0);
+                  let pts = (bw.wickets || 0) * 20 + (bw.maidens || 0) * 10;
+                  if (bw.wickets >= 3) pts += 8;
+                  if (bw.balls >= 6 && (bw.runs / (bw.balls / 6)) <= 6.0) pts += 5;
+                  s.mvp += pts;
+                }
+                for (const ev of (inn.balls || [])) {
+                  if (ev.type === 'ball' && ev.wicket && ev.wicket.fielderId) {
+                    const s = ensure(ev.wicket.fielderId);
+                    if (ev.wicket.type === 'Caught') s.mvp += 8;
+                    else if (ev.wicket.type === 'Run Out' || ev.wicket.type === 'Stumped') s.mvp += 10;
+                  }
+                }
+              }
+            }
+          }
+          TOURNAMENT_STATS[g] = map;
+          if (g === gender) renderPlayers();
+        }, () => {});
+      });
+    }
   </script>
 </body>
 
