@@ -30,7 +30,7 @@
     --radius: 12px;
     --radius-lg: 16px;
   }
-  html, body { max-width: 100%; overflow-x: hidden; }
+  html, body { width: 100%; max-width: 100%; overflow-x: clip; }
   body {
     background: var(--bg);
     font-family: 'Space Grotesk', sans-serif;
@@ -68,7 +68,7 @@
   .gender-bar {
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     padding: 0.55rem 1rem; background: #fffef8; border-bottom: 1.5px solid var(--ink);
-    position: sticky; top: 0; z-index: 102;
+    position: sticky; top: 0; z-index: 102; width: 100%; max-width: 100%;
   }
   .gb-left, .gb-right { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .gtoggle {
@@ -96,17 +96,19 @@
     position: sticky; top: var(--gbar-h, 52px); z-index: 101;
     background: #ccfbe0; border-bottom: 1.5px solid var(--ink);
     padding: 0.55rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    width: 100%; max-width: 100%;
   }
   .topbar.female { background: #ffd4e8; }
   .topbar-brand {
     font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 1.1rem;
-    color: var(--ink); display: inline-block; transform: skewX(-6deg);
+    color: var(--ink); display: inline-block; transform: skewX(-6deg); max-width: 100%;
   }
 
   .nav {
     display: flex; gap: 7px; padding: 0.6rem 1rem; border-bottom: 1.5px solid var(--ink);
     overflow-x: auto; scrollbar-width: none; background: #fffef8;
     position: sticky; top: var(--nav-top, 95px); z-index: 100;
+    width: 100%; max-width: 100%; min-width: 0;
   }
   .nav::-webkit-scrollbar { display: none; }
   .nav button {
@@ -135,8 +137,8 @@
   .btn-d { background: #fecdd3; color: #881337; } .btn-d:hover { background: #fda4af; }
   .btn-gold { background: #fde047; color: #78350f; } .btn-gold:hover { background: #facc15; }
 
-  .app { max-width: 1120px; margin: 0 auto; padding: 1.35rem 1.1rem 4rem; position: relative; z-index: 2; width: 100%; flex: 1; }
-  .page { display: none; }
+  .app { max-width: 1120px; margin: 0 auto; padding: 1.35rem 1.1rem 4rem; position: relative; z-index: 2; width: 100%; flex: 1; min-width: 0; }
+  .page { display: none; min-width: 0; }
   .page.active { display: block; animation: fadeIn .2s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -353,6 +355,76 @@
   .msg-ok { background: #bbf7d0; color: #064e3b; }
   .msg-err { background: #fecdd3; color: #881337; }
 
+  /* Reusable Circular Player Avatar & Visual Tap Pickers (Mobile-First) */
+  .p-avatar {
+    border-radius: 50%; border: 1.5px solid var(--ink); background: #ffffff;
+    overflow: hidden; flex-shrink: 0; position: relative;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 1.5px 1.5px 0 var(--ink);
+  }
+  .p-avatar img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 15%;
+    border-radius: 50%; display: block;
+  }
+  .p-avatar-fb {
+    width: 100%; height: 100%; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; background: #d2fce0; font-weight: 800;
+  }
+  .tap-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+  }
+  .tap-list {
+    display: flex; flex-direction: column; gap: 8px; max-height: 310px; overflow-y: auto; padding-right: 2px;
+  }
+  .tap-card {
+    background: #fffdf5; border: 1.5px solid var(--ink); border-radius: 12px;
+    padding: 9px 11px; display: flex; align-items: center; gap: 10px;
+    cursor: pointer; min-height: 48px; text-align: left; width: 100%;
+    font-family: 'Space Grotesk', sans-serif; color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink); transition: transform .12s, background .12s, opacity .12s;
+  }
+  .tap-card:hover { background: #fef9c3; transform: translateY(-1px); }
+  .tap-card:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+  .tap-card.selected { background: #bbf7d0; box-shadow: 3px 3px 0 var(--ink); }
+  .tap-card.disabled { opacity: 0.42; pointer-events: none; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pill-choice {
+    padding: 8px 13px; border-radius: 999px; border: 1.5px solid var(--ink);
+    background: #fffdf5; font-family: 'Space Grotesk', sans-serif; font-size: 12px;
+    font-weight: 700; cursor: pointer; min-height: 38px;
+    box-shadow: 1.5px 1.5px 0 var(--ink); transition: transform .1s, background .1s;
+  }
+  .pill-choice.selected { background: #7dd3fc; box-shadow: 2.5px 2.5px 0 var(--ink); }
+  .pill-choice.disabled { opacity: 0.38; pointer-events: none; }
+  .wiz-steps {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .wiz-dot {
+    padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--ink);
+    font-size: 11px; font-weight: 700; background: #f3f4f6; color: var(--muted);
+  }
+  .wiz-dot.active { background: #ffe97f; color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+  .wiz-dot.done { background: #bbf7d0; color: #064e3b; }
+
+  @media(max-width:600px) {
+    .app { padding: 0.75rem 0.65rem 2.25rem; }
+    .gender-bar { padding: 7px 0.65rem; gap: 6px; }
+    .gtoggle button { padding: 5px 10px; font-size: 11px; }
+    .gb-right .btn { padding: 5px 9px; font-size: 11px; }
+    .topbar { padding: 0.5rem 0.65rem; }
+    .topbar-brand { font-size: 0.94rem; transform: none; }
+    .nav { padding: 6px 0.65rem; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .nav button { white-space: nowrap; flex-shrink: 0; font-size: 12px; padding: 6px 12px; }
+    .score-hero { padding: 0.9rem 0.95rem; }
+    .umpire-pad { padding: 0.85rem; }
+    .run-btn { min-height: 52px; font-size: 21px; padding: 12px 4px; }
+    .extras-grid .btn { min-height: 46px; font-size: 12px; padding: 8px 6px; justify-content: center; }
+    .ov { padding: 12px 8px; }
+    .modal { padding: 1rem; border-radius: 14px; }
+    .tap-grid { grid-template-columns: 1fr 1fr; }
+    .mgrid { grid-template-columns: 1fr; }
+  }
+
   .xi-list {
     max-height: 180px; overflow-y: auto; border: 1.5px solid var(--ink); border-radius: 10px;
     padding: 6px 8px; background: #fffdf5;
@@ -490,98 +562,43 @@
   <div><strong>Instagram:</strong> <a href="https://instagram.com/aryjain07" target="_blank" rel="noopener noreferrer">@aryjain07</a></div>
 </footer>
 
-<!-- SCHEDULE MATCH MODAL -->
+<!-- SCHEDULE MATCH MODAL (STEP-BY-STEP WIZARD) -->
 <div class="ov" id="scheduleModal" onclick="if(event.target===this)closeModal('scheduleModal')">
   <div class="modal"><button class="cx" onclick="closeModal('scheduleModal')">✕</button>
-    <h3>Schedule New Match</h3>
-    <div class="fr"><label>Match Stage</label>
-      <select id="mStage">
-        <option>League</option>
-        <option>Quarter-Final</option>
-        <option>Semi-Final</option>
-        <option>Final</option>
-      </select>
-    </div>
-    <div class="fr"><label>Match Title (Optional)</label><input id="mTitle" placeholder="e.g. Match #1 or Semi-Final 1"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div class="fr"><label>Team A *</label><select id="mTeamA"></select></div>
-      <div class="fr"><label>Team B *</label><select id="mTeamB"></select></div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div class="fr"><label>Overs per Innings *</label><input id="mOvers" type="number" min="1" max="50" value="8"></div>
-      <div class="fr"><label>Date</label><input id="mDate" type="date"></div>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:1rem">
-      <button class="btn btn-p" style="flex:1" onclick="createMatch()">✓ Save Match</button>
-      <button class="btn" onclick="closeModal('scheduleModal')">Cancel</button>
-    </div>
+    <h3>📅 Schedule New Match</h3>
+    <div id="scheduleWizardBody"></div>
   </div>
 </div>
 
-<!-- WICKET MODAL -->
+<!-- WICKET MODAL (3-STEP: WHO OUT -> DISMISSAL TYPE -> NEXT BATTER) -->
 <div class="ov" id="wicketModal" onclick="if(event.target===this)closeModal('wicketModal')">
   <div class="modal"><button class="cx" onclick="closeModal('wicketModal')">✕</button>
     <h3>☝️ Record Wicket</h3>
-    <div class="fr"><label>Dismissal Type</label>
-      <select id="wType" onchange="onWicketTypeChange()">
-        <option value="Bowled">Bowled</option>
-        <option value="Caught">Caught</option>
-        <option value="LBW">LBW</option>
-        <option value="Run Out">Run Out</option>
-        <option value="Stumped">Stumped</option>
-        <option value="Hit Wicket">Hit Wicket</option>
-        <option value="Retired Out">Retired Out (Counts as Wicket)</option>
-      </select>
-    </div>
-    <div class="fr" id="wWhoOutWrap"><label>Who Got Out?</label>
-      <select id="wWhoOut">
-        <option value="striker">Striker</option>
-        <option value="nonStriker">Non-Striker</option>
-      </select>
-    </div>
-    <div class="fr" id="wFielderWrap" style="display:none"><label>Fielder / Keeper</label>
-      <select id="wFielder"></select>
-    </div>
-    <div class="fr" id="wRunsWrap" style="display:none"><label>Runs Completed Before Wicket</label>
-      <select id="wRunsCompleted">
-        <option value="0">0 runs</option>
-        <option value="1">1 run</option>
-        <option value="2">2 runs</option>
-        <option value="3">3 runs</option>
-      </select>
-    </div>
-    <div class="fr" id="wNextBatterWrap"><label>Next Batter</label>
-      <select id="wNextBatter"></select>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:1rem">
-      <button class="btn btn-d" style="flex:1" onclick="confirmWicket()">Confirm Wicket</button>
-      <button class="btn" onclick="closeModal('wicketModal')">Cancel</button>
-    </div>
+    <div id="wicketWizardBody"></div>
   </div>
 </div>
 
-<!-- RETIRE HURT MODAL -->
+<!-- RETIRE HURT MODAL (VISUAL TAP PICKER) -->
 <div class="ov" id="retireHurtModal" onclick="if(event.target===this)closeModal('retireHurtModal')">
   <div class="modal"><button class="cx" onclick="closeModal('retireHurtModal')">✕</button>
     <h3>🩹 Retire Hurt</h3>
     <p style="font-size:12px;color:var(--muted);margin-bottom:0.85rem">
-      Does <strong>not</strong> count as a wicket or a ball bowled. The batter remains <strong>Not Out</strong> and can return to bat later.
+      Does <strong>not</strong> count as a wicket or a ball bowled. The batter remains <strong>Not Out</strong> and can return later.
     </p>
-    <div class="fr"><label>Who is Retiring Hurt?</label>
-      <select id="rhWho">
-        <option value="striker">Striker</option>
-        <option value="nonStriker">Non-Striker</option>
-      </select>
+    <div id="retireHurtBody"></div>
+  </div>
+</div>
+
+<!-- POOL PLAYER TAP PICKER MODAL (WITH PHOTOS) -->
+<div class="ov" id="poolPickerModal" onclick="if(event.target===this)closeModal('poolPickerModal')">
+  <div class="modal"><button class="cx" onclick="closeModal('poolPickerModal')">✕</button>
+    <h3 id="poolPickerTitle">Add Squad Players</h3>
+    <div class="fr" style="margin-bottom:10px">
+      <input id="poolSearchInput" placeholder="🔍 Search player name or role..." oninput="renderPoolPickerList()">
     </div>
-    <div class="fr" id="rhNextBatterWrap"><label>Replacement Batter</label>
-      <select id="rhNextBatter"></select>
-    </div>
-    <div id="rhNoReplacementNote" style="display:none;font-size:12px;color:#881337;background:#fecdd3;border:1.5px solid var(--ink);border-radius:10px;padding:8px 10px;margin-bottom:10px">
-      No replacement batters available in squad. Add a squad player in match view or use End Innings/Match if unable to continue.
-    </div>
-    <div style="display:flex;gap:8px;margin-top:1rem">
-      <button class="btn btn-gold" id="rhConfirmBtn" style="flex:1" onclick="confirmRetireHurt()">🩹 Confirm Retire Hurt</button>
-      <button class="btn" onclick="closeModal('retireHurtModal')">Cancel</button>
+    <div class="tap-list" id="poolPickerList"></div>
+    <div style="display:flex;gap:8px;margin-top:0.9rem">
+      <button class="btn btn-p" style="flex:1" onclick="closeModal('poolPickerModal')">Done</button>
     </div>
   </div>
 </div>
@@ -622,16 +639,14 @@
   </div>
 </div>
 
-<!-- CHANGE BOWLER / BATTER MODAL -->
+<!-- CHANGE BOWLER / BATTER MODAL (TAP LIST WITH PHOTOS) -->
 <div class="ov" id="pickPlayerModal" onclick="if(event.target===this)closeModal('pickPlayerModal')">
   <div class="modal"><button class="cx" onclick="closeModal('pickPlayerModal')">✕</button>
     <h3 id="pickPlayerTitle">Select Player</h3>
-    <div class="fr"><label id="pickPlayerLabel">Choose Player</label>
-      <select id="pickPlayerSelect"></select>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:1rem">
-      <button class="btn btn-p" style="flex:1" onclick="confirmPickPlayer()">Confirm</button>
-      <button class="btn" onclick="closeModal('pickPlayerModal')">Cancel</button>
+    <p id="pickPlayerLabel" style="font-size:12px;color:var(--muted);margin-bottom:10px">Tap a player to select</p>
+    <div class="tap-list" id="pickPlayerList"></div>
+    <div style="display:flex;gap:8px;margin-top:0.9rem">
+      <button class="btn" style="flex:1" onclick="closeModal('pickPlayerModal')">Cancel</button>
     </div>
   </div>
 </div>
@@ -690,6 +705,13 @@
   let _pickMode = null; // { type: 'bowler'|'striker'|'nonStriker'|'newOverBowler', matchId }
   let _extraType = null;
   let _pointsViewOverride = null; // null | 'combined' | 'groups'
+  let _schedWiz = { step: 1, teamAId: null, teamBId: null, stage: 'League', overs: 8, title: '', date: '' };
+  const _setupWiz = {}; // { [matchId]: { step: 1|2|3, squadSide: 'teamA'|'teamB', tossWinnerId, tossDecision, strikerId, nonStrikerId, bowlerId } }
+  const _inn2Wiz = {};  // { [matchId]: { step: 1|2, strikerId, nonStrikerId, bowlerId } }
+  let _wState = { step: 1, whoOut: 'striker', type: 'Bowled', fielderId: null, runsCompleted: 0, nextBatterId: null };
+  let _rhState = { whoRetires: 'striker', replacementId: null };
+  let _poolCtx = null; // { matchId, side }
+  const _potmPicked = {}; // { [matchId]: playerId }
   const PHOTO_CACHE = {}; // cache for Firestore playerPhotos/{gender}_{pid}
   const _pendingSaves = { male: 0, female: 0 };
   const _saveChain = { male: Promise.resolve(), female: Promise.resolve() };
@@ -1089,28 +1111,106 @@
   }
 
   // ═══════════════════════════════════════════════════════
-  // SCHEDULE MATCH & MATCH SETUP
+  // SCHEDULE MATCH (2-STEP WIZARD) & SQUAD/TOSS WIZARD
   // ═══════════════════════════════════════════════════════
   window.openScheduleModal = () => {
     if (!isAdmin) return;
-    const opts = S().teams.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
-    document.getElementById('mTeamA').innerHTML = opts;
-    document.getElementById('mTeamB').innerHTML = opts;
-    if (S().teams.length > 1) document.getElementById('mTeamB').selectedIndex = 1;
-    document.getElementById('mTitle').value = `Match #${S().matches.length + 1}`;
-    document.getElementById('mOvers').value = 8;
-    document.getElementById('mDate').value = new Date().toISOString().slice(0, 10);
+    _schedWiz = {
+      step: 1,
+      teamAId: S().teams[0] ? S().teams[0].id : null,
+      teamBId: S().teams[1] ? S().teams[1].id : null,
+      stage: 'League',
+      overs: 8,
+      title: `Match #${S().matches.length + 1}`,
+      date: new Date().toISOString().slice(0, 10)
+    };
+    window.renderScheduleWizard();
     document.getElementById('scheduleModal').classList.add('open');
+  };
+
+  window.renderScheduleWizard = () => {
+    const body = document.getElementById('scheduleWizardBody');
+    if (!body) return;
+    const teams = S().teams;
+    const stepsHtml = `<div class="wiz-steps">
+      <span class="wiz-dot ${_schedWiz.step === 1 ? 'active' : 'done'}">1. Pick Teams</span>
+      <span class="wiz-dot ${_schedWiz.step === 2 ? 'active' : ''}">2. Stage &amp; Overs</span>
+    </div>`;
+
+    if (_schedWiz.step === 1) {
+      body.innerHTML = stepsHtml + `
+        <div class="fr"><label>Select Team A</label>
+          <div class="tap-grid">${teams.map(t => `<button type="button" class="tap-card ${Number(_schedWiz.teamAId) === Number(t.id) ? 'selected' : ''}" onclick="schedPickTeam('A', ${t.id})">
+            <span style="font-weight:800;font-size:13px;flex:1">${esc(t.name)}</span>
+            ${Number(_schedWiz.teamAId) === Number(t.id) ? '<span>✓</span>' : ''}
+          </button>`).join('')}</div>
+        </div>
+        <div class="fr"><label>Select Team B</label>
+          <div class="tap-grid">${teams.map(t => {
+            const same = Number(_schedWiz.teamAId) === Number(t.id);
+            const sel = Number(_schedWiz.teamBId) === Number(t.id);
+            return `<button type="button" class="tap-card ${sel ? 'selected' : ''} ${same ? 'disabled' : ''}" onclick="schedPickTeam('B', ${t.id})">
+              <span style="font-weight:800;font-size:13px;flex:1">${esc(t.name)}</span>
+              ${sel ? '<span>✓</span>' : ''}
+            </button>`;
+          }).join('')}</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:1rem">
+          <button type="button" class="btn btn-p" style="flex:1" onclick="schedNextStep()">Next: Stage &amp; Overs →</button>
+          <button type="button" class="btn" onclick="closeModal('scheduleModal')">Cancel</button>
+        </div>`;
+    } else {
+      const stages = ['League', 'Quarter-Final', 'Semi-Final', 'Final'];
+      const ovPresets = [5, 6, 8, 10, 12, 15, 20];
+      body.innerHTML = stepsHtml + `
+        <div style="font-size:12px;font-weight:700;margin-bottom:10px;padding:7px 10px;background:#fff3b0;border:1.5px solid var(--ink);border-radius:10px">
+          ${esc(teamName(_schedWiz.teamAId))} vs ${esc(teamName(_schedWiz.teamBId))}
+        </div>
+        <div class="fr"><label>Stage</label>
+          <div class="pill-row">${stages.map(st => `<button type="button" class="pill-choice ${_schedWiz.stage === st ? 'selected' : ''}" onclick="_schedWiz.stage='${st}';renderScheduleWizard()">${st}</button>`).join('')}</div>
+        </div>
+        <div class="fr"><label>Overs per Innings</label>
+          <div class="pill-row" style="margin-bottom:8px">${ovPresets.map(o => `<button type="button" class="pill-choice ${Number(_schedWiz.overs) === o ? 'selected' : ''}" onclick="_schedWiz.overs=${o};renderScheduleWizard()">${o} Ov</button>`).join('')}</div>
+          <input id="mOvers" type="number" min="1" max="50" value="${_schedWiz.overs}" oninput="_schedWiz.overs=parseInt(this.value,10)||8" placeholder="Custom overs">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="fr" style="margin:0"><label>Match Title</label><input id="mTitle" value="${esc(_schedWiz.title)}" oninput="_schedWiz.title=this.value"></div>
+          <div class="fr" style="margin:0"><label>Date</label><input id="mDate" type="date" value="${esc(_schedWiz.date)}" oninput="_schedWiz.date=this.value"></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:1rem">
+          <button type="button" class="btn" onclick="_schedWiz.step=1;renderScheduleWizard()">← Back</button>
+          <button type="button" class="btn btn-p" style="flex:1" onclick="createMatch()">✓ Save Match</button>
+        </div>`;
+    }
+  };
+
+  window.schedPickTeam = (side, tid) => {
+    if (side === 'A') {
+      _schedWiz.teamAId = tid;
+      if (Number(_schedWiz.teamBId) === Number(tid)) _schedWiz.teamBId = null;
+    } else {
+      if (Number(_schedWiz.teamAId) === Number(tid)) return;
+      _schedWiz.teamBId = tid;
+    }
+    window.renderScheduleWizard();
+  };
+
+  window.schedNextStep = () => {
+    if (!_schedWiz.teamAId || !_schedWiz.teamBId || _schedWiz.teamAId === _schedWiz.teamBId) {
+      showMsg('Pick two different teams first.', 'err'); return;
+    }
+    _schedWiz.step = 2;
+    window.renderScheduleWizard();
   };
 
   window.createMatch = async () => {
     if (!isAdmin) return;
-    const stage = document.getElementById('mStage').value;
-    const title = document.getElementById('mTitle').value.trim() || `Match #${S().matches.length + 1}`;
-    const teamAId = Number(document.getElementById('mTeamA').value);
-    const teamBId = Number(document.getElementById('mTeamB').value);
-    const oversLimit = parseInt(document.getElementById('mOvers').value, 10) || 8;
-    const date = document.getElementById('mDate').value;
+    const stage = _schedWiz.stage || 'League';
+    const title = (_schedWiz.title || '').trim() || `Match #${S().matches.length + 1}`;
+    const teamAId = Number(_schedWiz.teamAId);
+    const teamBId = Number(_schedWiz.teamBId);
+    const oversLimit = Math.max(1, parseInt(_schedWiz.overs, 10) || 8);
+    const date = _schedWiz.date || new Date().toISOString().slice(0, 10);
     if (!teamAId || !teamBId || teamAId === teamBId) {
       showMsg('Please select two different teams.', 'err');
       return;
@@ -1139,12 +1239,10 @@
     };
     S().matches.unshift(matchObj);
     S().activeMatchId = matchObj.id;
+    closeModal('scheduleModal');
+    renderAll();
     const ok = await saveTournament();
-    if (ok) {
-      closeModal('scheduleModal');
-      showMsg('Match scheduled! Open Live Scorer to start.', 'ok');
-      renderAll();
-    }
+    if (ok) showMsg('Match scheduled! Set up Squads & Toss next.', 'ok');
   };
 
   window.openMatchInScorer = (matchId) => {
@@ -1157,35 +1255,77 @@
     if (!isAdmin || !confirm('Delete this match and all its scores?')) return;
     S().matches = S().matches.filter(m => m.id !== matchId);
     if (S().activeMatchId === matchId) S().activeMatchId = (S().matches[0] || {}).id || null;
+    renderAll();
     await saveTournament();
     showMsg('Match deleted.', 'ok');
-    renderAll();
   };
 
-  // Guest / Pool player helper inside match setup
-  window.addPoolOrGuestPlayer = (matchId, side) => {
+  // Visual Pool Player Picker & Guest Helper
+  window.openPoolPicker = (matchId, side) => {
+    if (!isAdmin) return;
+    _poolCtx = { matchId, side };
+    const m = S().matches.find(x => x.id === matchId);
+    const tName = m ? teamName(side === 'teamA' ? m.teamAId : m.teamBId) : '';
+    document.getElementById('poolPickerTitle').textContent = `Add Players to ${tName}`;
+    document.getElementById('poolSearchInput').value = '';
+    window.renderPoolPickerList();
+    document.getElementById('poolPickerModal').classList.add('open');
+  };
+
+  window.renderPoolPickerList = () => {
+    if (!_poolCtx) return;
+    const m = S().matches.find(x => x.id === _poolCtx.matchId);
+    if (!m) return;
+    const tid = _poolCtx.side === 'teamA' ? m.teamAId : m.teamBId;
+    const curRoster = getMatchRoster(m, tid);
+    const q = (document.getElementById('poolSearchInput').value || '').toLowerCase();
+    const list = S().players.filter(p => !q || p.name.toLowerCase().includes(q) || (p.role || '').toLowerCase().includes(q));
+    const el = document.getElementById('poolPickerList');
+    el.innerHTML = list.length ? list.map(p => {
+      const inSquad = curRoster.some(x => String(x.id) === String(p.id));
+      return `<button type="button" class="tap-card ${inSquad ? 'selected' : ''}" onclick="togglePoolPlayerInRoster('${p.id}')">
+        ${playerAvatarHtml(p.id, m, 36)}
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:13px">${esc(p.name)}</div>
+          <div style="font-size:11px;color:var(--muted)">${esc(p.role || 'Player')}</div>
+        </div>
+        <span style="font-size:12px;font-weight:800">${inSquad ? '✓ Added' : '+ Add'}</span>
+      </button>`;
+    }).join('') : '<div style="text-align:center;color:var(--muted);padding:1rem;font-size:12px">No matching players in auction pool.</div>';
+    hydratePlayerPhotos();
+  };
+
+  window.togglePoolPlayerInRoster = (pid) => {
+    if (!isAdmin || !_poolCtx) return;
+    const m = S().matches.find(x => x.id === _poolCtx.matchId);
+    if (!m) return;
+    if (!m.rosters) m.rosters = { teamA: [], teamB: [] };
+    const side = _poolCtx.side;
+    const exists = m.rosters[side].some(x => String(x.id) === String(pid));
+    if (exists) {
+      m.rosters[side] = m.rosters[side].filter(x => String(x.id) !== String(pid));
+    } else {
+      const p = S().players.find(x => String(x.id) === String(pid));
+      if (p) m.rosters[side].push({ id: p.id, name: p.name });
+    }
+    window.renderPoolPickerList();
+    renderScorer();
+    saveTournament();
+  };
+
+  window.addGuestPlayer = (matchId, side) => {
     if (!isAdmin) return;
     const m = S().matches.find(x => x.id === matchId);
     if (!m) return;
     if (!m.rosters) m.rosters = { teamA: [], teamB: [] };
     const nameInput = document.getElementById(`guestName_${side}`);
-    const selInput = document.getElementById(`poolPick_${side}`);
-    let added = null;
-    if (selInput && selInput.value) {
-      const p = S().players.find(x => String(x.id) === selInput.value);
-      if (p) added = { id: p.id, name: p.name };
-    } else if (nameInput && nameInput.value.trim()) {
-      const nm = nameInput.value.trim();
-      added = { id: 'g_' + Date.now() + '_' + Math.floor(Math.random()*999), name: nm };
-      nameInput.value = '';
-    }
-    if (!added) { showMsg('Pick a player from pool or enter a name.', 'err'); return; }
-    if (m.rosters[side].some(x => String(x.id) === String(added.id))) {
-      showMsg('Player already in squad.', 'err'); return;
-    }
+    const nm = nameInput ? nameInput.value.trim() : '';
+    if (!nm) { showMsg('Enter a guest player name.', 'err'); return; }
+    const added = { id: 'g_' + Date.now() + '_' + Math.floor(Math.random()*999), name: nm };
+    nameInput.value = '';
     m.rosters[side].push(added);
-    saveTournament();
     renderScorer();
+    saveTournament();
   };
 
   window.removeRosterPlayer = (matchId, side, pid) => {
@@ -1193,31 +1333,47 @@
     const m = S().matches.find(x => x.id === matchId);
     if (!m || !m.rosters) return;
     m.rosters[side] = m.rosters[side].filter(x => String(x.id) !== String(pid));
-    saveTournament();
     renderScorer();
+    saveTournament();
   };
+
+  function getSetupState(m) {
+    if (!_setupWiz[m.id]) {
+      _setupWiz[m.id] = {
+        step: 1,
+        squadSide: 'teamA',
+        tossWinnerId: m.teamAId,
+        tossDecision: 'bat',
+        strikerId: null,
+        nonStrikerId: null,
+        bowlerId: null
+      };
+    }
+    return _setupWiz[m.id];
+  }
 
   window.startLiveMatch = async (matchId) => {
     if (!isAdmin) return;
     const m = S().matches.find(x => x.id === matchId);
     if (!m) return;
-    const tossWinnerId = Number(document.getElementById('setupTossWinner').value);
-    const tossDecision = document.getElementById('setupTossDecision').value;
+    const sw = getSetupState(m);
+    const tossWinnerId = Number(sw.tossWinnerId || m.teamAId);
+    const tossDecision = sw.tossDecision || 'bat';
     const batFirstId = tossDecision === 'bat' ? tossWinnerId : (tossWinnerId === m.teamAId ? m.teamBId : m.teamAId);
     const bowlFirstId = batFirstId === m.teamAId ? m.teamBId : m.teamAId;
 
     const batRoster = getMatchRoster(m, batFirstId);
     const bowlRoster = getMatchRoster(m, bowlFirstId);
     if (batRoster.length < 2 || bowlRoster.length < 1) {
-      showMsg('Batting team needs at least 2 players and Bowling team needs at least 1 bowler. Add from pool or guest!', 'err');
+      showMsg('Batting team needs at least 2 players and Bowling team needs at least 1 bowler.', 'err');
       return;
     }
 
-    const strikerId = document.getElementById('setupStriker').value;
-    const nonStrikerId = document.getElementById('setupNonStriker').value;
-    const bowlerId = document.getElementById('setupBowler').value;
-    if (!strikerId || !nonStrikerId || strikerId === nonStrikerId || !bowlerId) {
-      showMsg('Select two different openers and an opening bowler.', 'err');
+    const strikerId = sw.strikerId;
+    const nonStrikerId = sw.nonStrikerId;
+    const bowlerId = sw.bowlerId;
+    if (!strikerId || !nonStrikerId || String(strikerId) === String(nonStrikerId) || !bowlerId) {
+      showMsg('Tap to select Opening Striker, Non-Striker, and Bowler.', 'err');
       return;
     }
 
@@ -1232,9 +1388,9 @@
       balls: []
     }];
     recomputeInnings(m.innings[0], batRoster, bowlRoster);
-    await saveTournament();
     showMsg('Match is LIVE! Play ball 🏏', 'ok');
     renderAll();
+    await saveTournament();
   };
 
   window.startSecondInnings = async (matchId) => {
@@ -1246,12 +1402,10 @@
     const bowlSecondId = inn1.battingTeamId;
     const batRoster = getMatchRoster(m, batSecondId);
     const bowlRoster = getMatchRoster(m, bowlSecondId);
+    const iw = _inn2Wiz[m.id] || {};
 
-    const strikerId = document.getElementById('setup2Striker').value;
-    const nonStrikerId = document.getElementById('setup2NonStriker').value;
-    const bowlerId = document.getElementById('setup2Bowler').value;
-    if (!strikerId || !nonStrikerId || strikerId === nonStrikerId || !bowlerId) {
-      showMsg('Select 2nd innings openers and bowler.', 'err');
+    if (!iw.strikerId || !iw.nonStrikerId || String(iw.strikerId) === String(iw.nonStrikerId) || !iw.bowlerId) {
+      showMsg('Tap to select 2nd Innings Striker, Non-Striker, and Bowler.', 'err');
       return;
     }
 
@@ -1259,13 +1413,13 @@
     m.innings[1] = {
       battingTeamId: batSecondId,
       bowlingTeamId: bowlSecondId,
-      openers: { strikerId, nonStrikerId, bowlerId },
+      openers: { strikerId: iw.strikerId, nonStrikerId: iw.nonStrikerId, bowlerId: iw.bowlerId },
       balls: []
     };
     recomputeInnings(m.innings[1], batRoster, bowlRoster);
-    await saveTournament();
     showMsg(`2nd Innings started! Target: ${inn1.runs + 1}`, 'ok');
     renderAll();
+    await saveTournament();
   };
 
   // ═══════════════════════════════════════════════════════
@@ -1403,47 +1557,139 @@
     });
   }
 
-  function renderBatterOptions(inn, avail) {
-    return avail.map(p => {
-      const b = inn.batters[String(p.id)];
-      const suffix = b && b.retiredHurt ? ' (Retired Hurt - Return)' : '';
-      return `<option value="${esc(p.id)}">${esc(p.name)}${suffix}</option>`;
-    }).join('');
-  }
-
   window.openWicketModal = () => {
     if (!isAdmin) return;
     const m = activeMatch();
     if (!m || m.status !== 'live') return;
     const inn = m.innings[m.currentInningsIndex];
     if (!inn || inn.completed) return;
-
-    const batRoster = getMatchRoster(m, inn.battingTeamId);
-    const bowlRoster = getMatchRoster(m, inn.bowlingTeamId);
-
-    const striker = (inn.batters[String(inn.strikerId)] || {}).name || 'Striker';
-    const nonStriker = (inn.batters[String(inn.nonStrikerId)] || {}).name || 'Non-Striker';
-    document.getElementById('wWhoOut').innerHTML =
-      `<option value="striker">Striker — ${esc(striker)}</option>` +
-      `<option value="nonStriker">Non-Striker — ${esc(nonStriker)}</option>`;
-
-    document.getElementById('wFielder').innerHTML =
-      `<option value="">— Select Fielder —</option>` +
-      bowlRoster.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
-
-    const available = getAvailableBatters(inn, batRoster);
-    const nbWrap = document.getElementById('wNextBatterWrap');
-    if (available.length) {
-      nbWrap.style.display = 'block';
-      document.getElementById('wNextBatter').innerHTML = renderBatterOptions(inn, available);
-    } else {
-      nbWrap.style.display = 'none';
-      document.getElementById('wNextBatter').innerHTML = '<option value="">All Out</option>';
+    if (!inn.strikerId || !inn.nonStrikerId || !inn.bowlerId) {
+      showMsg('Please select Striker, Non-Striker, and Bowler first.', 'err');
+      return;
     }
 
-    document.getElementById('wType').value = inn.freeHit ? 'Run Out' : 'Bowled';
-    window.onWicketTypeChange();
+    const batRoster = getMatchRoster(m, inn.battingTeamId);
+    const available = getAvailableBatters(inn, batRoster);
+    _wState = {
+      step: 1,
+      whoOut: 'striker',
+      type: inn.freeHit ? 'Run Out' : 'Bowled',
+      fielderId: null,
+      runsCompleted: 0,
+      nextBatterId: available[0] ? available[0].id : null
+    };
+    window.renderWicketWizard();
     document.getElementById('wicketModal').classList.add('open');
+  };
+
+  window.renderWicketWizard = () => {
+    const body = document.getElementById('wicketWizardBody');
+    if (!body) return;
+    const m = activeMatch();
+    if (!m) return;
+    const inn = m.innings[m.currentInningsIndex];
+    const batRoster = getMatchRoster(m, inn.battingTeamId);
+    const bowlRoster = getMatchRoster(m, inn.bowlingTeamId);
+    const sBat = inn.batters[String(inn.strikerId)];
+    const nsBat = inn.batters[String(inn.nonStrikerId)];
+    const available = getAvailableBatters(inn, batRoster);
+
+    const stepsHtml = `<div class="wiz-steps">
+      <span class="wiz-dot ${_wState.step === 1 ? 'active' : 'done'}">1. Who Out</span>
+      <span class="wiz-dot ${_wState.step === 2 ? 'active' : (_wState.step > 2 ? 'done' : '')}">2. Dismissal</span>
+      <span class="wiz-dot ${_wState.step === 3 ? 'active' : ''}">3. Next Batter</span>
+    </div>`;
+
+    if (_wState.step === 1) {
+      body.innerHTML = stepsHtml + `
+        <div class="fr"><label>Tap the Batter Who Got Out</label>
+          <div class="tap-list" style="max-height:none">
+            <button type="button" class="tap-card ${_wState.whoOut === 'striker' ? 'selected' : ''}" onclick="_wState.whoOut='striker';_wState.step=2;renderWicketWizard()">
+              ${playerAvatarHtml(inn.strikerId, m, 42)}
+              <div style="flex:1">
+                <div style="font-weight:800;font-size:14px">${esc((sBat && sBat.name) || 'Striker')} <span class="badge b-done">Striker *</span></div>
+                <div style="font-size:11px;color:var(--muted)">${sBat ? `${sBat.runs} (${sBat.balls})` : '0 (0)'}</div>
+              </div>
+              <span style="font-weight:800">→</span>
+            </button>
+            <button type="button" class="tap-card ${_wState.whoOut === 'nonStriker' ? 'selected' : ''}" onclick="_wState.whoOut='nonStriker';_wState.step=2;renderWicketWizard()">
+              ${playerAvatarHtml(inn.nonStrikerId, m, 42)}
+              <div style="flex:1">
+                <div style="font-weight:800;font-size:14px">${esc((nsBat && nsBat.name) || 'Non-Striker')} <span class="badge b-sched">Non-Striker</span></div>
+                <div style="font-size:11px;color:var(--muted)">${nsBat ? `${nsBat.runs} (${nsBat.balls})` : '0 (0)'}</div>
+              </div>
+              <span style="font-weight:800">→</span>
+            </button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:0.85rem">
+          <button type="button" class="btn" style="flex:1" onclick="closeModal('wicketModal')">Cancel</button>
+        </div>`;
+    } else if (_wState.step === 2) {
+      const types = ['Bowled', 'Caught', 'LBW', 'Run Out', 'Stumped', 'Hit Wicket', 'Retired Out'];
+      const needFielder = ['Caught', 'Run Out', 'Stumped'].includes(_wState.type);
+      const outBat = _wState.whoOut === 'nonStriker' ? nsBat : sBat;
+      body.innerHTML = stepsHtml + `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:7px 10px;background:#fecdd3;border:1.5px solid var(--ink);border-radius:10px">
+          ${playerAvatarHtml(_wState.whoOut === 'nonStriker' ? inn.nonStrikerId : inn.strikerId, m, 30)}
+          <strong style="font-size:13px">Out: ${esc((outBat && outBat.name) || '')}</strong>
+        </div>
+        <div class="fr"><label>Dismissal Type${inn.freeHit ? ' (Free Hit Active)' : ''}</label>
+          <div class="pill-row">
+            ${types.map(t => {
+              const dis = inn.freeHit && !['Run Out', 'Retired Out'].includes(t);
+              return `<button type="button" class="pill-choice ${_wState.type === t ? 'selected' : ''} ${dis ? 'disabled' : ''}" onclick="_wState.type='${t}';${t !== 'Run Out' ? '_wState.runsCompleted=0;' : ''}renderWicketWizard()">${t === 'Retired Out' ? 'Retired Out (Wkt)' : t}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        ${_wState.type === 'Run Out' ? `
+          <div class="fr"><label>Runs Completed Before Run Out</label>
+            <div class="pill-row">
+              ${[0, 1, 2, 3].map(r => `<button type="button" class="pill-choice ${_wState.runsCompleted === r ? 'selected' : ''}" onclick="_wState.runsCompleted=${r};renderWicketWizard()">${r} run${r === 1 ? '' : 's'}</button>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+        ${needFielder ? `
+          <div class="fr"><label>Select Fielder / Keeper (Optional)</label>
+            <div class="tap-list" style="max-height:175px">
+              ${bowlRoster.map(p => `<button type="button" class="tap-card ${String(_wState.fielderId) === String(p.id) ? 'selected' : ''}" onclick="_wState.fielderId=${String(_wState.fielderId) === String(p.id) ? 'null' : `'${esc(p.id)}'`};renderWicketWizard()">
+                ${playerAvatarHtml(p.id, m, 32)}
+                <span style="font-weight:700;font-size:13px;flex:1">${esc(p.name)}</span>
+                ${String(_wState.fielderId) === String(p.id) ? '<span>✓</span>' : ''}
+              </button>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+        <div style="display:flex;gap:8px;margin-top:0.9rem">
+          <button type="button" class="btn" onclick="_wState.step=1;renderWicketWizard()">← Back</button>
+          ${available.length
+            ? `<button type="button" class="btn btn-p" style="flex:1" onclick="_wState.step=3;renderWicketWizard()">Next: Select Batter →</button>`
+            : `<button type="button" class="btn btn-d" style="flex:1" onclick="confirmWicket()">☝️ Confirm All Out</button>`}
+        </div>`;
+    } else {
+      body.innerHTML = stepsHtml + `
+        <div class="fr"><label>Select Next Batter</label>
+          <div class="tap-list">
+            ${available.map(p => {
+              const b = inn.batters[String(p.id)];
+              const sel = String(_wState.nextBatterId) === String(p.id);
+              return `<button type="button" class="tap-card ${sel ? 'selected' : ''}" onclick="_wState.nextBatterId='${esc(p.id)}';renderWicketWizard()">
+                ${playerAvatarHtml(p.id, m, 36)}
+                <div style="flex:1">
+                  <div style="font-weight:700;font-size:13px">${esc(p.name)}</div>
+                  ${b && b.retiredHurt ? '<div style="font-size:11px;color:#065f46;font-weight:700">🩹 Retired Hurt — Returning</div>' : ''}
+                </div>
+                ${sel ? '<span>✓</span>' : ''}
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:0.9rem">
+          <button type="button" class="btn" onclick="_wState.step=2;renderWicketWizard()">← Back</button>
+          <button type="button" class="btn btn-d" style="flex:1" onclick="confirmWicket()">☝️ Confirm Wicket</button>
+        </div>`;
+    }
+    hydratePlayerPhotos();
   };
 
   window.openRetireHurtModal = () => {
@@ -1452,30 +1698,59 @@
     if (!m || m.status !== 'live') return;
     const inn = m.innings[m.currentInningsIndex];
     if (!inn || inn.completed) return;
+    const batRoster = getMatchRoster(m, inn.battingTeamId);
+    const available = getAvailableBatters(inn, batRoster);
+    _rhState = { whoRetires: 'striker', replacementId: available[0] ? available[0].id : null };
+    window.renderRetireHurtBody();
+    document.getElementById('retireHurtModal').classList.add('open');
+  };
 
+  window.renderRetireHurtBody = () => {
+    const body = document.getElementById('retireHurtBody');
+    if (!body) return;
+    const m = activeMatch();
+    if (!m) return;
+    const inn = m.innings[m.currentInningsIndex];
     const batRoster = getMatchRoster(m, inn.battingTeamId);
     const sBat = inn.batters[String(inn.strikerId)];
     const nsBat = inn.batters[String(inn.nonStrikerId)];
-    document.getElementById('rhWho').innerHTML =
-      `<option value="striker">Striker — ${esc((sBat && sBat.name) || 'Striker')} (${sBat ? sBat.runs : 0}*)</option>` +
-      `<option value="nonStriker">Non-Striker — ${esc((nsBat && nsBat.name) || 'Non-Striker')} (${nsBat ? nsBat.runs : 0})</option>`;
-
     const available = getAvailableBatters(inn, batRoster);
-    const wrap = document.getElementById('rhNextBatterWrap');
-    const note = document.getElementById('rhNoReplacementNote');
-    const confirmBtn = document.getElementById('rhConfirmBtn');
-    if (available.length) {
-      wrap.style.display = 'block';
-      note.style.display = 'none';
-      confirmBtn.disabled = false;
-      document.getElementById('rhNextBatter').innerHTML = renderBatterOptions(inn, available);
-    } else {
-      wrap.style.display = 'none';
-      note.style.display = 'block';
-      confirmBtn.disabled = true;
-      document.getElementById('rhNextBatter').innerHTML = '';
-    }
-    document.getElementById('retireHurtModal').classList.add('open');
+
+    body.innerHTML = `
+      <div class="fr"><label>Who is Retiring Hurt?</label>
+        <div class="tap-grid">
+          <button type="button" class="tap-card ${_rhState.whoRetires === 'striker' ? 'selected' : ''}" onclick="_rhState.whoRetires='striker';renderRetireHurtBody()">
+            ${playerAvatarHtml(inn.strikerId, m, 34)}
+            <div><div style="font-weight:700;font-size:12px">${esc((sBat && sBat.name) || 'Striker')}</div><div style="font-size:11px;color:var(--muted)">${sBat ? sBat.runs : 0}*</div></div>
+          </button>
+          <button type="button" class="tap-card ${_rhState.whoRetires === 'nonStriker' ? 'selected' : ''}" onclick="_rhState.whoRetires='nonStriker';renderRetireHurtBody()">
+            ${playerAvatarHtml(inn.nonStrikerId, m, 34)}
+            <div><div style="font-weight:700;font-size:12px">${esc((nsBat && nsBat.name) || 'Non-Striker')}</div><div style="font-size:11px;color:var(--muted)">${nsBat ? nsBat.runs : 0}</div></div>
+          </button>
+        </div>
+      </div>
+      ${available.length ? `
+        <div class="fr"><label>Replacement Batter</label>
+          <div class="tap-list" style="max-height:210px">
+            ${available.map(p => {
+              const b = inn.batters[String(p.id)];
+              const sel = String(_rhState.replacementId) === String(p.id);
+              return `<button type="button" class="tap-card ${sel ? 'selected' : ''}" onclick="_rhState.replacementId='${esc(p.id)}';renderRetireHurtBody()">
+                ${playerAvatarHtml(p.id, m, 34)}
+                <div style="flex:1"><div style="font-weight:700;font-size:13px">${esc(p.name)}</div>${b && b.retiredHurt ? '<div style="font-size:11px;color:#065f46">Returning</div>' : ''}</div>
+                ${sel ? '<span>✓</span>' : ''}
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+      ` : `<div style="font-size:12px;color:#881337;background:#fecdd3;border:1.5px solid var(--ink);border-radius:10px;padding:8px 10px;margin-bottom:10px">
+          No replacement batters available in squad. Add a squad player or use End Innings/Match if unable to continue.
+        </div>`}
+      <div style="display:flex;gap:8px;margin-top:0.9rem">
+        <button type="button" class="btn btn-gold" style="flex:1" ${!available.length ? 'disabled' : ''} onclick="confirmRetireHurt()">🩹 Confirm Retire Hurt</button>
+        <button type="button" class="btn" onclick="closeModal('retireHurtModal')">Cancel</button>
+      </div>`;
+    hydratePlayerPhotos();
   };
 
   window.confirmRetireHurt = async () => {
@@ -1484,10 +1759,10 @@
     if (!m || m.status !== 'live') return;
     const inn = m.innings[m.currentInningsIndex];
     if (!inn || inn.completed) return;
-    const whoRetires = document.getElementById('rhWho').value;
-    const replacementId = document.getElementById('rhNextBatter').value;
+    const whoRetires = _rhState.whoRetires || 'striker';
+    const replacementId = _rhState.replacementId;
     if (!replacementId) {
-      showMsg('Select a replacement batter first.', 'err');
+      showMsg('Tap a replacement batter first.', 'err');
       return;
     }
 
@@ -1504,13 +1779,6 @@
     saveTournament();
   };
 
-  window.onWicketTypeChange = () => {
-    const t = document.getElementById('wType').value;
-    document.getElementById('wFielderWrap').style.display = ['Caught', 'Run Out', 'Stumped'].includes(t) ? 'block' : 'none';
-    document.getElementById('wRunsWrap').style.display = t === 'Run Out' ? 'block' : 'none';
-    if (t !== 'Run Out') document.getElementById('wWhoOut').value = 'striker';
-  };
-
   window.confirmWicket = async () => {
     if (!isAdmin) return;
     const m = activeMatch();
@@ -1521,15 +1789,15 @@
       showMsg('Please select Striker, Non-Striker, and Bowler first.', 'err');
       return;
     }
-    const type = document.getElementById('wType').value;
+    const type = _wState.type || 'Bowled';
     if (inn.freeHit && !['Run Out', 'Retired Out'].includes(type)) {
       showMsg('Free Hit! Only Run Out or Retired Out is allowed on a Free Hit.', 'err');
       return;
     }
-    const whoOut = document.getElementById('wWhoOut').value;
-    const fielderId = document.getElementById('wFielder').value || null;
-    const runsCompleted = type === 'Run Out' ? parseInt(document.getElementById('wRunsCompleted').value, 10) || 0 : 0;
-    const nextBatterId = document.getElementById('wNextBatter').value || null;
+    const whoOut = _wState.whoOut || 'striker';
+    const fielderId = ['Caught', 'Run Out', 'Stumped'].includes(type) ? (_wState.fielderId || null) : null;
+    const runsCompleted = type === 'Run Out' ? (Number(_wState.runsCompleted) || 0) : 0;
+    const nextBatterId = _wState.nextBatterId || null;
 
     inn.balls.push({
       type: 'ball',
@@ -1572,35 +1840,47 @@
     if (!m) return;
     const inn = m.innings[m.currentInningsIndex];
     _pickMode = { mode, matchId: m.id };
-    const sel = document.getElementById('pickPlayerSelect');
+    const listEl = document.getElementById('pickPlayerList');
     if (mode === 'bowler' || mode === 'newOverBowler') {
       const bowlRoster = getMatchRoster(m, inn.bowlingTeamId);
-      document.getElementById('pickPlayerTitle').textContent = mode === 'newOverBowler' ? 'Over Complete — Select Next Bowler' : 'Change Bowler';
-      document.getElementById('pickPlayerLabel').textContent = 'Select Bowler';
+      document.getElementById('pickPlayerTitle').textContent = mode === 'newOverBowler' ? 'Over Complete — Tap Next Bowler' : 'Tap to Change Bowler';
+      document.getElementById('pickPlayerLabel').textContent = 'Select who bowls next:';
       const choices = bowlRoster.filter(p => bowlRoster.length === 1 || String(p.id) !== String(inn.lastOverBowlerId));
-      sel.innerHTML = (choices.length ? choices : bowlRoster).map(p => {
+      const finalChoices = choices.length ? choices : bowlRoster;
+      listEl.innerHTML = finalChoices.map(p => {
         const bw = inn.bowlers[String(p.id)];
-        const info = bw ? ` (${ovStr(bw.balls)} ov, ${bw.wickets}-${bw.runs})` : '';
-        return `<option value="${esc(p.id)}">${esc(p.name)}${info}</option>`;
+        const info = bw ? `${ovStr(bw.balls)} ov · ${bw.wickets}-${bw.runs}` : '0.0 ov';
+        const sel = String(inn.bowlerId) === String(p.id);
+        return `<button type="button" class="tap-card ${sel ? 'selected' : ''}" onclick="selectPickPlayer('${esc(p.id)}')">
+          ${playerAvatarHtml(p.id, m, 38)}
+          <div style="flex:1"><div style="font-weight:700;font-size:13px">${esc(p.name)}</div><div style="font-size:11px;color:var(--muted)">${info}</div></div>
+          <span style="font-weight:800;font-size:12px">Select →</span>
+        </button>`;
       }).join('');
     } else {
       const batRoster = getMatchRoster(m, inn.battingTeamId);
-      document.getElementById('pickPlayerTitle').textContent = mode === 'striker' ? 'Change Striker' : 'Change Non-Striker';
-      document.getElementById('pickPlayerLabel').textContent = 'Select Batter';
+      document.getElementById('pickPlayerTitle').textContent = mode === 'striker' ? 'Tap to Change Striker' : 'Tap to Change Non-Striker';
+      document.getElementById('pickPlayerLabel').textContent = 'Select replacement batter:';
       const avail = getAvailableBatters(inn, batRoster);
       if (!avail.length) { showMsg('No other batters left in squad!', 'err'); return; }
-      sel.innerHTML = renderBatterOptions(inn, avail);
+      listEl.innerHTML = avail.map(p => {
+        const b = inn.batters[String(p.id)];
+        return `<button type="button" class="tap-card" onclick="selectPickPlayer('${esc(p.id)}')">
+          ${playerAvatarHtml(p.id, m, 38)}
+          <div style="flex:1"><div style="font-weight:700;font-size:13px">${esc(p.name)}</div>${b && b.retiredHurt ? '<div style="font-size:11px;color:#065f46;font-weight:700">🩹 Retired Hurt — Return</div>' : ''}</div>
+          <span style="font-weight:800;font-size:12px">Select →</span>
+        </button>`;
+      }).join('');
     }
+    hydratePlayerPhotos();
     document.getElementById('pickPlayerModal').classList.add('open');
   };
 
-  window.confirmPickPlayer = async () => {
-    if (!isAdmin || !_pickMode) return;
+  window.selectPickPlayer = async (pid) => {
+    if (!isAdmin || !_pickMode || !pid) return;
     const m = activeMatch();
     if (!m) return;
     const inn = m.innings[m.currentInningsIndex];
-    const pid = document.getElementById('pickPlayerSelect').value;
-    if (!pid) return;
 
     if (_pickMode.mode === 'bowler' || _pickMode.mode === 'newOverBowler') {
       inn.balls.push({ type: 'bowler', bowlerId: pid, ts: Date.now() });
@@ -1682,15 +1962,14 @@
     if (!isAdmin) return;
     const m = S().matches.find(x => x.id === matchId) || activeMatch();
     if (!m) return;
-    const sel = document.getElementById('potmSelect');
     const perfs = computeMatchPerformances(m);
-    const chosenId = sel && sel.value ? sel.value : (perfs[0] ? String(perfs[0].id) : null);
+    const chosenId = _potmPicked[m.id] || m.potmId || (perfs[0] ? String(perfs[0].id) : null);
     m.status = 'completed';
     m.finalized = true;
     m.potmId = chosenId;
+    renderAll();
     await saveTournament();
     showMsg('🏆 Match finalized! Player of the Match awarded.', 'ok');
-    renderAll();
   };
 
   window.reopenPotmSelection = async (matchId) => {
@@ -1698,8 +1977,8 @@
     const m = S().matches.find(x => x.id === matchId);
     if (!m) return;
     m.finalized = false;
-    await saveTournament();
     renderAll();
+    await saveTournament();
   };
 
   function findPlayerRecord(m, pid) {
@@ -1710,10 +1989,30 @@
       || null;
   }
 
-  function hydratePotmPhotos() {
-    document.querySelectorAll('img[data-potm-pid]').forEach(async (img) => {
-      const pid = img.getAttribute('data-potm-pid');
-      const g = img.getAttribute('data-potm-gender') || gender;
+  function playerAvatarHtml(pOrId, m, size = 34) {
+    const pid = (pOrId && typeof pOrId === 'object') ? pOrId.id : pOrId;
+    const pRec = findPlayerRecord(m, pid);
+    const rawPhoto = pRec && pRec.photo ? pRec.photo : '';
+    const isStored = rawPhoto === 'stored';
+    const directSrc = rawPhoto && !isStored ? rawPhoto : (isStored && PHOTO_CACHE[`${gender}_${pid}`] ? PHOTO_CACHE[`${gender}_${pid}`] : '');
+    const nm = (pRec && pRec.name) || (pOrId && typeof pOrId === 'object' ? pOrId.name : '') || '?';
+    const fb = esc(nm.trim().charAt(0).toUpperCase() || '🏏');
+    const fs = Math.max(12, Math.round(size * 0.42));
+    return `<span class="p-avatar" style="width:${size}px;height:${size}px">
+      ${directSrc
+        ? `<img src="${esc(directSrc)}" alt="${esc(nm)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+        : (isStored && pid !== null && pid !== undefined
+          ? `<img data-player-pid="${esc(pid)}" data-player-gender="${gender}" alt="${esc(nm)}" style="display:none" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+          : '')}
+      <span class="p-avatar-fb" style="display:${directSrc ? 'none' : 'flex'};font-size:${fs}px">${fb}</span>
+    </span>`;
+  }
+
+  function hydratePlayerPhotos() {
+    document.querySelectorAll('img[data-potm-pid], img[data-player-pid]').forEach(async (img) => {
+      const pid = img.getAttribute('data-player-pid') || img.getAttribute('data-potm-pid');
+      const g = img.getAttribute('data-player-gender') || img.getAttribute('data-potm-gender') || gender;
+      if (!pid) return;
       const cacheKey = `${g}_${pid}`;
       if (PHOTO_CACHE[cacheKey]) {
         img.src = PHOTO_CACHE[cacheKey];
@@ -1730,7 +2029,7 @@
           if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
         }
       } catch (e) {
-        console.warn('POTM photo load skipped:', e);
+        console.warn('Player photo load skipped:', e);
       }
     });
   }
@@ -2147,7 +2446,7 @@
     renderPointsTable(pointsRows);
     renderLeaders(playerRows);
     renderPlayerStatsTab(playerRows);
-    hydratePotmPhotos();
+    hydratePlayerPhotos();
   }
 
   function stageBadgeClass(st) {
@@ -2209,97 +2508,184 @@
     const m = activeMatch() || S().matches[0];
     S().activeMatchId = m.id;
 
-    const pickerHtml = `<div class="card" style="padding:0.85rem 1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase">Active Match:</span>
-        <select onchange="S_pickMatch(this.value)" style="padding:6px 10px;border:1.5px solid var(--ink);border-radius:10px;font-weight:700;font-size:13px;background:#fff">
-          ${S().matches.map(x => `<option value="${x.id}" ${x.id === m.id ? 'selected' : ''}>[${esc(x.stage)}] ${esc(teamName(x.teamAId))} vs ${esc(teamName(x.teamBId))} (${x.status})</option>`).join('')}
-        </select>
+    const pickerHtml = `<div class="card" style="padding:0.75rem 0.95rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:${S().matches.length > 1 ? '8px' : '0'}">
+        <span style="font-size:12px;font-weight:800">${esc(teamName(m.teamAId))} vs ${esc(teamName(m.teamBId))}</span>
+        <span class="badge ${stageBadgeClass(m.stage)}">${esc(m.stage)} · ${m.oversLimit} Ov</span>
       </div>
-      <span class="badge ${stageBadgeClass(m.stage)}">${esc(m.stage)} · ${m.oversLimit} Overs</span>
+      ${S().matches.length > 1 ? `<div class="pill-row">${S().matches.map(x => `<button type="button" class="pill-choice ${x.id === m.id ? 'selected' : ''}" onclick="S_pickMatch('${x.id}')" style="font-size:11px;padding:5px 10px;min-height:32px">${esc(teamName(x.teamAId))} vs ${esc(teamName(x.teamBId))}</button>`).join('')}</div>` : ''}
     </div>`;
 
-    // Match Setup Screen (Scheduled)
+    // Match Setup Screen (Scheduled — Step-by-Step: 1. Squads -> 2. Toss -> 3. Openers & Bowler)
     if (m.status === 'scheduled') {
       if (!isAdmin) {
         el.innerHTML = pickerHtml + `<div class="card" style="text-align:center;padding:2.5rem"><div style="font-size:2rem;margin-bottom:6px">⏳</div><div style="font-weight:700">Match hasn't started yet</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Waiting for Umpire to record the toss and start play.</div></div>`;
         return;
       }
+      const sw = getSetupState(m);
       const rA = getMatchRoster(m, m.teamAId);
       const rB = getMatchRoster(m, m.teamBId);
-      const poolOpts = S().players.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.role)})</option>`).join('');
+      const curSide = sw.squadSide === 'teamB' ? 'teamB' : 'teamA';
+      const curRoster = curSide === 'teamA' ? rA : rB;
+      const curTeamName = teamName(curSide === 'teamA' ? m.teamAId : m.teamBId);
 
-      el.innerHTML = pickerHtml + `<div class="card">
-        <div class="ed-title" style="background:#ffe97f">Toss &amp; Playing Squad Setup</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem">
-          <div class="fr"><label>Toss Won By</label>
-            <select id="setupTossWinner" onchange="refreshSetupOpeners('${m.id}')">
-              <option value="${m.teamAId}">${esc(teamName(m.teamAId))}</option>
-              <option value="${m.teamBId}">${esc(teamName(m.teamBId))}</option>
-            </select>
-          </div>
-          <div class="fr"><label>Decision</label>
-            <select id="setupTossDecision" onchange="refreshSetupOpeners('${m.id}')">
-              <option value="bat">Bat First</option>
-              <option value="bowl">Bowl First</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem">
-          <div>
-            <div style="font-size:12px;font-weight:700;margin-bottom:6px">${esc(teamName(m.teamAId))} Squad (${rA.length})</div>
-            <div class="xi-list">${rA.length ? rA.map(p => `<div class="xi-item"><span style="flex:1">${esc(p.name)}</span><button class="btn btn-d" style="padding:1px 6px;font-size:10px" onclick="removeRosterPlayer('${m.id}','teamA','${p.id}')">✕</button></div>`).join('') : '<div style="font-size:12px;color:var(--muted);padding:6px">No players in squad yet. Add below!</div>'}</div>
-            <div style="display:flex;gap:4px;margin-top:6px">
-              <select id="poolPick_teamA" style="flex:1;padding:5px;border:1.5px solid var(--ink);border-radius:8px;font-size:11px"><option value="">From pool...</option>${poolOpts}</select>
-              <input id="guestName_teamA" placeholder="Or guest name" style="flex:1;padding:5px;border:1.5px solid var(--ink);border-radius:8px;font-size:11px">
-              <button class="btn btn-s" style="padding:4px 8px;font-size:11px" onclick="addPoolOrGuestPlayer('${m.id}','teamA')">+Add</button>
-            </div>
-          </div>
-          <div>
-            <div style="font-size:12px;font-weight:700;margin-bottom:6px">${esc(teamName(m.teamBId))} Squad (${rB.length})</div>
-            <div class="xi-list">${rB.length ? rB.map(p => `<div class="xi-item"><span style="flex:1">${esc(p.name)}</span><button class="btn btn-d" style="padding:1px 6px;font-size:10px" onclick="removeRosterPlayer('${m.id}','teamB','${p.id}')">✕</button></div>`).join('') : '<div style="font-size:12px;color:var(--muted);padding:6px">No players in squad yet. Add below!</div>'}</div>
-            <div style="display:flex;gap:4px;margin-top:6px">
-              <select id="poolPick_teamB" style="flex:1;padding:5px;border:1.5px solid var(--ink);border-radius:8px;font-size:11px"><option value="">From pool...</option>${poolOpts}</select>
-              <input id="guestName_teamB" placeholder="Or guest name" style="flex:1;padding:5px;border:1.5px solid var(--ink);border-radius:8px;font-size:11px">
-              <button class="btn btn-s" style="padding:4px 8px;font-size:11px" onclick="addPoolOrGuestPlayer('${m.id}','teamB')">+Add</button>
-            </div>
-          </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:0.85rem;background:#f0fdf4;border:1.5px solid var(--ink);border-radius:12px">
-          <div class="fr" style="margin:0"><label>Opening Striker</label><select id="setupStriker"></select></div>
-          <div class="fr" style="margin:0"><label>Opening Non-Striker</label><select id="setupNonStriker"></select></div>
-          <div class="fr" style="margin:0"><label>Opening Bowler</label><select id="setupBowler"></select></div>
-        </div>
-        <button class="btn btn-s" style="width:100%;margin-top:1rem;padding:0.85rem;font-size:14px" onclick="startLiveMatch('${m.id}')">🏏 Start Live Scoring</button>
+      const setupStepsHtml = `<div class="wiz-steps">
+        <span class="wiz-dot ${sw.step === 1 ? 'active' : 'done'}">1. Squads</span>
+        <span class="wiz-dot ${sw.step === 2 ? 'active' : (sw.step > 2 ? 'done' : '')}">2. Toss</span>
+        <span class="wiz-dot ${sw.step === 3 ? 'active' : ''}">3. Openers</span>
       </div>`;
-      window.refreshSetupOpeners(m.id);
+
+      if (sw.step === 1) {
+        el.innerHTML = pickerHtml + `<div class="card">
+          ${setupStepsHtml}
+          <div class="ed-title" style="background:#ffe97f">Select Playing Squads</div>
+          <div class="pill-row" style="margin-bottom:10px">
+            <button type="button" class="pill-choice ${curSide === 'teamA' ? 'selected' : ''}" onclick="setSetupProp('${m.id}','squadSide','teamA')">${esc(teamName(m.teamAId))} (${rA.length})</button>
+            <button type="button" class="pill-choice ${curSide === 'teamB' ? 'selected' : ''}" onclick="setSetupProp('${m.id}','squadSide','teamB')">${esc(teamName(m.teamBId))} (${rB.length})</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+            <strong style="font-size:13px">${esc(curTeamName)} Squad (${curRoster.length})</strong>
+            <button type="button" class="btn btn-p" onclick="openPoolPicker('${m.id}','${curSide}')">+ Pick from Pool</button>
+          </div>
+          <div class="tap-list" style="max-height:240px;margin-bottom:10px">
+            ${curRoster.length ? curRoster.map(p => `<div class="tap-card" style="cursor:default;padding:7px 10px">
+              ${playerAvatarHtml(p.id, m, 32)}
+              <span style="font-weight:700;font-size:13px;flex:1">${esc(p.name)}</span>
+              <button type="button" class="btn btn-d" style="padding:3px 9px;font-size:11px" onclick="removeRosterPlayer('${m.id}','${curSide}','${esc(p.id)}')">✕</button>
+            </div>`).join('') : '<div style="font-size:12px;color:var(--muted);padding:10px;text-align:center">No players in squad yet. Tap "+ Pick from Pool" or add a guest below.</div>'}
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:1rem">
+            <input id="guestName_${curSide}" placeholder="Or type guest player name..." style="flex:1;padding:8px 10px;border:1.5px solid var(--ink);border-radius:10px;font-size:13px">
+            <button type="button" class="btn btn-s" onclick="addGuestPlayer('${m.id}','${curSide}')">+ Guest</button>
+          </div>
+          <button type="button" class="btn btn-p" style="width:100%;padding:0.85rem;font-size:14px" onclick="setupNextStep('${m.id}', 2)">Next: Toss →</button>
+        </div>`;
+      } else if (sw.step === 2) {
+        el.innerHTML = pickerHtml + `<div class="card">
+          ${setupStepsHtml}
+          <div class="ed-title" style="background:#bae6fd">Toss Result</div>
+          <div class="fr"><label>Who Won the Toss?</label>
+            <div class="tap-grid">
+              <button type="button" class="tap-card ${Number(sw.tossWinnerId) === Number(m.teamAId) ? 'selected' : ''}" onclick="setSetupProp('${m.id}','tossWinnerId',${m.teamAId})">
+                <span style="font-weight:800;font-size:14px;flex:1">${esc(teamName(m.teamAId))}</span>
+                ${Number(sw.tossWinnerId) === Number(m.teamAId) ? '<span>✓</span>' : ''}
+              </button>
+              <button type="button" class="tap-card ${Number(sw.tossWinnerId) === Number(m.teamBId) ? 'selected' : ''}" onclick="setSetupProp('${m.id}','tossWinnerId',${m.teamBId})">
+                <span style="font-weight:800;font-size:14px;flex:1">${esc(teamName(m.teamBId))}</span>
+                ${Number(sw.tossWinnerId) === Number(m.teamBId) ? '<span>✓</span>' : ''}
+              </button>
+            </div>
+          </div>
+          <div class="fr"><label>Elected To</label>
+            <div class="tap-grid">
+              <button type="button" class="tap-card ${sw.tossDecision === 'bat' ? 'selected' : ''}" onclick="setSetupProp('${m.id}','tossDecision','bat')">
+                <span style="font-weight:800;font-size:14px;flex:1">🏏 Bat First</span>
+                ${sw.tossDecision === 'bat' ? '<span>✓</span>' : ''}
+              </button>
+              <button type="button" class="tap-card ${sw.tossDecision === 'bowl' ? 'selected' : ''}" onclick="setSetupProp('${m.id}','tossDecision','bowl')">
+                <span style="font-weight:800;font-size:14px;flex:1">🎯 Bowl First</span>
+                ${sw.tossDecision === 'bowl' ? '<span>✓</span>' : ''}
+              </button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:1rem">
+            <button type="button" class="btn" onclick="setSetupProp('${m.id}','step',1)">← Squads</button>
+            <button type="button" class="btn btn-p" style="flex:1;padding:0.85rem" onclick="setupNextStep('${m.id}', 3)">Next: Select Openers →</button>
+          </div>
+        </div>`;
+      } else {
+        const batFirstId = sw.tossDecision === 'bat' ? Number(sw.tossWinnerId) : (Number(sw.tossWinnerId) === m.teamAId ? m.teamBId : m.teamAId);
+        const bowlFirstId = batFirstId === m.teamAId ? m.teamBId : m.teamAId;
+        const batR = getMatchRoster(m, batFirstId);
+        const bowlR = getMatchRoster(m, bowlFirstId);
+        if (!sw.strikerId || !batR.some(x => String(x.id) === String(sw.strikerId))) sw.strikerId = batR[0] ? batR[0].id : null;
+        if (!sw.nonStrikerId || String(sw.nonStrikerId) === String(sw.strikerId) || !batR.some(x => String(x.id) === String(sw.nonStrikerId))) {
+          const second = batR.find(x => String(x.id) !== String(sw.strikerId));
+          sw.nonStrikerId = second ? second.id : null;
+        }
+        if (!sw.bowlerId || !bowlR.some(x => String(x.id) === String(sw.bowlerId))) sw.bowlerId = bowlR[0] ? bowlR[0].id : null;
+
+        el.innerHTML = pickerHtml + `<div class="card">
+          ${setupStepsHtml}
+          <div class="ed-title" style="background:#bbf7d0">Openers &amp; Bowler</div>
+          <div class="fr"><label>Opening Striker (${esc(teamName(batFirstId))})</label>
+            <div class="tap-grid">${batR.map(p => `<button type="button" class="tap-card ${String(sw.strikerId) === String(p.id) ? 'selected' : ''}" onclick="setSetupOpener('${m.id}','strikerId','${esc(p.id)}')">
+              ${playerAvatarHtml(p.id, m, 34)}
+              <span style="font-weight:700;font-size:12px;flex:1">${esc(p.name)}</span>
+              ${String(sw.strikerId) === String(p.id) ? '<span>✓</span>' : ''}
+            </button>`).join('')}</div>
+          </div>
+          <div class="fr"><label>Opening Non-Striker</label>
+            <div class="tap-grid">${batR.filter(p => String(p.id) !== String(sw.strikerId)).map(p => `<button type="button" class="tap-card ${String(sw.nonStrikerId) === String(p.id) ? 'selected' : ''}" onclick="setSetupOpener('${m.id}','nonStrikerId','${esc(p.id)}')">
+              ${playerAvatarHtml(p.id, m, 34)}
+              <span style="font-weight:700;font-size:12px;flex:1">${esc(p.name)}</span>
+              ${String(sw.nonStrikerId) === String(p.id) ? '<span>✓</span>' : ''}
+            </button>`).join('')}</div>
+          </div>
+          <div class="fr"><label>Opening Bowler (${esc(teamName(bowlFirstId))})</label>
+            <div class="tap-grid">${bowlR.map(p => `<button type="button" class="tap-card ${String(sw.bowlerId) === String(p.id) ? 'selected' : ''}" onclick="setSetupOpener('${m.id}','bowlerId','${esc(p.id)}')">
+              ${playerAvatarHtml(p.id, m, 34)}
+              <span style="font-weight:700;font-size:12px;flex:1">${esc(p.name)}</span>
+              ${String(sw.bowlerId) === String(p.id) ? '<span>✓</span>' : ''}
+            </button>`).join('')}</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:1rem">
+            <button type="button" class="btn" onclick="setSetupProp('${m.id}','step',2)">← Toss</button>
+            <button type="button" class="btn btn-s" style="flex:1;padding:0.85rem;font-size:14px" onclick="startLiveMatch('${m.id}')">🏏 Start Live Scoring</button>
+          </div>
+        </div>`;
+      }
+      hydratePlayerPhotos();
       return;
     }
 
     const inn = m.innings[m.currentInningsIndex];
     if (!inn) { el.innerHTML = pickerHtml; return; }
 
-    // Between Innings Setup
+    // Between Innings Setup (Visual Photo Tap Cards)
     if (m.status === 'live' && m.currentInningsIndex === 0 && inn.completed) {
       const bat2 = getMatchRoster(m, inn.bowlingTeamId);
       const bowl2 = getMatchRoster(m, inn.battingTeamId);
+      if (!_inn2Wiz[m.id]) {
+        _inn2Wiz[m.id] = {
+          strikerId: bat2[0] ? bat2[0].id : null,
+          nonStrikerId: bat2[1] ? bat2[1].id : (bat2[0] ? bat2[0].id : null),
+          bowlerId: bowl2[0] ? bowl2[0].id : null
+        };
+      }
+      const iw = _inn2Wiz[m.id];
       el.innerHTML = pickerHtml + `<div class="card">
         <div class="ed-title" style="background:#ffe97f">Innings Break — Target ${inn.runs + 1}</div>
         <p style="font-size:13px;margin-bottom:1rem"><strong>${esc(teamName(inn.battingTeamId))}</strong> scored <strong>${inn.runs}/${inn.wickets}</strong> in ${ovStr(inn.legalBalls)} overs. <strong>${esc(teamName(inn.bowlingTeamId))}</strong> need <strong>${inn.runs + 1}</strong> runs to win.</p>
         ${isAdmin ? `
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:1rem">
-            <div class="fr" style="margin:0"><label>2nd Inn Striker</label><select id="setup2Striker">${bat2.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
-            <div class="fr" style="margin:0"><label>2nd Inn Non-Striker</label><select id="setup2NonStriker">${bat2.map((p,i)=>`<option value="${esc(p.id)}" ${i===1?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
-            <div class="fr" style="margin:0"><label>Opening Bowler</label><select id="setup2Bowler">${bowl2.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
+          <div class="fr"><label>2nd Innings Striker</label>
+            <div class="tap-grid">${bat2.map(p => `<button type="button" class="tap-card ${String(iw.strikerId) === String(p.id) ? 'selected' : ''}" onclick="setInn2Pick('${m.id}','strikerId','${esc(p.id)}')">
+              ${playerAvatarHtml(p.id, m, 34)}
+              <span style="font-weight:700;font-size:12px;flex:1">${esc(p.name)}</span>
+              ${String(iw.strikerId) === String(p.id) ? '<span>✓</span>' : ''}
+            </button>`).join('')}</div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-p" style="flex:1;min-width:200px;padding:0.85rem" onclick="startSecondInnings('${m.id}')">🏏 Start 2nd Innings</button>
+          <div class="fr"><label>2nd Innings Non-Striker</label>
+            <div class="tap-grid">${bat2.filter(p => String(p.id) !== String(iw.strikerId)).map(p => `<button type="button" class="tap-card ${String(iw.nonStrikerId) === String(p.id) ? 'selected' : ''}" onclick="setInn2Pick('${m.id}','nonStrikerId','${esc(p.id)}')">
+              ${playerAvatarHtml(p.id, m, 34)}
+              <span style="font-weight:700;font-size:12px;flex:1">${esc(p.name)}</span>
+              ${String(iw.nonStrikerId) === String(p.id) ? '<span>✓</span>' : ''}
+            </button>`).join('')}</div>
+          </div>
+          <div class="fr"><label>Opening Bowler</label>
+            <div class="tap-grid">${bowl2.map(p => `<button type="button" class="tap-card ${String(iw.bowlerId) === String(p.id) ? 'selected' : ''}" onclick="setInn2Pick('${m.id}','bowlerId','${esc(p.id)}')">
+              ${playerAvatarHtml(p.id, m, 34)}
+              <span style="font-weight:700;font-size:12px;flex:1">${esc(p.name)}</span>
+              ${String(iw.bowlerId) === String(p.id) ? '<span>✓</span>' : ''}
+            </button>`).join('')}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:0.75rem">
+            <button class="btn btn-p" style="flex:1;min-width:190px;padding:0.85rem" onclick="startSecondInnings('${m.id}')">🏏 Start 2nd Innings</button>
             <button class="btn" onclick="undoLastBall()">↩ Undo Last Ball</button>
           </div>
         ` : '<div style="color:var(--muted);font-size:13px">Waiting for Umpire to start 2nd innings...</div>'}
       </div>`;
+      hydratePlayerPhotos();
       return;
     }
 
@@ -2338,7 +2724,13 @@
       if (!b) return `<div class="batter-row" style="color:var(--muted)">No batter selected</div>`;
       const sr = b.balls > 0 ? ((b.runs / b.balls) * 100).toFixed(1) : '0.0';
       return `<div class="batter-row ${isStr ? 'striker' : ''}">
-        <div><strong>${esc(b.name)}${isStr ? ' *' : ''}</strong><div style="font-size:11px;color:var(--muted)">4s: ${b.fours} · 6s: ${b.sixes} · SR: ${sr}</div></div>
+        <div style="display:flex;align-items:center;gap:9px;min-width:0">
+          ${playerAvatarHtml(b.id, m, 38)}
+          <div style="min-width:0">
+            <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.name)}${isStr ? ' *' : ''}</div>
+            <div style="font-size:11px;color:var(--muted)">4s: ${b.fours} · 6s: ${b.sixes} · SR: ${sr}</div>
+          </div>
+        </div>
         <div class="stat-mono">${b.runs} <span style="color:var(--muted);font-weight:500">(${b.balls})</span></div>
       </div>`;
     };
@@ -2347,7 +2739,13 @@
       if (!bw) return `<div class="batter-row" style="color:var(--muted)">Select bowler to continue</div>`;
       const econ = bw.balls > 0 ? (bw.runs / (bw.balls / 6)).toFixed(2) : '0.00';
       return `<div class="batter-row" style="background:#e0f2fe">
-        <div><strong>${esc(bw.name)}</strong><div style="font-size:11px;color:var(--muted)">M: ${bw.maidens} · WD: ${bw.wides} · NB: ${bw.noBalls} · Econ: ${econ}</div></div>
+        <div style="display:flex;align-items:center;gap:9px;min-width:0">
+          ${playerAvatarHtml(bw.id, m, 38)}
+          <div style="min-width:0">
+            <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(bw.name)}</div>
+            <div style="font-size:11px;color:var(--muted)">M: ${bw.maidens} · WD: ${bw.wides} · NB: ${bw.noBalls} · Econ: ${econ}</div>
+          </div>
+        </div>
         <div class="stat-mono">${bw.wickets}-${bw.runs} <span style="color:var(--muted);font-weight:500">(${ovStr(bw.balls)})</span></div>
       </div>`;
     };
@@ -2355,19 +2753,30 @@
     const isPendingEnd = m.status === 'completed' && m.finalized === false;
     const isFinalized = m.status === 'completed' && m.finalized !== false;
     const perfs = m.status === 'completed' ? computeMatchPerformances(m) : [];
-    const defaultPotmId = m.potmId || (perfs[0] ? String(perfs[0].id) : '');
+    const defaultPotmId = _potmPicked[m.id] || m.potmId || (perfs[0] ? String(perfs[0].id) : '');
+    if (isPendingEnd && !_potmPicked[m.id] && defaultPotmId) _potmPicked[m.id] = defaultPotmId;
 
     el.innerHTML = pickerHtml + `
       ${isFinalized ? renderPotmShowcaseHtml(m) : ''}
       ${isPendingEnd ? (isAdmin ? `
         <div class="end-confirm-card">
           <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:18px;font-weight:800;margin-bottom:4px">🏁 Match Complete — ${esc(m.resultText)}</div>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Verify the final ball or choose/confirm the <strong>Player of the Match</strong>, then click <strong>End Match</strong>.</p>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Verify the final ball or tap to choose <strong>Player of the Match</strong>, then tap <strong>End Match</strong>.</p>
           <div class="fr" style="margin-bottom:8px">
-            <label>Player of the Match (Auto-picked by MVP)</label>
-            <select id="potmSelect">
-              ${perfs.map((p, idx) => `<option value="${esc(p.id)}" ${String(p.id) === String(defaultPotmId) ? 'selected' : ''}>${idx === 0 ? '★ ' : ''}${esc(p.name)} (${esc(p.teamName)}) — ${formatPotmPerfSummary(p)}</option>`).join('')}
-            </select>
+            <label>Player of the Match (Auto-picked by MVP 2.0)</label>
+            <div class="tap-list" style="max-height:220px">
+              ${perfs.slice(0, 8).map((p, idx) => {
+                const sel = String(p.id) === String(defaultPotmId);
+                return `<button type="button" class="tap-card ${sel ? 'selected' : ''}" onclick="_potmPicked['${m.id}']='${esc(p.id)}';renderScorer()">
+                  ${playerAvatarHtml(p.id, m, 36)}
+                  <div style="flex:1;min-width:0">
+                    <div style="font-weight:800;font-size:13px">${idx === 0 ? '★ ' : ''}${esc(p.name)} <span style="font-size:11px;font-weight:600;color:var(--muted)">(${esc(p.teamName)})</span></div>
+                    <div style="font-size:11px;color:var(--muted)">${esc(formatPotmPerfSummary(p))}</div>
+                  </div>
+                  ${sel ? '<span style="font-weight:800">✓</span>' : ''}
+                </button>`;
+              }).join('')}
+            </div>
           </div>
           <div class="end-actions">
             <button class="btn" style="padding:0.8rem" onclick="undoLastBall()">↩ Undo</button>
@@ -2470,23 +2879,55 @@
         </div>
       ` : ''))}
     `;
+    hydratePlayerPhotos();
   };
 
   window.S_pickMatch = (id) => { S().activeMatchId = id; renderScorer(); };
 
-  window.refreshSetupOpeners = (matchId) => {
+  window.setSetupProp = (matchId, key, val) => {
     const m = S().matches.find(x => x.id === matchId);
     if (!m) return;
-    const tw = Number(document.getElementById('setupTossWinner').value);
-    const dec = document.getElementById('setupTossDecision').value;
-    const batId = dec === 'bat' ? tw : (tw === m.teamAId ? m.teamBId : m.teamAId);
-    const bowlId = batId === m.teamAId ? m.teamBId : m.teamAId;
-    const batR = getMatchRoster(m, batId);
-    const bowlR = getMatchRoster(m, bowlId);
+    getSetupState(m)[key] = val;
+    renderScorer();
+  };
 
-    document.getElementById('setupStriker').innerHTML = batR.map((p, i) => `<option value="${esc(p.id)}" ${i === 0 ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
-    document.getElementById('setupNonStriker').innerHTML = batR.map((p, i) => `<option value="${esc(p.id)}" ${i === 1 ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
-    document.getElementById('setupBowler').innerHTML = bowlR.map((p, i) => `<option value="${esc(p.id)}" ${i === 0 ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  window.setupNextStep = (matchId, nextStep) => {
+    const m = S().matches.find(x => x.id === matchId);
+    if (!m) return;
+    if (nextStep === 2) {
+      const rA = getMatchRoster(m, m.teamAId);
+      const rB = getMatchRoster(m, m.teamBId);
+      if (rA.length < 1 || rB.length < 1 || (rA.length < 2 && rB.length < 2)) {
+        showMsg('Add players to both squads before continuing.', 'err'); return;
+      }
+    }
+    getSetupState(m).step = nextStep;
+    renderScorer();
+  };
+
+  window.setSetupOpener = (matchId, key, pid) => {
+    const m = S().matches.find(x => x.id === matchId);
+    if (!m) return;
+    const sw = getSetupState(m);
+    sw[key] = pid;
+    if (key === 'strikerId' && String(sw.nonStrikerId) === String(pid)) {
+      sw.nonStrikerId = null;
+    }
+    renderScorer();
+  };
+
+  window.setInn2Pick = (matchId, key, pid) => {
+    if (!_inn2Wiz[matchId]) _inn2Wiz[matchId] = {};
+    const iw = _inn2Wiz[matchId];
+    iw[key] = pid;
+    if (key === 'strikerId' && String(iw.nonStrikerId) === String(pid)) {
+      const m = S().matches.find(x => x.id === matchId);
+      const inn = m && m.innings[0];
+      const bat2 = inn ? getMatchRoster(m, inn.bowlingTeamId) : [];
+      const alt = bat2.find(x => String(x.id) !== String(pid));
+      iw.nonStrikerId = alt ? alt.id : null;
+    }
+    renderScorer();
   };
 
   // Full Scorecard Modal
@@ -2538,7 +2979,7 @@
     const potmBanner = (m.status === 'completed' && m.finalized !== false) ? renderPotmShowcaseHtml(m) : '';
     document.getElementById('scModalBody').innerHTML = (m.resultText ? `<div class="mcard-res" style="margin-bottom:1rem">🏆 ${esc(m.resultText)}</div>` : '') + potmBanner + (html || '<p>No innings data yet.</p>');
     document.getElementById('scorecardModal').classList.add('open');
-    hydratePotmPhotos();
+    hydratePlayerPhotos();
   };
 
   function renderPointsTableCard(title, badgeBg, groupRows, qualifyCount) {

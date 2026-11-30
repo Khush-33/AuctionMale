@@ -1689,6 +1689,69 @@
       box-shadow: var(--shadow-card);
     }
 
+    .auction-stamp-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 9400;
+      padding: 1rem;
+    }
+    .auction-stamp-overlay.show { display: flex; }
+    .auction-stamp-box {
+      transform: rotate(-16deg);
+      border-width: 7px;
+      border-style: double;
+      border-radius: 18px;
+      padding: 18px 42px;
+      text-align: center;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.22);
+      animation: stampSlam 0.34s cubic-bezier(.22, 1.4, .45, 1) forwards;
+      backdrop-filter: blur(2px);
+      max-width: 90vw;
+    }
+    .auction-stamp-box.sold {
+      color: #dc2626;
+      border-color: #dc2626;
+      background: rgba(254, 226, 226, 0.92);
+    }
+    .auction-stamp-box.unsold {
+      color: #15803d;
+      border-color: #16a34a;
+      background: rgba(220, 252, 231, 0.92);
+    }
+    .auction-stamp-word {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: clamp(44px, 11vw, 92px);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+    }
+    .auction-stamp-sub {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(13px, 2.5vw, 18px);
+      font-weight: 800;
+      margin-top: 6px;
+      letter-spacing: 0.5px;
+    }
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(2.2) rotate(-26deg); }
+      70% { opacity: 1; transform: scale(0.94) rotate(-14deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-16deg); }
+    }
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9450;
+      display: none;
+    }
+
     .site-footer {
       margin-top: auto;
       padding: 1.15rem 1.25rem 1.5rem;
@@ -2364,6 +2427,15 @@
     </div>
   </div>
 
+  <!-- LIVE AUCTION SOLD / UNSOLD STAMP & PARTY POPPERS -->
+  <div id="auctionStampOverlay" class="auction-stamp-overlay">
+    <div id="auctionStampBox" class="auction-stamp-box sold">
+      <div id="auctionStampWord" class="auction-stamp-word">SOLD</div>
+      <div id="auctionStampSub" class="auction-stamp-sub"></div>
+    </div>
+  </div>
+  <canvas id="confettiCanvas"></canvas>
+
   <!-- ADD/EDIT PLAYER -->
   <div class="ov" id="addPlayerModal" onclick="maybeClose('addPlayerModal',event)">
     <div class="modal"><button class="cx" onclick="closeModal('addPlayerModal')">✕</button>
@@ -2557,6 +2629,9 @@
     let _qrPendingDataUrl = null;
     let _syncingRegs = false;
     const TOURNAMENT_STATS = { male: {}, female: {} };
+    let _stampBusy = false;
+    let _lastShownStampTs = 0;
+    let _stampHideTimer = null;
 
     // shorthand — current state
     const S = () => STATE[gender];
@@ -2676,7 +2751,7 @@
     }
 
     async function saveToFirestore(g) {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       const tgt = g || gender;
       const def = tgt === 'male' ? MALE_DEFAULTS : FEMALE_DEFAULTS;
       const st = STATE[tgt];
@@ -2981,8 +3056,10 @@
     function renderAuction() {
       const div = document.getElementById('auctionContent'); if (!div) return;
       const as = S().auctionState;
+      checkLiveStamp(as);
       const p = as.currentId ? S().players.find(x => x.id === as.currentId) : null;
       const bid = p ? (as.bid || effBase(p)) : 0;
+      checkLiveStamp(as);
 
       const gridHtml = `<div class="card" style="margin-top:1rem">
     <div style="font-size:11px;color:var(--muted);margin-bottom:8px;display:flex;gap:14px;flex-wrap:wrap;letter-spacing:.5px;text-transform:uppercase">
@@ -3076,8 +3153,8 @@
       </div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn btn-s" onclick="sellPlayer()" ${!as.sel ? 'disabled' : ''}>✓ Confirm Sale</button>
-      <button class="btn btn-d" onclick="skipPlayer()">Skip / Unsold</button>
+      <button class="btn btn-s" onclick="sellPlayer()" ${!as.sel || _stampBusy ? 'disabled' : ''}>✓ Confirm Sale</button>
+      <button class="btn btn-d" onclick="skipPlayer()" ${_stampBusy ? 'disabled' : ''}>Skip / Unsold</button>
     </div>${gridHtml}`;
     }
 
@@ -3107,6 +3184,7 @@
       }
 
       const as = S().auctionState;
+      checkLiveStamp(as);
       const p = as.currentId ? S().players.find(x => x.id === as.currentId) : null;
 
       const lvPhoto = document.getElementById('lv-photo');
@@ -3188,12 +3266,13 @@
       if (!p) { showMsg('Not found', 'err'); return }
       if (p.team) { showMsg(p.name + ' already sold!', 'err'); return }
       const as = S().auctionState;
+      checkLiveStamp(as);
       as.currentId = id; as.bid = effBase(p); as.sel = null;
       if (!as.drawn.includes(id)) as.drawn.push(id);
       saveToFirestore(); renderAuction(); renderLiveView();
     };
     window.adjBid = (d) => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       const p = S().players.find(x => x.id === S().auctionState.currentId); if (!p) return;
       const base = effBase(p), max = effMax(p);
       let nb = Math.max(base, (S().auctionState.bid || base) + d);
@@ -3201,25 +3280,136 @@
       S().auctionState.bid = nb; S().auctionState.sel = null; saveToFirestore(); renderAuction(); renderLiveView();
     };
     window.selTeam = (id) => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       S().auctionState.sel = S().auctionState.sel === id ? null : id; saveToFirestore(); renderAuction(); renderLiveView();
     };
+    function checkLiveStamp(as) {
+      if (!as || !as.lastStamp || !as.lastStamp.ts) return;
+      if (as.lastStamp.ts <= _lastShownStampTs) return;
+      if (Date.now() - as.lastStamp.ts > 4000) return;
+      const aucOpen = (document.getElementById('page-auction') && document.getElementById('page-auction').classList.contains('active'))
+        || (document.getElementById('liveView') && document.getElementById('liveView').classList.contains('on'));
+      if (!aucOpen) return;
+      showAuctionStamp(as.lastStamp.type, as.lastStamp.sub || '', as.lastStamp.ts);
+    }
+
+    function launchPartyPoppers() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.style.display = 'block';
+      const ctx = canvas.getContext('2d');
+      const colors = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#ec4899', '#a855f7', '#fb923c'];
+      const parts = [];
+      const addBurst = (ox, oy, dirX) => {
+        for (let i = 0; i < 65; i++) {
+          const spd = 6 + Math.random() * 12;
+          const ang = dirX === 0
+            ? (Math.PI * 0.2 + Math.random() * Math.PI * 0.6)
+            : (dirX > 0 ? (-Math.PI * 0.42 - Math.random() * 0.65) : (-Math.PI * 0.58 + Math.random() * 0.65));
+          parts.push({
+            x: ox, y: oy,
+            vx: Math.cos(ang) * spd + (dirX === 0 ? (Math.random() - 0.5) * 6 : dirX * 2),
+            vy: Math.sin(ang) * spd - (dirX === 0 ? 4 : 3),
+            w: 7 + Math.random() * 7,
+            h: 5 + Math.random() * 6,
+            rot: Math.random() * 6.28,
+            vr: (Math.random() - 0.5) * 0.25,
+            c: colors[Math.floor(Math.random() * colors.length)],
+            life: 1
+          });
+        }
+      };
+      addBurst(canvas.width * 0.08, canvas.height * 0.85, 1);
+      addBurst(canvas.width * 0.92, canvas.height * 0.85, -1);
+      addBurst(canvas.width * 0.5, canvas.height * 0.12, 0);
+
+      let frame = 0;
+      const tick = () => {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = 0;
+        for (const pt of parts) {
+          pt.vy += 0.28;
+          pt.vx *= 0.99;
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.rot += pt.vr;
+          if (frame > 75) pt.life -= 0.025;
+          if (pt.life > 0 && pt.y < canvas.height + 40) {
+            alive++;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, pt.life);
+            ctx.translate(pt.x, pt.y);
+            ctx.rotate(pt.rot);
+            ctx.fillStyle = pt.c;
+            ctx.fillRect(-pt.w / 2, -pt.h / 2, pt.w, pt.h);
+            ctx.restore();
+          }
+        }
+        if (alive > 0 && frame < 140) requestAnimationFrame(tick);
+        else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.style.display = 'none'; }
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function showAuctionStamp(type, subText, ts = Date.now()) {
+      _lastShownStampTs = ts;
+      const ov = document.getElementById('auctionStampOverlay');
+      const box = document.getElementById('auctionStampBox');
+      const word = document.getElementById('auctionStampWord');
+      const sub = document.getElementById('auctionStampSub');
+      if (!ov || !box || !word || !sub) return;
+      box.className = `auction-stamp-box ${type === 'sold' ? 'sold' : 'unsold'}`;
+      word.textContent = type === 'sold' ? 'SOLD!' : 'UNSOLD';
+      sub.textContent = subText || '';
+      ov.classList.remove('show');
+      void ov.offsetWidth;
+      ov.classList.add('show');
+      if (type === 'sold') launchPartyPoppers();
+      clearTimeout(_stampHideTimer);
+      _stampHideTimer = setTimeout(() => { ov.classList.remove('show'); }, 2000);
+    }
+
     window.sellPlayer = async () => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       const as = S().auctionState;
       const p = S().players.find(x => x.id === as.currentId); if (!p || !as.sel) return;
       const t = S().teams.find(x => x.id === as.sel), bid = as.bid || effBase(p);
       if (bid > effMax(p)) { showMsg('Exceeds max bid ' + fmt(effMax(p)), 'err'); return }
       if (teamSpent(t.id) + bid > t.budget) { showMsg('Team budget exceeded!', 'err'); return }
       const i = S().players.findIndex(x => x.id === p.id);
+      _stampBusy = true;
+      const stampSub = `${p.name} → ${t.name} (${fmt(bid)})`;
+      const ts = Date.now();
       S().players[i].soldPrice = bid; S().players[i].team = as.sel;
-      as.currentId = null; as.bid = 0; as.sel = null;
-      await saveToFirestore(); showMsg(p.name + ' sold to ' + t.name + ' for ' + fmt(bid) + '!', 'ok'); renderAll();
+      as.lastStamp = { type: 'sold', sub: stampSub, ts };
+      renderAuction(); renderLiveView();
+      showAuctionStamp('sold', stampSub, ts);
+      await saveToFirestore();
+      setTimeout(async () => {
+        if (as.currentId === p.id) { as.currentId = null; as.bid = 0; as.sel = null; }
+        _stampBusy = false;
+        await saveToFirestore(); showMsg(p.name + ' sold to ' + t.name + ' for ' + fmt(bid) + '!', 'ok'); renderAll();
+      }, 2000);
     };
     window.skipPlayer = () => {
-      if (!isAdmin) return;
-      S().auctionState.currentId = null; S().auctionState.bid = 0; S().auctionState.sel = null;
-      saveToFirestore(); renderAuction(); renderLiveView();
+      if (!isAdmin || _stampBusy) return;
+      const as = S().auctionState;
+      const p = as.currentId ? S().players.find(x => x.id === as.currentId) : null;
+      _stampBusy = true;
+      const stampSub = p ? `${p.name} — Passed` : 'No Bids';
+      const ts = Date.now();
+      as.lastStamp = { type: 'unsold', sub: stampSub, ts };
+      renderAuction(); renderLiveView();
+      showAuctionStamp('unsold', stampSub, ts);
+      saveToFirestore();
+      setTimeout(async () => {
+        if (p && as.currentId === p.id) { as.currentId = null; as.bid = 0; as.sel = null; }
+        _stampBusy = false;
+        await saveToFirestore(); renderAuction(); renderLiveView();
+      }, 2000);
     };
 
     // ═══════════════════════════════════════════════════════
@@ -3340,18 +3530,18 @@
     // PLAYER ACTIONS
     // ═══════════════════════════════════════════════════════
     window.toggleIcon = async (id) => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       const i = S().players.findIndex(p => p.id === id); S().players[i].icon = !S().players[i].icon;
       await saveToFirestore(); renderAll(); showMsg(S().players[i].name + (S().players[i].icon ? ' is now an Icon ⭐' : ' is now Normal.'), 'ok');
     };
     window.unsellPlayer = async (id) => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       if (!confirm('Remove from team?')) return;
       const i = S().players.findIndex(p => p.id === id); S().players[i].soldPrice = null; S().players[i].team = null;
       await saveToFirestore(); renderAll(); showMsg('Player moved back to unsold.', 'ok');
     };
     window.openAddPlayer = () => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       document.getElementById('playerModalTitle').textContent = 'Add Player';
       ['pName', 'pAge', 'pMobile', 'pJerseyNum', 'pCricHeroes'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('pJerseySize').value = '';
@@ -3364,7 +3554,7 @@
       document.getElementById('addPlayerModal').classList.add('open');
     };
     window.editPlayer = async (id) => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       const p = S().players.find(x => x.id === id);
       document.getElementById('playerModalTitle').textContent = 'Edit — ' + p.name;
       document.getElementById('pName').value = p.name; document.getElementById('pAge').value = p.age;
@@ -3474,7 +3664,7 @@
       document.getElementById('pPhotoFileLabel').textContent = '📷 Choose photo from device';
     };
     window.savePlayer = async () => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       const name = document.getElementById('pName').value.trim(), age = parseInt(document.getElementById('pAge').value) || 0;
       const role = document.getElementById('pRole').value, base = parseInt(document.getElementById('pBase').value) || 0;
       const mobile = document.getElementById('pMobile').value.trim();
@@ -3502,7 +3692,7 @@
       await saveToFirestore(); closeModal('addPlayerModal'); showMsg(eid ? 'Updated!' : 'Player added!', 'ok'); renderAll();
     };
     window.quickSell = (id) => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       const p = S().players.find(x => x.id === id);
       document.getElementById('sellModalTitle').textContent = 'Sell — ' + p.name;
       document.getElementById('sellModalBody').innerHTML = `
@@ -3525,7 +3715,7 @@
     // TEAM ACTIONS
     // ═══════════════════════════════════════════════════════
     window.openTopup = () => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       document.getElementById('topupList').innerHTML = S().teams.map(t => `
     <div class="topup-row">
       <div><div style="font-size:13px;font-weight:500">${t.name}</div>
@@ -3536,7 +3726,7 @@
       document.getElementById('topupModal').classList.add('open');
     };
     window.applyTopup = async (tid) => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       const i = S().teams.findIndex(t => t.id === tid);
       S().teams[i].budget += S().rules.topupAmt;
       S().teams[i].topupCount = (S().teams[i].topupCount || 0) + 1;
@@ -3544,14 +3734,14 @@
       await saveToFirestore(); renderAll(); openTopup(); showMsg(S().teams[i].name + ' topped up!', 'ok');
     };
     window.openAddTeam = () => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       document.getElementById('teamModalTitle').textContent = 'Add Team';
       ['tName', 'tOwner'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('tBudget').value = S().rules.startBudget; document.getElementById('tEditId').value = '';
       document.getElementById('addTeamModal').classList.add('open');
     };
     window.editTeam = (id) => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       const t = S().teams.find(x => x.id === id);
       document.getElementById('teamModalTitle').textContent = 'Edit — ' + t.name;
       document.getElementById('tName').value = t.name; document.getElementById('tOwner').value = t.owner || '';
@@ -3559,7 +3749,7 @@
       document.getElementById('addTeamModal').classList.add('open');
     };
     window.saveTeam = async () => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       const name = document.getElementById('tName').value.trim(), owner = document.getElementById('tOwner').value.trim();
       const budget = parseInt(document.getElementById('tBudget').value) || S().rules.startBudget;
       if (!name) { showMsg('Enter team name', 'err'); return }
@@ -3569,7 +3759,7 @@
       await saveToFirestore(); closeModal('addTeamModal'); showMsg('Team saved!', 'ok'); renderAll();
     };
     window.deleteTeam = async (id) => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       if (!confirm('Remove this team? Their players will be unsold.')) return;
       S().players.forEach((p, i) => { if (p.team === id) { S().players[i].team = null; S().players[i].soldPrice = null } });
       STATE[gender].teams = S().teams.filter(t => t.id !== id);
@@ -3580,7 +3770,7 @@
     // RESET & EXPORT
     // ═══════════════════════════════════════════════════════
     window.hardReset = async () => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
 
       // 1. Reset auction status for all players but preserve custom profiles (names, roles, custom base prices, photos, icon status)
       S().players.forEach(p => {
@@ -3865,7 +4055,7 @@
     }
 
     window.openQrModal = () => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       _qrPendingDataUrl = PAYMENT_QR.dataUrl || '';
       document.getElementById('qrNoteInput').value = PAYMENT_QR.note || '';
       document.getElementById('qrFileInput').value = '';
@@ -3903,7 +4093,7 @@
     };
 
     window.savePaymentQr = async () => {
-      if (!isAdmin) return;
+      if (!isAdmin || _stampBusy) return;
       const note = document.getElementById('qrNoteInput').value.trim();
       try {
         await setDoc(doc(db, 'auction', 'paymentQr'), {
