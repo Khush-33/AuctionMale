@@ -1,12 +1,42 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*service-account*.json
+*serviceAccount*.json
+firebase-adminsdk-*.json
+secrets/
+
+# Firebase Local Config & Logs
 /firebase-config.js
+firebase-config.local.js
 .firebase/
 .firebaserc
 firebase.json
 firebase-debug.log*
 firestore-debug.log*
-.env
-.env.*
-.vercel
+ui-debug.log*
 
-.vercel
-.env*
+# Vercel Deployment Metadata
+.vercel/
+
+# Generated Exports, Test Probes & Logs
+*.csv
+*.pptx
+*.log
+__*_probe.html
+__pycache__/
+*.pyc
+node_modules/
+
+# AI Tooling, Editors & OS Junk
+.agents/
+.gemini/
+.claude/
+design-system/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

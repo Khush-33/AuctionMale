@@ -3,284 +3,250 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sanderao Premier League Season 6 — Login</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>CricForge — Official Desk &amp; Umpire Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cricforge-ui.css">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #fff7c8;
-    --card: #ffffff;
-    --ink: #231c2e;
-    --border: #231c2e;
-    --accent: #7dd3fc;
-    --mint: #b8f7c8;
-    --gold: #ffe97f;
-    --text: #231c2e;
-    --muted: #5d5570;
+    --bg: #09090b;
+    --surface: #111114;
+    --surface2: #18181c;
+    --gold: #d6b87a;
+    --gold-hi: #ebcf94;
+    --platinum: #f4f1ea;
+    --text: #f4f1ea;
+    --muted: #a1a1aa;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-gold: rgba(214, 184, 122, 0.34);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   }
+  ::selection { background: rgba(214, 184, 122, 0.3); color: #fff; }
+  input, textarea, select { caret-color: var(--gold-hi); }
+  :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   body {
     background: var(--bg);
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow-y: auto;
-    padding: 1.5rem 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 1.5rem 1.25rem 1.15rem;
     color: var(--text);
     -webkit-font-smoothing: antialiased;
+    position: relative; overflow-x: hidden;
   }
-  .bg-grid {
-    position: fixed; inset: 0; z-index: 0;
-    background-image:
-      linear-gradient(rgba(35,28,46,0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(35,28,46,0.035) 1px, transparent 1px);
-    background-size: 42px 42px;
-    pointer-events: none;
-  }
-  .bg-glow {
+  .bg-ambient {
     position: fixed; inset: 0; z-index: 0; pointer-events: none;
     background:
-      linear-gradient(128deg, rgba(176,247,200,0.82) 0%, rgba(176,247,200,0.82) 28%, transparent 28.15%),
-      linear-gradient(308deg, rgba(186,230,253,0.82) 0%, rgba(186,230,253,0.82) 25%, transparent 25.15%),
-      linear-gradient(38deg, rgba(254,215,186,0.62) 0%, rgba(254,215,186,0.62) 15%, transparent 15.15%);
+      radial-gradient(ellipse 65% 45% at 50% -10%, rgba(214, 184, 122, 0.11), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 90% 95%, rgba(255, 255, 255, 0.03), transparent 70%);
   }
-  .container {
-    position: relative; z-index: 2;
-    width: 100%; max-width: 410px;
-    padding: 0 1.5rem;
-    animation: fadeUp 0.45s cubic-bezier(.34,1.56,.64,1) both;
+  .wrap {
+    position: relative; z-index: 2; width: 100%; max-width: 440px; margin: auto 0;
+    animation: panelIn 320ms var(--ease-out) both;
   }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
-  .logo {
-    text-align: center;
-    margin-bottom: 1.85rem;
+  .brand { text-align: center; margin-bottom: 1.25rem; }
+  .brand-mark {
+    width: 40px; height: 40px; margin: 0 auto 0.65rem; border-radius: 11px;
+    background: var(--surface2); border: 1px solid var(--border-gold);
+    display: flex; align-items: center; justify-content: center; color: var(--gold-hi);
   }
-  .logo-icon {
-    font-size: 3.1rem;
-    display: inline-block;
-    margin-bottom: 0.4rem;
-    animation: bounce 2.3s ease-in-out infinite;
+  .brand h1 {
+    font-family: 'Playfair Display', serif; font-weight: 600; font-size: 1.85rem;
+    letter-spacing: -0.02em; color: var(--platinum); line-height: 1.1;
   }
-  @keyframes bounce {
-    0%, 100% { transform: translateY(0) rotate(-5deg); }
-    50% { transform: translateY(-6px) rotate(6deg); }
-  }
-  .logo h1 {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-weight: 800;
-    font-size: 2.15rem;
-    color: var(--ink);
-    letter-spacing: 0.2px;
-    line-height: 1.05;
-    transform: skewX(-7deg);
-    transition: transform .2s ease;
-  }
-  .logo:hover h1 {
-    transform: skewX(0deg);
-  }
-  .logo p {
-    display: inline-block;
-    margin-top: 0.6rem;
-    padding: 4px 15px;
-    border-radius: 999px;
-    background: var(--mint);
-    border: 1.5px solid var(--ink);
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--ink);
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
-    box-shadow: 2px 2px 0 var(--ink);
-    transform: rotate(-2deg);
-    transition: transform .18s cubic-bezier(.34,1.56,.64,1);
-  }
-  .logo p:hover {
-    transform: rotate(1.5deg) scale(1.04);
+  .brand p {
+    margin-top: 0.35rem; font-size: 0.74rem; color: var(--muted);
+    letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;
   }
   .card {
-    background: var(--card);
-    border: 1.5px solid var(--ink);
-    border-radius: 18px;
-    padding: 2rem;
-    box-shadow: 4px 4px 0 var(--ink);
-    position: relative;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 1.55rem 1.65rem;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
   }
-  .card h2 {
-    display: inline-block;
-    position: relative;
-    left: 50%;
-    transform: translateX(-50%) rotate(-1.5deg);
-    padding: 4px 16px;
-    border-radius: 999px;
-    background: #ffe97f;
-    border: 1.5px solid var(--ink);
-    box-shadow: 2px 2px 0 var(--ink);
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: var(--ink);
-    margin-bottom: 1.35rem;
-    transition: transform .18s cubic-bezier(.34,1.56,.64,1);
+  .public-row {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px;
   }
-  .card:hover h2 {
-    transform: translateX(-50%) rotate(1.2deg);
+  .public-tile {
+    min-height: 44px; padding: 0.6rem 0.45rem;
+    background: rgba(255, 255, 255, 0.03); color: var(--platinum);
+    border: 1px solid var(--border); border-radius: 10px; font-family: inherit;
+    font-size: 0.74rem; font-weight: 600; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    text-decoration: none; text-align: center;
+    transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
   }
-  .field {
-    margin-bottom: 1rem;
+  .public-tile:hover { background: rgba(255, 255, 255, 0.06); border-color: var(--border-gold); color: var(--gold-hi); }
+  .public-tile:active { transform: scale(0.97); }
+  @media(max-width:420px) { .public-row { grid-template-columns: 1fr; } .public-tile { flex-direction: row; gap: 8px; font-size: 0.82rem; } }
+  .role-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 1.35rem;
   }
+  .role-tab {
+    padding: 0.65rem 0.5rem; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-family: inherit;
+    font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+  .role-tab.active {
+    background: var(--surface2); border-color: var(--border-gold); color: var(--gold-hi);
+  }
+  .role-hint {
+    font-size: 0.8rem; color: var(--muted); line-height: 1.55; margin-bottom: 1.25rem;
+    padding: 0.75rem 0.9rem; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border);
+  }
+  .role-hint strong { color: var(--platinum); font-weight: 600; }
+  .field { margin-bottom: 1rem; }
   .field label {
-    display: block;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
-    color: var(--muted);
-    margin-bottom: 0.4rem;
-    font-weight: 700;
+    display: block; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em;
+    color: var(--muted); margin-bottom: 0.45rem;
   }
   .field input {
-    width: 100%;
-    padding: 0.78rem 1rem;
-    background: #ffffff;
-    border: 1.5px solid var(--ink);
-    border-radius: 10px;
-    font-size: 0.9rem;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 500;
-    color: var(--ink);
-    transition: background 0.15s, box-shadow 0.15s;
-    outline: none;
+    width: 100%; padding: 0.82rem 0.95rem; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 10px; font-size: 0.92rem;
+    font-family: inherit; color: var(--platinum); outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
   }
-  .field input:focus {
-    background: #fffbeb;
-    box-shadow: 2px 2px 0 var(--ink);
+  .field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(214, 184, 122, 0.12); }
+  .btn-primary {
+    width: 100%; min-height: 46px; padding: 0.85rem 1rem;
+    background: linear-gradient(135deg, #e7cb8f 0%, #c8a661 100%);
+    border: none; border-radius: 11px; font-family: inherit; font-size: 0.9rem;
+    font-weight: 700; color: #09090b; cursor: pointer; margin-top: 0.35rem;
+    transition: transform 140ms var(--ease-out), filter 160ms ease;
   }
-  .btn-login {
-    width: 100%;
-    padding: 0.85rem;
-    background: #7dd3fc;
-    border: 1.5px solid var(--ink);
-    border-radius: 10px;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: var(--ink);
-    cursor: pointer;
-    margin-top: 0.5rem;
-    transition: transform 0.15s cubic-bezier(.34,1.56,.64,1), background 0.15s, box-shadow 0.15s;
-    letter-spacing: 0.3px;
-    box-shadow: 2.5px 2.5px 0 var(--ink);
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-primary:active:not(:disabled) { transform: scale(0.975); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-ghost {
+    width: 100%; min-height: 44px; padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.03); color: var(--platinum);
+    border: 1px solid var(--border); border-radius: 11px; font-family: inherit;
+    font-size: 0.84rem; font-weight: 600; cursor: pointer; margin-top: 0.65rem;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none;
+    transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
   }
-  .btn-login:hover { background: #38bdf8; transform: translate(-1px,-1px) rotate(-0.6deg); box-shadow: 3.5px 3.5px 0 var(--ink); }
-  .btn-login:active { transform: translate(1px,1px) rotate(0deg); box-shadow: 1px 1px 0 var(--ink); }
-  .btn-login:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
-  .btn-google {
-    width: 100%;
-    padding: 0.82rem;
-    background: #ffe97f;
-    color: var(--ink);
-    border: 1.5px solid var(--ink);
-    border-radius: 10px;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.9rem;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 0.78rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: transform 0.15s cubic-bezier(.34,1.56,.64,1), background 0.15s, box-shadow 0.15s;
-    box-shadow: 2.5px 2.5px 0 var(--ink);
-  }
-  .btn-google:hover { background: #fde047; transform: translate(-1px,-1px) rotate(0.6deg); box-shadow: 3.5px 3.5px 0 var(--ink); }
-  .btn-google:active { transform: translate(1px,1px) rotate(0deg); box-shadow: 1px 1px 0 var(--ink); }
-  .btn-google:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); border-color: var(--border-gold); color: var(--gold-hi); }
+  .btn-ghost:active { transform: scale(0.98); }
   .error {
-    background: #fecdd3;
-    border: 1.5px solid var(--ink);
-    color: #881337;
-    border-radius: 10px;
-    padding: 0.65rem 0.9rem;
-    font-size: 0.82rem;
-    font-weight: 700;
-    margin-bottom: 1rem;
-    display: none;
-    box-shadow: 2px 2px 0 var(--ink);
+    display: none; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(248, 113, 113, 0.36);
+    color: #fecaca; border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.8rem; font-weight: 500;
+    margin-bottom: 1rem; line-height: 1.45;
   }
-  .divider {
-    display: flex; align-items: center; gap: 1rem;
-    margin: 1.4rem 0;
-  }
-  .divider span { font-size: 0.75rem; color: var(--muted); white-space: nowrap; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
-  .divider::before, .divider::after {
-    content: ''; flex: 1; height: 1.5px; background: rgba(35,28,46,0.14);
-  }
-  .btn-view {
-    width: 100%;
-    padding: 0.78rem;
-    background: #b8f7c8;
-    border: 1.5px solid var(--ink);
-    border-radius: 10px;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: var(--ink);
-    cursor: pointer;
-    transition: transform 0.15s cubic-bezier(.34,1.56,.64,1), background 0.15s, box-shadow 0.15s;
-    box-shadow: 2.5px 2.5px 0 var(--ink);
-  }
-  .btn-view:hover { background: #86efac; transform: translate(-1px,-1px) rotate(-0.6deg); box-shadow: 3.5px 3.5px 0 var(--ink); }
-  .btn-view:active { transform: translate(1px,1px) rotate(0deg); box-shadow: 1px 1px 0 var(--ink); }
+  .divider { display: flex; align-items: center; gap: 0.9rem; margin: 1.35rem 0 0.9rem; }
+  .divider span { font-size: 0.7rem; color: var(--muted); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
   .spinner {
-    display: inline-block; width: 14px; height: 14px;
-    border: 2px solid rgba(35,28,46,0.2);
-    border-top-color: var(--ink);
-    border-radius: 50%;
-    animation: spin 0.7s linear infinite;
-    vertical-align: middle; margin-right: 6px;
+    display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(9, 9, 11, 0.25);
+    border-top-color: #09090b; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .site-footer {
+    position: relative; z-index: 2; margin-top: 2rem; text-align: center; font-size: 0.78rem; color: var(--muted);
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 18px;
+  }
+  .site-footer strong { color: var(--platinum); font-weight: 600; }
+  .footer-link { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; font-weight: 500; transition: color 150ms ease; }
+  .footer-link:hover { color: var(--gold-hi); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
 </style>
 </head>
 <body>
-<div class="bg-grid"></div>
-<div class="bg-glow"></div>
-<div class="container">
-  <div class="logo">
-    <span class="logo-icon">🏏</span>
-    <h1>Sanderao Premier League</h1>
-    <p>Season 6 — Auction System</p>
+<div class="bg-ambient"></div>
+
+<div class="wrap">
+  <div class="brand cf-reveal-lead">
+    <div class="brand-mark">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+    </div>
+    <h1>CricForge</h1>
+    <p>Step Into Control · Official Access</p>
   </div>
-  <div class="card">
-    <h2>Admin Login</h2>
+
+  <div class="card cf-reveal-stage" data-spotlight>
+    <div class="role-tabs">
+      <button type="button" class="role-tab active" id="tabMaster" onclick="setLoginRole('admin')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+        Tournament Desk
+      </button>
+      <button type="button" class="role-tab" id="tabUmpire" onclick="setLoginRole('umpire')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Umpire Login
+      </button>
+    </div>
+
+    <div class="role-hint" id="roleHint">
+      <strong>Master Desk:</strong> Full command. Approve entries, drive the auction floor, issue live feeds, and run the board.
+    </div>
+
     <div class="error" id="errMsg"></div>
+
     <div class="field">
-      <label>Username</label>
-      <input type="text" id="uname" placeholder="Enter username" autocomplete="username">
+      <label for="uname" id="unameLabel">Official Username</label>
+      <input type="text" id="uname" placeholder="Enter username (e.g. khush)" autocomplete="username">
     </div>
     <div class="field">
-      <label>Password</label>
-      <input type="password" id="pwd" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      <label for="pwd">Password</label>
+      <div style="position:relative">
+        <input type="password" id="pwd" placeholder="Enter password" autocomplete="current-password" style="padding-right:2.85rem" onkeydown="if(event.key==='Enter')doLogin()">
+        <button type="button" id="pwdToggleBtn" aria-label="Toggle password visibility" onclick="togglePwdVis()" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
     </div>
-    <button class="btn-login" id="loginBtn" onclick="doLogin()">Sign In</button>
-    <button class="btn-google" id="googleBtn" onclick="doGoogleLogin()">
-      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.47h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.91a8.78 8.78 0 0 0 2.69-6.6z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.2l-2.91-2.26a5.52 5.52 0 0 1-8.08-2.9H1.03v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.64a5.4 5.4 0 0 1 0-3.28V5.03H1.03a9 9 0 0 0 0 7.94l2.94-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35L15 2.4A9 9 0 0 0 1.03 5.03l2.94 2.33c.69-2.07 2.62-3.78 5.03-3.78z"/></svg>
-      Sign In with Google
-    </button>
-    <div class="divider"><span>or</span></div>
-    <button class="btn-view" onclick="window.location.href='index.html'">👀 Continue as Viewer</button>
-    <button class="btn-view" style="margin-top:0.65rem;background:#bae6fd" onclick="window.location.href='register.html'">📝 Register as a Player</button>
+
+    <button class="btn-primary" data-magnetic id="loginBtn" onclick="doLogin()">Enter Tournament Desk</button>
+
+    <div id="googleWrap">
+      <button class="btn-ghost" id="googleBtn" onclick="doGoogleLogin()">
+        <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.47h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.91a8.78 8.78 0 0 0 2.69-6.6z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.2l-2.91-2.26a5.52 5.52 0 0 1-8.08-2.9H1.03v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.64a5.4 5.4 0 0 1 0-3.28V5.03H1.03a9 9 0 0 0 0 7.94l2.94-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35L15 2.4A9 9 0 0 0 1.03 5.03l2.94 2.33c.69-2.07 2.62-3.78 5.03-3.78z"/></svg>
+        Sign In with Google
+      </button>
+    </div>
+
+    <div class="divider" style="margin:1.1rem 0 0.75rem"><span>Player &amp; Public Access</span></div>
+    <div class="public-row">
+      <a href="register.html" class="public-tile">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        Register
+      </a>
+      <a href="register.html?tab=status" class="public-tile">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6.5 16c.5-1.5 1.8-2 2.5-2s2 .5 2.5 2"/><line x1="14.5" y1="9" x2="18.5" y2="9"/></svg>
+        Check Status
+      </a>
+      <a href="index.html?viewer=1" class="public-tile">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        Viewer Mode
+      </a>
+    </div>
   </div>
 </div>
 
-<!-- Firebase SDK -->
+<footer class="site-footer" style="margin-top:1.1rem">
+  <span>Made by <strong>Khush Jain</strong></span>
+  <a class="footer-link" href="tel:8767465747">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    8767465747
+  </a>
+  <a class="footer-link" href="https://instagram.com/khush_jain03" target="_blank" rel="noopener noreferrer">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+    @khush_jain03
+  </a>
+</footer>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
   const firebaseConfig = {
     apiKey: "AIzaSyCcnwWCrx74Z_HSZaO5d3r8nkuzqX0Y8HU",
     authDomain: "liveauction-5f69a.firebaseapp.com",
@@ -293,94 +259,119 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  const _nextParam = new URLSearchParams(window.location.search).get('next');
-  const postLoginDest = _nextParam === 'scoring.html' ? 'scoring.html' : 'index.html?admin=1';
+
+  const MASTER_EMAIL = 'khushjain8419@gmail.com';
+  const UMPIRE_EMAIL = 'umpire@cricforge.app';
+  const params = new URLSearchParams(window.location.search);
+  const _nextParam = params.get('next');
+  let activeRole = params.get('role') === 'umpire' ? 'umpire' : 'admin';
+
+  window.setLoginRole = (role) => {
+    activeRole = role === 'umpire' ? 'umpire' : 'admin';
+    document.getElementById('tabMaster').classList.toggle('active', activeRole === 'admin');
+    document.getElementById('tabUmpire').classList.toggle('active', activeRole === 'umpire');
+    document.getElementById('googleWrap').style.display = activeRole === 'admin' ? 'block' : 'none';
+    const hint = document.getElementById('roleHint');
+    const uname = document.getElementById('uname');
+    const btn = document.getElementById('loginBtn');
+    document.getElementById('errMsg').style.display = 'none';
+    if (activeRole === 'umpire') {
+      hint.innerHTML = '<strong>Match Officials Only:</strong> Direct access to Live Scoring &amp; Match Center. Auction controls stay locked.';
+      uname.placeholder = 'Enter umpire ID (e.g. umpire)';
+      btn.textContent = 'Enter Match Center';
+    } else {
+      hint.innerHTML = '<strong>Master Desk:</strong> Full command. Approve entries, drive the auction floor, issue live feeds, and run the board.';
+      uname.placeholder = 'Enter username (e.g. khush)';
+      btn.textContent = 'Enter Tournament Desk';
+    }
+  };
+  setLoginRole(activeRole);
 
   window.doLogin = async function() {
     const uname = document.getElementById('uname').value.trim();
     const pwd = document.getElementById('pwd').value;
-    const err = document.getElementById('errMsg');
     const btn = document.getElementById('loginBtn');
 
-    if (!uname || !pwd) { showErr('Please enter username and password.'); return; }
+    if (!uname || !pwd) { showErr('Please enter your username and password.'); return; }
 
-    // Map username → email for Firebase Auth
-    const emailMap = { 'khush': 'khushjain8419@gmail.com' };
+    const emailMap = {
+      'khush': MASTER_EMAIL,
+      'khushjain8419@gmail.com': MASTER_EMAIL,
+      'umpire': UMPIRE_EMAIL,
+      'umpire@cricforge.app': UMPIRE_EMAIL
+    };
     const email = emailMap[uname.toLowerCase()];
-    if (!email) { showErr('Invalid username.'); return; }
+    if (!email) { showErr('Unrecognized official username or email.'); return; }
+    if (activeRole === 'umpire' && email !== UMPIRE_EMAIL && email !== MASTER_EMAIL) {
+      showErr('Please use an Umpire account.'); return;
+    }
 
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>Signing in...';
+    btn.innerHTML = '<span class="spinner"></span>Verifying credentials...';
 
     try {
-      await auth.signOut(); // clear any Google session
+      await auth.signOut();
       await signInWithEmailAndPassword(auth, email, pwd);
-      window.location.href = postLoginDest;
+      if (email === UMPIRE_EMAIL) {
+        window.location.href = 'scoring.html';
+      } else {
+        window.location.href = _nextParam === 'scoring.html' ? 'scoring.html' : 'index.html?admin=1';
+      }
     } catch(e) {
-      console.error('Login error:', e);
-      let msg = 'Invalid username or password. Please try again.';
-      if (e?.code === 'auth/user-not-found') msg = 'User not found.';
-      else if (e?.code === 'auth/wrong-password') msg = 'Wrong password.';
-      else if (e?.code === 'auth/invalid-credential') msg = 'Wrong password. Please check your password and try again.';
-      else if (e?.code === 'auth/invalid-email') msg = 'Invalid email address.';
-      else if (e?.code === 'auth/too-many-requests') msg = 'Too many failed attempts. Please wait and try again.';
+      let msg = 'Invalid credentials. Please verify your username and password.';
+      if (e?.code === 'auth/user-not-found') msg = 'Account not configured yet in Firebase Authentication.';
+      else if (e?.code === 'auth/wrong-password' || e?.code === 'auth/invalid-credential') msg = 'Incorrect password. Please try again.';
+      else if (e?.code === 'auth/too-many-requests') msg = 'Too many failed attempts. Please wait a moment.';
       else if (e?.code === 'auth/network-request-failed') msg = 'Network error. Please check your connection.';
       showErr(msg);
       btn.disabled = false;
-      btn.textContent = 'Sign In';
+      btn.textContent = activeRole === 'umpire' ? 'Enter Match Center' : 'Enter Tournament Desk';
     }
   };
 
   window.doGoogleLogin = async function() {
     const provider = new GoogleAuthProvider();
     const btn = document.getElementById('googleBtn');
-    const err = document.getElementById('errMsg');
-    
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>Connecting...';
-    
+    btn.innerHTML = '<span class="spinner"></span>Authenticating...';
+    const googleSvg = '<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.47h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.91a8.78 8.78 0 0 0 2.69-6.6z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.2l-2.91-2.26a5.52 5.52 0 0 1-8.08-2.9H1.03v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.64a5.4 5.4 0 0 1 0-3.28V5.03H1.03a9 9 0 0 0 0 7.94l2.94-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35L15 2.4A9 9 0 0 0 1.03 5.03l2.94 2.33c.69-2.07 2.62-3.78 5.03-3.78z"/></svg> Sign In with Google';
+
     try {
       const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-      if (user.email === 'khushjain8419@gmail.com') {
-        window.location.href = postLoginDest;
+      if (result.user.email === MASTER_EMAIL) {
+        window.location.href = _nextParam === 'scoring.html' ? 'scoring.html' : 'index.html?admin=1';
       } else {
         await auth.signOut();
-        showErr('Unauthorized Google account.');
+        showErr('Unauthorized Google account. Master Desk is restricted to Khush Jain.');
         btn.disabled = false;
-        btn.innerHTML = `
-          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.47h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.91a8.78 8.78 0 0 0 2.69-6.6z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.2l-2.91-2.26a5.52 5.52 0 0 1-8.08-2.9H1.03v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.64a5.4 5.4 0 0 1 0-3.28V5.03H1.03a9 9 0 0 0 0 7.94l2.94-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35L15 2.4A9 9 0 0 0 1.03 5.03l2.94 2.33c.69-2.07 2.62-3.78 5.03-3.78z"/></svg>
-          Sign In with Google
-        `;
+        btn.innerHTML = googleSvg;
       }
     } catch(e) {
-      console.error(e);
       if (e?.code === 'auth/unauthorized-domain') {
-        const host = window.location.hostname;
-        if (window.location.protocol === 'file:') {
-          showErr('Google Sign-In cannot run from file://. Open the site on http://localhost or your deployed URL, or use Username & Password above.');
-        } else if (host === '127.0.0.1') {
-          showErr('Google Sign-In is not enabled on 127.0.0.1 by default. Switch the URL to localhost (same port), or add 127.0.0.1 in Firebase Console → Authentication → Settings → Authorized domains.');
-        } else {
-          showErr(`Domain "${host}" is not authorized for Google Sign-In. Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains (liveauction-5f69a), or use Username & Password above.`);
-        }
+        showErr(`Domain "${window.location.hostname}" is not authorized for Google Sign-In. Use Username & Password above.`);
       } else if (e?.code === 'auth/popup-closed-by-user') {
         showErr('Google sign-in popup was closed.');
       } else {
         showErr('Google sign-in failed.');
       }
       btn.disabled = false;
-      btn.innerHTML = `
-        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.47h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.91a8.78 8.78 0 0 0 2.69-6.6z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.2l-2.91-2.26a5.52 5.52 0 0 1-8.08-2.9H1.03v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.64a5.4 5.4 0 0 1 0-3.28V5.03H1.03a9 9 0 0 0 0 7.94l2.94-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35L15 2.4A9 9 0 0 0 1.03 5.03l2.94 2.33c.69-2.07 2.62-3.78 5.03-3.78z"/></svg>
-        Sign In with Google
-      `;
+      btn.innerHTML = googleSvg;
     }
   };
 
   function showErr(msg) {
     const el = document.getElementById('errMsg');
-    el.textContent = msg; el.style.display = 'block';
+    el.textContent = msg;
+    el.style.display = 'block';
   }
+  window.togglePwdVis = () => {
+    const inp = document.getElementById('pwd');
+    const btn = document.getElementById('pwdToggleBtn');
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.style.color = show ? 'var(--gold-hi)' : 'var(--muted)';
+  };
 </script>
+<script src="cricforge-motion.js"></script>
 </body>
 </html>

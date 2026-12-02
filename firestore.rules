@@ -5,36 +5,61 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Auction data (includes main, females, paymentQr): anyone can READ, only authenticated admin can WRITE
+    function isMaster() {
+      return request.auth != null
+             && request.auth.token.email == 'khushjain8419@gmail.com';
+    }
+
+    function isUmpireOrMaster() {
+      return request.auth != null
+             && request.auth.token.email in ['khushjain8419@gmail.com', 'umpire@cricforge.app'];
+    }
+
+    // Auction data (includes main, paymentQr): public read, ONLY Master Admin can write
     match /auction/{document=**} {
       allow read: if true;
-      allow write: if request.auth != null
-                   && request.auth.token.email == 'khushjain8419@gmail.com';
+      allow write: if isMaster();
     }
 
-    // Player Photos: anyone can READ, only authenticated admin can WRITE
+    // Player Photos: public read, ONLY Master Admin can write
     match /playerPhotos/{document=**} {
       allow read: if true;
-      allow write: if request.auth != null
-                   && request.auth.token.email == 'khushjain8419@gmail.com';
+      allow write: if isMaster();
     }
 
-    // Player Self-Registrations: anyone can READ & CREATE, only authenticated admin can UPDATE/DELETE
+    // Player Self-Registrations:
+    // - Anyone can read/check status
+    // - Create requires unique valid 10-digit Indian mobile as doc ID + status == 'pending'
+    // - Master Admin can approve, reject/request edit, or delete
+    // - Rejected applicant can update & reapply ONLY once when Master Admin sets allowEdit == true
     match /registrations/{regId} {
       allow read: if true;
-      allow create: if request.resource.data.name is string
+      allow create: if !exists(/databases/$(database)/documents/registrations/$(regId))
+                    && regId.matches('^[6-9][0-9]{9}$')
+                    && request.resource.data.name is string
                     && request.resource.data.name.size() > 0
                     && request.resource.data.name.size() <= 100
-                    && request.resource.data.gender in ['male', 'female'];
-      allow update, delete: if request.auth != null
-                            && request.auth.token.email == 'khushjain8419@gmail.com';
+                    && request.resource.data.gender == 'male'
+                    && request.resource.data.status == 'pending';
+      allow update: if isMaster()
+                    || (resource.data.status == 'rejected'
+                        && resource.data.allowEdit == true
+                        && regId.matches('^[6-9][0-9]{9}$')
+                        && request.resource.data.status == 'pending'
+                        && request.resource.data.allowEdit == false
+                        && request.resource.data.mobile == resource.data.mobile
+                        && request.resource.data.refNumber == resource.data.refNumber
+                        && request.resource.data.name is string
+                        && request.resource.data.name.size() > 0
+                        && request.resource.data.name.size() <= 100
+                        && request.resource.data.gender == 'male');
+      allow delete: if isMaster();
     }
 
-    // Tournament Matches, Live Scoring & Stats: anyone can READ, only authenticated admin/umpire can WRITE
+    // Tournament Matches, Live Scoring & Stats: public read, Master Admin OR Umpire can write
     match /tournaments/{genderDoc} {
       allow read: if true;
-      allow write: if request.auth != null
-                   && request.auth.token.email == 'khushjain8419@gmail.com';
+      allow write: if isUmpireOrMaster();
     }
   }
 }
