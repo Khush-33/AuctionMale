@@ -970,9 +970,17 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             PPT
           </button>
+          <button class="btn" id="squadsPdfTopBtn" style="display:none" onclick="downloadSquadsPDF()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            Squads PDF
+          </button>
           <button class="btn" id="qrBtn" style="display:none" onclick="openQrModal()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/></svg>
             Pay QR
+          </button>
+          <button class="btn" id="umpireCredsBtn" style="display:none" onclick="openUmpireModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Umpires
           </button>
           <button class="btn btn-d" id="resetBtn" style="display:none" onclick="if(confirm('Reset ALL auction data?'))hardReset()">Reset</button>
           <button class="btn" id="logoutBtn" style="display:none" onclick="doLogout()">Logout</button>
@@ -1035,6 +1043,7 @@
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button class="btn btn-gold" onclick="copyShareLink('scoring')">Copy Scoring Link</button>
                 <a href="scoring.html" class="btn">Open Scorer</a>
+                <button type="button" class="btn" onclick="openUmpireModal()">Umpire Credentials</button>
               </div>
             </div>
           </div>
@@ -1303,6 +1312,13 @@
 
       <!-- SQUADS -->
       <div id="page-squads" class="page">
+        <div id="squadsPdfBar" style="display:none;justify-content:space-between;align-items:center;gap:10px;margin-bottom:0.85rem;flex-wrap:wrap">
+          <div style="font-size:12.5px;color:var(--muted)">Review franchise rosters or export every squad together in one PDF report.</div>
+          <button type="button" class="btn btn-gold" id="squadsPdfBtn" onclick="downloadSquadsPDF()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export All Squads PDF
+          </button>
+        </div>
         <div class="tabtab" id="squadTabs"></div>
         <div id="squadContent"></div>
       </div>
@@ -1586,9 +1602,55 @@
     </div>
   </div>
 
+  <!-- UMPIRE CREDENTIALS MODAL (Master Admin Only) -->
+  <div class="ov" id="umpireModal" onclick="maybeClose('umpireModal',event)">
+    <div class="modal" style="max-width:540px"><button class="cx" aria-label="Close dialog" onclick="closeModal('umpireModal')">&#10005;</button>
+      <h3>Umpire Scoring Credentials</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:1rem">Generate dedicated login credentials for match officials. Umpires can run Live Scoring only — auction and financial controls stay locked.</p>
+      <div class="fr">
+        <label>Official Name / Pitch Label (Optional)</label>
+        <input id="umpLabelInp" placeholder="e.g. Ground A Umpire or Rahul">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="fr" style="margin-bottom:0.75rem">
+          <label>Umpire Login ID *</label>
+          <div style="display:flex;gap:6px">
+            <input id="umpUserInp" placeholder="e.g. umpire-p1" style="flex:1;min-width:0">
+            <button type="button" class="btn" style="padding:6px 10px;font-size:11px;white-space:nowrap" onclick="randomizeUmpireId()">Auto</button>
+          </div>
+        </div>
+        <div class="fr" style="margin-bottom:0.75rem">
+          <label>Password (min 6 chars) *</label>
+          <div style="display:flex;gap:6px">
+            <input id="umpPwdInp" placeholder="e.g. CF-8492-X7" style="flex:1;min-width:0">
+            <button type="button" class="btn" style="padding:6px 10px;font-size:11px;white-space:nowrap" onclick="randomizeUmpirePwd()">Auto</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem">
+        <button type="button" class="btn btn-gold" id="createUmpireBtn" style="flex:1" onclick="createUmpireAccount()">Generate Umpire Credentials</button>
+        <button type="button" class="btn" onclick="randomizeUmpireCreds()">Randomize Both</button>
+      </div>
+
+      <div id="umpSlipBox" style="display:none;padding:0.9rem;border-radius:12px;background:rgba(214,184,122,0.09);border:1px solid var(--border-gold);margin-bottom:1rem">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold-hi);margin-bottom:6px">Credentials Ready — Share With Umpire</div>
+        <div id="umpSlipContent" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--platinum);line-height:1.65;word-break:break-all"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button type="button" class="btn btn-gold" style="font-size:12px;padding:6px 12px" onclick="copyUmpireSlip()">Copy Credentials &amp; Link</button>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:0.85rem">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:8px">Issued Umpire Accounts</div>
+        <div id="umpireListWrap" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+      <div class="mbtns"><button class="btn" onclick="closeModal('umpireModal')">Close</button></div>
+    </div>
+  </div>
+
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
     import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 
@@ -1866,13 +1928,22 @@
     startPaymentQrListener();
     startTournamentStatsListener();
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
       const email = user && user.email ? user.email.toLowerCase() : '';
       isAdmin = ADMIN_EMAILS.includes(email);
       isUmpireSession = UMPIRE_EMAILS.includes(email);
+      if (user && !isAdmin && !isUmpireSession) {
+        try {
+          const uSnap = await getDoc(doc(db, 'umpires', user.uid));
+          if (uSnap.exists() && uSnap.data().active === true) isUmpireSession = true;
+        } catch {}
+      }
       if (isAdmin) {
         viewerEntered = true;
         cleanupLegacyWomensFromFirestore();
+        startUmpiresListener();
+      } else {
+        stopUmpiresListener();
       }
       syncEntryPortalVisibility();
       applyRole();
@@ -1896,10 +1967,10 @@
     function applyRole() {
       const badge = document.getElementById('roleBadge');
       const showAdmin = isAdmin && !isShareAuction;
-      const adminIds = ['liveBtn','notifRegsBtn','scoringLink','exportBtn','pptBtn','qrBtn','resetBtn','logoutBtn','adminOpsPanel','navAuctionBtn','navRegsBtn','navPlayersBtn','navSoldBtn'];
+      const adminIds = ['liveBtn','notifRegsBtn','scoringLink','exportBtn','pptBtn','squadsPdfTopBtn','squadsPdfBar','qrBtn','umpireCredsBtn','resetBtn','logoutBtn','adminOpsPanel','navAuctionBtn','navRegsBtn','navPlayersBtn','navSoldBtn'];
       adminIds.forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.style.display = showAdmin ? (id === 'adminOpsPanel' ? 'block' : 'inline-flex') : 'none';
+        if (el) el.style.display = showAdmin ? (id === 'adminOpsPanel' ? 'block' : (id === 'squadsPdfBar' ? 'flex' : 'inline-flex')) : 'none';
       });
       const regL = document.getElementById('registerLink');
       const statL = document.getElementById('statusLink');
@@ -2731,7 +2802,8 @@
       const squadSizeTextEl = document.getElementById('calcSquadSizeText');
       if (squadSizeTextEl) squadSizeTextEl.textContent = DEF().squadSize;
       const tid = parseInt(document.getElementById('calcTeam').value) || 0;
-      const isIcon = document.getElementById('calcIsIcon').checked;
+      const elIcon = document.getElementById('calcIsIcon');
+      const isIcon = elIcon ? (elIcon.type === 'checkbox' ? elIcon.checked : elIcon.value === '1') : false;
       const res = document.getElementById('calcResult');
       const dispEl = document.getElementById('calcPlayersLeftDisplay');
       if (!tid) { res.style.display = 'none'; if (dispEl) dispEl.textContent = '—'; return }
@@ -2754,19 +2826,18 @@
       const capLimit = isIcon ? S().rules.maxIcon : S().rules.maxNormal;
       const capped = Math.min(maxSafe, capLimit);
       res.style.display = 'block';
-      const box = document.getElementById('calcMaxBox');
-      if (box) { box.style.background = capped > 0 ? `rgba(${gender === 'male' ? '59,130,246' : '192,38,211'},0.1)` : 'rgba(239,68,68,0.1)'; box.style.borderColor = capped > 0 ? `rgba(${gender === 'male' ? '59,130,246' : '192,38,211'},0.3)` : 'rgba(239,68,68,0.3)'; }
       document.getElementById('calcRemBudget').textContent = fmt(rem);
       document.getElementById('calcReserve').textContent = fmt(Math.max(0, reserve));
       document.getElementById('calcMaxBidVal').textContent = capped > 0 ? fmt(capped) : '₹0 (Budget too low!)';
       document.getElementById('calcMaxBidVal').style.color = capped <= 0 ? 'var(--red)' : accentColor();
-      const capLabel = isIcon ? '₹2K icon cap' : '₹1K normal cap';
+      const capLabel = isIcon ? `${fmt(S().rules.maxIcon)} icon cap` : `${fmt(S().rules.maxNormal)} normal cap`;
       document.getElementById('calcNote').textContent = capped <= 0
         ? `⚠️ Cannot afford! Budget ${fmt(rem)} with ${playersLeft - 1} more player(s) still needed.`
         : capped >= capLimit
           ? `✅ Capped at ${fmt(capLimit)} (${capLabel}). ${fmt(reserve)} reserved for ${playersLeft - 1} more player(s). Team has ${alreadyHave}/${DEF().squadSize} players.`
           : `✅ Max safe bid: ${fmt(capped)}. ${fmt(reserve)} reserved for ${playersLeft - 1} more player(s) at ${fmt(S().rules.normalBase)} each. Team has ${alreadyHave}/${DEF().squadSize} players.`;
     };
+    window.updateCalc = window.calcMaxBid;
 
     // ═══════════════════════════════════════════════════════
     // SPOTLIGHT & LIVE VIEW
@@ -3212,6 +3283,7 @@
     </div>`).join('');
       document.getElementById('topupModal').classList.add('open');
     };
+    window.openTopupModal = window.openTopup;
     window.applyTopup = async (tid) => {
       if (!isAdmin) return;
       const i = S().teams.findIndex(t => t.id === tid);
@@ -3559,6 +3631,193 @@
       }
     };
 
+    window.downloadSquadsPDF = async () => {
+      if (!isAdmin) return;
+      const teams = S().teams || [];
+      if (!teams.length) { showMsg('No teams available to export.', 'err'); return; }
+      const btns = [document.getElementById('squadsPdfBtn'), document.getElementById('squadsPdfTopBtn')].filter(Boolean);
+      const prevLabels = btns.map(b => b.innerHTML);
+      btns.forEach(b => { b.disabled = true; b.textContent = 'Generating PDF...'; });
+
+      const loadScript = (src) => new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('Failed to load ' + src));
+        document.head.appendChild(s);
+      });
+      const fmtPdf = (n) => 'Rs. ' + Number(n || 0).toLocaleString('en-IN');
+
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+        }
+        const JsPdfCtor = window.jspdf.jsPDF;
+        if (!JsPdfCtor.API || !JsPdfCtor.API.autoTable) {
+          await loadScript('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.3/dist/jspdf.plugin.autotable.min.js');
+        }
+
+        const docPdf = new JsPdfCtor({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+        const pageW = docPdf.internal.pageSize.getWidth();
+        const pageH = docPdf.internal.pageSize.getHeight();
+        const players = S().players || [];
+        const totalDrafted = players.filter(p => p.team).length;
+        const stamp = new Date().toLocaleString();
+
+        // Header banner
+        docPdf.setFillColor(9, 13, 22);
+        docPdf.rect(0, 0, pageW, 78, 'F');
+        docPdf.setFillColor(214, 184, 122);
+        docPdf.rect(0, 76, pageW, 3, 'F');
+        docPdf.setTextColor(214, 184, 122);
+        docPdf.setFont('helvetica', 'bold');
+        docPdf.setFontSize(9.5);
+        docPdf.text('CRICFORGE TOURNAMENT DESK · OFFICIAL AUCTION SQUADS', 36, 26);
+        docPdf.setTextColor(255, 255, 255);
+        docPdf.setFontSize(20);
+        docPdf.text('All Franchise Squads Report', 36, 50);
+        docPdf.setFont('helvetica', 'normal');
+        docPdf.setFontSize(9.5);
+        docPdf.setTextColor(203, 213, 225);
+        docPdf.text(`${teams.length} Teams · ${totalDrafted}/${players.length} Players Drafted · Exported ${stamp}`, 36, 66);
+
+        // Purse & squad overview table
+        docPdf.setTextColor(15, 23, 42);
+        docPdf.setFont('helvetica', 'bold');
+        docPdf.setFontSize(12);
+        docPdf.text('Franchise Purse & Roster Summary', 36, 102);
+
+        const overviewRows = teams.map((t, idx) => {
+          const tp = players.filter(p => p.team === t.id);
+          const icons = tp.filter(p => p.icon).length;
+          const sp = teamSpent(t.id);
+          const rem = teamRem(t);
+          return [
+            String(idx + 1),
+            String(t.name || 'Team'),
+            String(t.owner || '-'),
+            `${tp.length} / ${DEF().squadSize}`,
+            `${icons} / ${DEF().maxIcons}`,
+            fmtPdf(t.budget),
+            fmtPdf(sp),
+            fmtPdf(rem)
+          ];
+        });
+
+        docPdf.autoTable({
+          startY: 110,
+          margin: { left: 36, right: 36 },
+          head: [['#', 'Franchise', 'Owner', 'Squad', 'Icons', 'Budget', 'Spent', 'Remaining']],
+          body: overviewRows,
+          theme: 'grid',
+          styles: { fontSize: 8.5, cellPadding: 5, textColor: [15, 23, 42] },
+          headStyles: { fillColor: [15, 23, 42], textColor: [214, 184, 122], fontStyle: 'bold' },
+          alternateRowStyles: { fillColor: [248, 250, 252] }
+        });
+
+        let curY = (docPdf.lastAutoTable && docPdf.lastAutoTable.finalY ? docPdf.lastAutoTable.finalY : 130) + 22;
+
+        // Every franchise squad section in sequence
+        teams.forEach((t, tIdx) => {
+          const tp = players
+            .filter(p => p.team === t.id)
+            .slice()
+            .sort((a, b) => Number(!!b.icon) - Number(!!a.icon) || (a.id - b.id));
+          const icons = tp.filter(p => p.icon).length;
+          const sp = teamSpent(t.id);
+          const rem = teamRem(t);
+
+          if (curY > pageH - 135) {
+            docPdf.addPage();
+            curY = 40;
+          }
+
+          // Team section header card
+          docPdf.setFillColor(17, 24, 39);
+          docPdf.roundedRect(36, curY, pageW - 72, 42, 4, 4, 'F');
+          docPdf.setFillColor(214, 184, 122);
+          docPdf.rect(36, curY, 4, 42, 'F');
+          docPdf.setTextColor(255, 255, 255);
+          docPdf.setFont('helvetica', 'bold');
+          docPdf.setFontSize(12);
+          docPdf.text(`${tIdx + 1}. ${String(t.name || 'Franchise')}`, 48, curY + 17);
+          docPdf.setFont('helvetica', 'normal');
+          docPdf.setFontSize(8.5);
+          docPdf.setTextColor(214, 184, 122);
+          docPdf.text(
+            `Owner: ${String(t.owner || '-')}   |   Players: ${tp.length}/${DEF().squadSize}   |   Icons: ${icons}/${DEF().maxIcons}   |   Spent: ${fmtPdf(sp)}   |   Left: ${fmtPdf(rem)}`,
+            48,
+            curY + 32
+          );
+
+          curY += 48;
+
+          if (!tp.length) {
+            docPdf.setTextColor(100, 116, 139);
+            docPdf.setFont('helvetica', 'italic');
+            docPdf.setFontSize(9.5);
+            docPdf.text('No players drafted into this franchise yet.', 44, curY + 10);
+            curY += 26;
+          } else {
+            const rows = tp.map((p, idx) => {
+              const jInfo = (p.jerseyNumber !== undefined && p.jerseyNumber !== '' ? '#' + p.jerseyNumber : '-') + (p.jerseySize ? ` (${p.jerseySize})` : '');
+              const baseVal = p.basePrice || (p.icon ? S().rules.iconBase : S().rules.normalBase);
+              return [
+                String(idx + 1),
+                `#${p.id}`,
+                String(p.name || 'Player'),
+                String(p.role || 'All-rounder'),
+                jInfo,
+                p.icon ? 'ICON' : 'Regular',
+                fmtPdf(baseVal),
+                fmtPdf(p.soldPrice || 0)
+              ];
+            });
+
+            docPdf.autoTable({
+              startY: curY,
+              margin: { left: 36, right: 36 },
+              head: [['#', 'ID', 'Player Name', 'Role', 'Jersey', 'Tier', 'Base', 'Final Price']],
+              body: rows,
+              theme: 'grid',
+              styles: { fontSize: 8.5, cellPadding: 4.5, textColor: [15, 23, 42] },
+              headStyles: { fillColor: [30, 41, 59], textColor: [248, 250, 252], fontStyle: 'bold' },
+              alternateRowStyles: { fillColor: [248, 250, 252] },
+              columnStyles: {
+                0: { cellWidth: 24, halign: 'center' },
+                1: { cellWidth: 32, halign: 'center' },
+                5: { cellWidth: 52, halign: 'center' },
+                6: { cellWidth: 64, halign: 'right' },
+                7: { cellWidth: 72, halign: 'right', fontStyle: 'bold' }
+              }
+            });
+            curY = (docPdf.lastAutoTable && docPdf.lastAutoTable.finalY ? docPdf.lastAutoTable.finalY : curY + 40) + 18;
+          }
+        });
+
+        // Page footers across all pages
+        const totalPages = docPdf.getNumberOfPages();
+        for (let pg = 1; pg <= totalPages; pg++) {
+          docPdf.setPage(pg);
+          docPdf.setDrawColor(226, 232, 240);
+          docPdf.line(36, pageH - 28, pageW - 36, pageH - 28);
+          docPdf.setFont('helvetica', 'normal');
+          docPdf.setFontSize(8);
+          docPdf.setTextColor(100, 116, 139);
+          docPdf.text('CricForge Cricket Tournament Platform — Consolidated Franchise Squads', 36, pageH - 16);
+          docPdf.text(`Page ${pg} of ${totalPages}`, pageW - 36, pageH - 16, { align: 'right' });
+        }
+
+        docPdf.save('CricForge_All_Squads.pdf');
+        showMsg(`✅ All ${teams.length} squads exported to CricForge_All_Squads.pdf!`, 'ok');
+      } catch (err) {
+        console.error('Squads PDF export failed:', err);
+        showMsg('❌ Squads PDF failed: ' + (err.message || 'Check connection'), 'err');
+      } finally {
+        btns.forEach((b, i) => { b.disabled = false; b.innerHTML = prevLabels[i]; });
+      }
+    };
+
     // ═══════════════════════════════════════════════════════
     // REGISTRATION SYNC & ADMIN PAYMENT QR
     // ═══════════════════════════════════════════════════════
@@ -3704,12 +3963,20 @@
         showMsg('Failed to remove registration: ' + (e.message || 'Check connection'), 'err');
       }
     };
+    function buildRegEditUrl(mob) {
+      return new URL('register.html?tab=edit&phone=' + encodeURIComponent(mob), window.location.href).href;
+    }
     window.copyRegEditLink = async (regId) => {
       const r = ALL_REGS.find(x => x.id === regId);
       const mob = normalizePhone((r && r.mobile) || regId);
-      const url = `${window.location.origin}/register.html?tab=edit&phone=${encodeURIComponent(mob)}`;
-      try { await navigator.clipboard.writeText(url); showMsg('Editable application link copied: ' + url, 'ok'); }
-      catch { showMsg(url, 'ok'); }
+      const url = buildRegEditUrl(mob);
+      try {
+        await navigator.clipboard.writeText(url);
+        showMsg('Editable application link copied: ' + url, 'ok');
+      } catch {
+        window.prompt('Copy editable application link:', url);
+        showMsg(url, 'ok');
+      }
     };
     window.toggleRegEditable = async (regId, makeEditable) => {
       if (!isAdmin) return;
@@ -3741,6 +4008,197 @@
         }
       } catch (e) {
         showMsg('Failed to update registration: ' + (e.message || 'Check connection'), 'err');
+      }
+    };
+
+    const UMPIRES_LIST = [];
+    let _unsubUmpires = null;
+    let _lastUmpireSlip = null;
+
+    function startUmpiresListener() {
+      if (_unsubUmpires) return;
+      _unsubUmpires = onSnapshot(collection(db, 'umpires'), (snap) => {
+        UMPIRES_LIST.length = 0;
+        snap.forEach(d => UMPIRES_LIST.push({ id: d.id, ...d.data() }));
+        UMPIRES_LIST.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderUmpiresList();
+      }, () => {});
+    }
+
+    function stopUmpiresListener() {
+      if (_unsubUmpires) { _unsubUmpires(); _unsubUmpires = null; }
+      UMPIRES_LIST.length = 0;
+    }
+
+    function buildUmpireLoginUrl(username) {
+      return new URL('login.html?role=umpire&u=' + encodeURIComponent(username || ''), window.location.href).href;
+    }
+
+    function genUmpireIdSlug() {
+      const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return 'umpire-' + code;
+    }
+
+    function genUmpirePassword() {
+      const up = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+      const nums = '23456789';
+      const pick = (pool, len) => Array.from({ length: len }, () => pool[Math.floor(Math.random() * pool.length)]).join('');
+      return `CF-${pick(nums, 4)}-${pick(up, 2)}${pick(nums, 2)}`;
+    }
+
+    window.randomizeUmpireId = () => {
+      const el = document.getElementById('umpUserInp');
+      if (el) el.value = genUmpireIdSlug();
+    };
+    window.randomizeUmpirePwd = () => {
+      const el = document.getElementById('umpPwdInp');
+      if (el) el.value = genUmpirePassword();
+    };
+    window.randomizeUmpireCreds = () => {
+      window.randomizeUmpireId();
+      window.randomizeUmpirePwd();
+    };
+
+    function renderUmpiresList() {
+      const wrap = document.getElementById('umpireListWrap');
+      if (!wrap) return;
+      if (!UMPIRES_LIST.length) {
+        wrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:0.75rem;text-align:center;border:1px dashed var(--border);border-radius:10px">No generated umpire logins yet. Create one above.</div>`;
+        return;
+      }
+      wrap.innerHTML = UMPIRES_LIST.map(u => {
+        const isOn = u.active !== false;
+        const dt = u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '';
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border)">
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <strong style="font-size:12.5px;color:#fff">${escHtml(u.label || u.username)}</strong>
+              <span class="badge ${isOn ? 'b-green' : 'b-amber'}" style="${isOn ? '' : 'background:rgba(248,113,113,0.14);color:#fecaca;border-color:rgba(248,113,113,0.4)'}">${isOn ? 'Active' : 'Disabled'}</span>
+            </div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold-hi);margin-top:2px">ID: ${escHtml(u.username)} ${dt ? '· ' + dt : ''}</div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button type="button" class="btn" style="padding:3px 8px;font-size:11px;min-height:28px" onclick="copyUmpireLoginLink('${escHtml(u.username)}')">Link</button>
+            <button type="button" class="btn" style="padding:3px 8px;font-size:11px;min-height:28px" onclick="toggleUmpireActive('${escHtml(u.id)}', ${!isOn})">${isOn ? 'Disable' : 'Enable'}</button>
+            <button type="button" class="btn btn-d" style="padding:3px 8px;font-size:11px;min-height:28px" onclick="deleteUmpireRecord('${escHtml(u.id)}')">Remove</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.openUmpireModal = () => {
+      if (!isAdmin) return;
+      document.getElementById('umpLabelInp').value = '';
+      window.randomizeUmpireCreds();
+      renderUmpiresList();
+      document.getElementById('umpireModal').classList.add('open');
+    };
+
+    window.copyUmpireLoginLink = async (username) => {
+      const url = buildUmpireLoginUrl(username);
+      try { await navigator.clipboard.writeText(url); showMsg('Umpire login link copied: ' + url, 'ok'); }
+      catch { window.prompt('Copy umpire login link:', url); }
+    };
+
+    window.copyUmpireSlip = async () => {
+      if (!_lastUmpireSlip) return;
+      const s = _lastUmpireSlip;
+      const text = `CricForge Umpire Scorer Access\n${s.label ? 'Role: ' + s.label + '\n' : ''}Login ID: ${s.username}\nPassword: ${s.password}\nLogin Link: ${s.url}`;
+      try { await navigator.clipboard.writeText(text); showMsg('Umpire credentials copied!', 'ok'); }
+      catch { window.prompt('Copy umpire credentials:', text); }
+    };
+
+    window.createUmpireAccount = async () => {
+      if (!isAdmin) return;
+      const label = document.getElementById('umpLabelInp').value.trim();
+      const rawUser = document.getElementById('umpUserInp').value.trim().toLowerCase().replace(/@cricforge\.app$/i, '');
+      const pwd = document.getElementById('umpPwdInp').value.trim();
+
+      if (!/^[a-z0-9][a-z0-9._-]{1,35}$/.test(rawUser)) {
+        showMsg('Login ID must be 2–36 lowercase letters, numbers, dots, underscores or hyphens.', 'err');
+        return;
+      }
+      if (['khush', 'khushjain8419@gmail.com', 'umpire'].includes(rawUser)) {
+        showMsg('That ID is reserved. Pick another ID or click Auto.', 'err');
+        return;
+      }
+      if (UMPIRES_LIST.some(u => String(u.username || '').toLowerCase() === rawUser)) {
+        showMsg('This umpire ID is already listed. Choose a different ID.', 'err');
+        return;
+      }
+      if (!pwd || pwd.length < 6) {
+        showMsg('Password must be at least 6 characters.', 'err');
+        return;
+      }
+
+      const email = `${rawUser}@cricforge.app`;
+      const btn = document.getElementById('createUmpireBtn');
+      const prevTxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Generating...'; }
+
+      let secApp = null;
+      let secAuth = null;
+      try {
+        secApp = initializeApp(firebaseConfig, 'umpireGen_' + Date.now());
+        secAuth = getAuth(secApp);
+        const cred = await createUserWithEmailAndPassword(secAuth, email, pwd);
+        await setDoc(doc(db, 'umpires', cred.user.uid), {
+          uid: cred.user.uid,
+          username: rawUser,
+          email,
+          label: label || rawUser,
+          active: true,
+          createdAt: Date.now(),
+          createdBy: (auth.currentUser && auth.currentUser.email) || 'admin'
+        });
+
+        const url = buildUmpireLoginUrl(rawUser);
+        _lastUmpireSlip = { label: label || rawUser, username: rawUser, password: pwd, email, url };
+        const slipBox = document.getElementById('umpSlipBox');
+        const slipContent = document.getElementById('umpSlipContent');
+        if (slipContent) {
+          slipContent.innerHTML =
+            `<div><strong>Label:</strong> ${escHtml(label || rawUser)}</div>` +
+            `<div><strong>Umpire ID:</strong> ${escHtml(rawUser)}</div>` +
+            `<div><strong>Password:</strong> ${escHtml(pwd)}</div>` +
+            `<div><strong>Scoring Login:</strong> ${escHtml(url)}</div>`;
+        }
+        if (slipBox) slipBox.style.display = 'block';
+        window.randomizeUmpireCreds();
+        document.getElementById('umpLabelInp').value = '';
+        showMsg(`✅ Umpire credentials generated for ${rawUser}!`, 'ok');
+      } catch (e) {
+        let msg = e && e.message ? e.message : 'Failed to create umpire account';
+        if (e && e.code === 'auth/email-already-in-use') msg = `Login ID "${rawUser}" already exists in Firebase Auth. Pick a new ID.`;
+        showMsg(msg, 'err');
+      } finally {
+        if (secAuth) await signOut(secAuth).catch(() => {});
+        if (secApp) await deleteApp(secApp).catch(() => {});
+        if (btn) { btn.disabled = false; btn.textContent = prevTxt || 'Generate Umpire Credentials'; }
+      }
+    };
+
+    window.toggleUmpireActive = async (uid, nextActive) => {
+      if (!isAdmin || !uid) return;
+      try {
+        await updateDoc(doc(db, 'umpires', uid), { active: !!nextActive, updatedAt: Date.now() });
+        showMsg(nextActive ? 'Umpire login re-enabled.' : 'Umpire login disabled for scoring.', 'ok');
+      } catch (e) {
+        showMsg('Failed to update umpire status: ' + (e.message || 'Check connection'), 'err');
+      }
+    };
+
+    window.deleteUmpireRecord = async (uid) => {
+      if (!isAdmin || !uid) return;
+      const u = UMPIRES_LIST.find(x => x.id === uid);
+      if (!confirm(`Revoke and remove umpire "${u ? (u.label || u.username) : uid}" from scoring access?`)) return;
+      try {
+        await deleteDoc(doc(db, 'umpires', uid));
+        showMsg('Umpire scoring access revoked and removed.', 'ok');
+      } catch (e) {
+        showMsg('Failed to remove umpire: ' + (e.message || 'Check connection'), 'err');
       }
     };
 

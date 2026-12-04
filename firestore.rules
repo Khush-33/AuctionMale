@@ -11,8 +11,11 @@ service cloud.firestore {
     }
 
     function isUmpireOrMaster() {
-      return request.auth != null
-             && request.auth.token.email in ['khushjain8419@gmail.com', 'umpire@cricforge.app'];
+      return request.auth != null && (
+        request.auth.token.email in ['khushjain8419@gmail.com', 'umpire@cricforge.app']
+        || (exists(/databases/$(database)/documents/umpires/$(request.auth.uid))
+            && get(/databases/$(database)/documents/umpires/$(request.auth.uid)).data.active == true)
+      );
     }
 
     // Auction data (includes main, paymentQr): public read, ONLY Master Admin can write
@@ -44,16 +47,21 @@ service cloud.firestore {
       allow update: if isMaster()
                     || (resource.data.status == 'rejected'
                         && resource.data.allowEdit == true
-                        && regId.matches('^[6-9][0-9]{9}$')
                         && request.resource.data.status == 'pending'
                         && request.resource.data.allowEdit == false
-                        && request.resource.data.mobile == resource.data.mobile
-                        && request.resource.data.refNumber == resource.data.refNumber
+                        && (!('mobile' in resource.data) || request.resource.data.mobile == resource.data.mobile)
+                        && (!('refNumber' in resource.data) || request.resource.data.refNumber == resource.data.refNumber)
                         && request.resource.data.name is string
                         && request.resource.data.name.size() > 0
                         && request.resource.data.name.size() <= 100
                         && request.resource.data.gender == 'male');
       allow delete: if isMaster();
+    }
+
+    // Generated Umpire Accounts: Master Admin manages, individual umpire reads own status
+    match /umpires/{uid} {
+      allow read: if isMaster() || (request.auth != null && request.auth.uid == uid);
+      allow write: if isMaster();
     }
 
     // Tournament Matches, Live Scoring & Stats: public read, Master Admin OR Umpire can write

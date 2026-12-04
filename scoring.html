@@ -719,16 +719,17 @@
 
     let gender = 'male';
     let isAdmin = false;
+    let umpireLabel = 'Umpire Scorer';
     let _pickMode = null; // { type: 'bowler'|'striker'|'nonStriker'|'newOverBowler', matchId }
     let _extraType = null;
     let _pointsViewOverride = null; // null | 'combined' | 'groups'
-    let _schedWiz = { step: 1, teamAId: null, teamBId: null, stage: 'League', overs: 8, title: '', date: '' };
+    let _schedWiz = window._schedWiz = { step: 1, teamAId: null, teamBId: null, stage: 'League', overs: 8, title: '', date: '' };
     const _setupWiz = {}; // { [matchId]: { step: 1|2|3, squadSide: 'teamA'|'teamB', tossWinnerId, tossDecision, strikerId, nonStrikerId, bowlerId } }
     const _inn2Wiz = {};  // { [matchId]: { step: 1|2, strikerId, nonStrikerId, bowlerId } }
-    let _wState = { step: 1, whoOut: 'striker', type: 'Bowled', fielderId: null, runsCompleted: 0, nextBatterId: null };
-    let _rhState = { whoRetires: 'striker', replacementId: null };
+    let _wState = window._wState = { step: 1, whoOut: 'striker', type: 'Bowled', fielderId: null, runsCompleted: 0, nextBatterId: null };
+    let _rhState = window._rhState = { whoRetires: 'striker', replacementId: null };
     let _poolCtx = null; // { matchId, side }
-    const _potmPicked = {}; // { [matchId]: playerId }
+    const _potmPicked = window._potmPicked = {}; // { [matchId]: playerId }
     const PHOTO_CACHE = {}; // cache for Firestore playerPhotos/{gender}_{pid}
     const _pendingSaves = { male: 0 };
     const _saveChain = { male: Promise.resolve() };
@@ -765,10 +766,21 @@
       catch { showMsg(url, 'ok'); }
     };
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
       const email = user && user.email ? user.email.toLowerCase() : '';
       isMaster = MASTER_EMAILS.includes(email);
       isAdmin = ADMIN_EMAILS.includes(email);
+      umpireLabel = 'Umpire Scorer';
+      if (user && !isAdmin) {
+        try {
+          const uSnap = await getDoc(doc(db, 'umpires', user.uid));
+          if (uSnap.exists() && uSnap.data().active === true) {
+            isAdmin = true;
+            const lbl = String(uSnap.data().label || '').trim();
+            umpireLabel = lbl ? `Umpire · ${lbl}` : 'Umpire Scorer';
+          }
+        } catch {}
+      }
       applyRole();
       renderAll();
     });
@@ -784,7 +796,7 @@
       const tbEl = document.getElementById('topbarEl');
       if (tbEl) tbEl.className = isAdmin ? `topbar ${gender}` : 'topbar viewer-collapsed';
       if (isAdmin) {
-        rb.textContent = isMaster ? 'Master Desk' : 'Umpire Scorer';
+        rb.textContent = isMaster ? 'Master Desk' : umpireLabel;
         rb.className = `admin-badge ${gender}`;
         if (addBtn) addBtn.style.display = 'inline-flex';
         if (grpBtn) grpBtn.style.display = 'inline-flex';
@@ -1135,7 +1147,7 @@
     // ═══════════════════════════════════════════════════════
     window.openScheduleModal = () => {
       if (!isAdmin) return;
-      _schedWiz = {
+      _schedWiz = window._schedWiz = {
         step: 1,
         teamAId: S().teams[0] ? S().teams[0].id : null,
         teamBId: S().teams[1] ? S().teams[1].id : null,
@@ -1590,7 +1602,7 @@
 
       const batRoster = getMatchRoster(m, inn.battingTeamId);
       const available = getAvailableBatters(inn, batRoster);
-      _wState = {
+      _wState = window._wState = {
         step: 1,
         whoOut: 'striker',
         type: inn.freeHit ? 'Run Out' : 'Bowled',
@@ -1658,7 +1670,7 @@
           <div class="pill-row">
             ${types.map(t => {
           const dis = inn.freeHit && !['Run Out', 'Retired Out'].includes(t);
-          return `<button type="button" class="pill-choice ${_wState.type === t ? 'selected' : ''} ${dis ? 'disabled' : ''}" onclick="_wState.type='${t}';${t !== 'Run Out' ? '_wState.runsCompleted=0;' : ''}renderWicketWizard()">${t === 'Retired Out' ? 'Retired Out (Wkt)' : t}</button>`;
+          return `<button type="button" class="pill-choice ${_wState.type === t ? 'selected' : ''} ${dis ? 'disabled' : ''}" ${dis ? 'disabled' : ''} onclick="_wState.type='${t}';${t !== 'Run Out' ? '_wState.runsCompleted=0;' : ''}renderWicketWizard()">${t === 'Retired Out' ? 'Retired Out (Wkt)' : t}</button>`;
         }).join('')}
           </div>
         </div>
@@ -1720,7 +1732,7 @@
       if (!inn || inn.completed) return;
       const batRoster = getMatchRoster(m, inn.battingTeamId);
       const available = getAvailableBatters(inn, batRoster);
-      _rhState = { whoRetires: 'striker', replacementId: available[0] ? available[0].id : null };
+      _rhState = window._rhState = { whoRetires: 'striker', replacementId: available[0] ? available[0].id : null };
       window.renderRetireHurtBody();
       document.getElementById('retireHurtModal').classList.add('open');
     };
@@ -1817,7 +1829,14 @@
       const whoOut = _wState.whoOut || 'striker';
       const fielderId = ['Caught', 'Run Out', 'Stumped'].includes(type) ? (_wState.fielderId || null) : null;
       const runsCompleted = type === 'Run Out' ? (Number(_wState.runsCompleted) || 0) : 0;
+      const batRoster = getMatchRoster(m, inn.battingTeamId);
+      const bowlRoster = getMatchRoster(m, inn.bowlingTeamId);
+      const available = getAvailableBatters(inn, batRoster);
       const nextBatterId = _wState.nextBatterId || null;
+      if (available.length > 0 && !nextBatterId) {
+        showMsg('Please select the Next Batter before confirming the wicket.', 'err');
+        return;
+      }
 
       inn.balls.push({
         type: 'ball',
@@ -1828,9 +1847,6 @@
         wicket: { type, whoOut, fielderId, nextBatterId },
         ts: Date.now()
       });
-
-      const batRoster = getMatchRoster(m, inn.battingTeamId);
-      const bowlRoster = getMatchRoster(m, inn.bowlingTeamId);
       recomputeInnings(inn, batRoster, bowlRoster);
       checkMatchAutoFinish(m, inn);
       closeModal('wicketModal');
@@ -2476,6 +2492,7 @@
       return 'b-league';
     }
 
+    window.renderMatches = renderMatches;
     function renderMatches() {
       const el = document.getElementById('matchesList');
       if (!el) return;

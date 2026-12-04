@@ -361,15 +361,15 @@
       </div>
 
       <div class="step-panel" id="step-3">
-        <div class="step-title">Official Matchday Portrait</div>
-        <p class="step-desc">This goes straight onto live broadcast cards and the auction floor.</p>
+        <div class="step-title">Official Matchday Portrait <span style="color:#f87171">*</span></div>
+        <p class="step-desc">Required for live broadcast cards and the auction floor.</p>
 
         <label for="rPhotoFile" class="photo-drop" style="display:block">
           <div style="margin-bottom:8px;display:flex;justify-content:center;color:var(--gold-hi)">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </div>
-          <div style="font-size:13.5px;font-weight:600;color:var(--platinum)" id="photoLabel">Select Portrait Photograph</div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:3px">JPG or PNG · Automatically optimized</div>
+          <div style="font-size:13.5px;font-weight:600;color:var(--platinum)" id="photoLabel">Select Portrait Photograph *</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px">Required · JPG or PNG · Automatically optimized</div>
         </label>
         <input type="file" id="rPhotoFile" accept="image/*" style="display:none" onchange="onPhotoSelect(this)">
 
@@ -584,11 +584,19 @@
   };
 
   const urlParams = new URLSearchParams(window.location.search);
+  function getRegEditUrl(mobile10) {
+    return new URL('register.html?tab=edit&phone=' + encodeURIComponent(mobile10), window.location.href).href;
+  }
+
   const _editParamPhone = normalizePhone(urlParams.get('edit') || (urlParams.get('tab') === 'edit' ? (urlParams.get('phone') || '') : ''));
   if (_editParamPhone && /^[6-9]\d{9}$/.test(_editParamPhone)) {
     window.switchMode('status');
     document.getElementById('statusMobile').value = _editParamPhone;
+    const statusBox = document.getElementById('statusResultBox');
+    if (statusBox) statusBox.innerHTML = '<div class="status-card pending"><div style="font-weight:700;color:var(--gold-hi)">Loading Editable Application...</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">Verifying your mobile record from Tournament Desk.</div></div>';
     setTimeout(() => window.openEditFromPhone(_editParamPhone), 50);
+  } else if (urlParams.get('tab') === 'edit') {
+    window.switchMode('status');
   } else if (urlParams.get('tab') === 'status') {
     window.switchMode('status');
     const prePhone = normalizePhone(urlParams.get('phone') || '');
@@ -652,7 +660,7 @@
       document.getElementById('photoLabel').textContent = 'Portrait ready · Tap to replace';
     } catch (e) {
       showErr('Could not process photo: ' + e.message);
-      document.getElementById('photoLabel').textContent = 'Select Portrait Photograph';
+      document.getElementById('photoLabel').textContent = 'Select Portrait Photograph *';
     }
   };
 
@@ -660,7 +668,7 @@
     regPhotoDataUrl = '';
     document.getElementById('rPhotoFile').value = '';
     document.getElementById('photoPreviewBox').style.display = 'none';
-    document.getElementById('photoLabel').textContent = 'Select Portrait Photograph';
+    document.getElementById('photoLabel').textContent = 'Select Portrait Photograph *';
   };
 
   window.goStep = (n) => {
@@ -700,6 +708,11 @@
       const ch = document.getElementById('rCricHeroes').value.trim();
       if (ch && !/^https?:\/\//i.test(ch)) {
         showErr('CricHeroes link must start with https:// or http:// (or leave empty).'); return false;
+      }
+    }
+    if (step === 3) {
+      if (!regPhotoDataUrl || !String(regPhotoDataUrl).startsWith('data:image/')) {
+        showErr('Portrait photograph is required. Please upload a clear player photo.'); return false;
       }
     }
     return true;
@@ -769,8 +782,9 @@
     mobInp.readOnly = true;
     mobInp.title = 'Registered mobile number is locked for your application';
 
-    const roleBtn = Array.from(document.querySelectorAll('.role-card')).find(b => b.dataset.role === (rec.role || 'All-rounder'));
-    window.setRole(rec.role || 'All-rounder', roleBtn || document.querySelector('.role-card'));
+    const normRole = rec.role === 'Batter' ? 'Batsmen' : (rec.role || 'All-rounder');
+    const roleBtn = Array.from(document.querySelectorAll('.role-card')).find(b => b.dataset.role === normRole);
+    window.setRole(normRole, roleBtn || document.querySelector('.role-card'));
     const szBtn = Array.from(document.querySelectorAll('.size-chip')).find(b => b.textContent.trim() === (rec.jerseySize || 'L'));
     window.setSize(rec.jerseySize || 'L', szBtn || document.querySelector('.size-chip'));
     document.getElementById('rJerseyNum').value = (rec.jerseyNumber !== undefined && rec.jerseyNumber !== null) ? rec.jerseyNumber : '';
@@ -801,7 +815,7 @@
   };
 
   window.startEditReapply = () => {
-    if (_lastCheckedRec && _lastCheckedRec.status === 'rejected' && _lastCheckedRec.allowEdit === true) {
+    if (_lastCheckedRec && _lastCheckedRec.status === 'rejected' && (_lastCheckedRec.allowEdit === true || _lastCheckedRec.allowEdit === 'true')) {
       window.populateEditWizard(_lastCheckedRec);
     }
   };
@@ -810,7 +824,7 @@
     clearErr();
     try {
       const rec = await findExistingByPhone(mobile10);
-      if (rec && rec.status === 'rejected' && rec.allowEdit === true) {
+      if (rec && rec.status === 'rejected' && (rec.allowEdit === true || rec.allowEdit === 'true')) {
         _lastCheckedRec = rec;
         window.populateEditWizard(rec);
       } else {
@@ -822,7 +836,7 @@
   };
 
   window.submitRegistration = async () => {
-    if (!validateStepSync(1) || !validateStepSync(2)) return;
+    if (!validateStepSync(1) || !validateStepSync(2) || !validateStepSync(3)) return;
     clearErr();
     const btn = document.getElementById('submitBtn');
     const isEditResubmit = !!_editingReg;
@@ -840,7 +854,8 @@
       let refNumber;
       if (isEditResubmit) {
         refNumber = _editingReg.refNumber || `CF-${mobile10.slice(-4)}-${Math.floor(1000 + Math.random() * 9000)}`;
-        await updateDoc(doc(db, 'registrations', mobile10), {
+        const targetDocId = _editingReg.id || mobile10;
+        const updPayload = {
           gender: regGender,
           name,
           age,
@@ -856,7 +871,10 @@
           rejectionReason: '',
           reviewedAt: null,
           syncedPlayerId: null
-        });
+        };
+        if (!_editingReg.refNumber) updPayload.refNumber = refNumber;
+        if (!_editingReg.mobile) updPayload.mobile = mobile10;
+        await updateDoc(doc(db, 'registrations', targetDocId), updPayload);
         _editingReg = null;
         document.getElementById('rMobile').readOnly = false;
         const eb = document.getElementById('editFeedbackBanner'); if (eb) eb.style.display = 'none';
@@ -908,6 +926,8 @@
         `<div><strong>Mobile:</strong> ${escapeHtml(mobile10)}</div>` +
         `<div><strong>Status:</strong> ${isEditResubmit ? 'Resubmitted — Pending Tournament Desk Review' : 'Pending Tournament Desk Review'}</div>`;
       document.getElementById('pendingWrap').classList.add('active');
+      btn.disabled = false;
+      btn.textContent = 'Submit Application';
     } catch (e) {
       if (e && e.code === 'permission-denied') {
         showErr(isEditResubmit
@@ -956,8 +976,8 @@
               </div>
             </div>`;
         } else if (st === 'rejected') {
-          if (rec.allowEdit === true) {
-            const editUrl = `${window.location.origin}/register.html?tab=edit&phone=${encodeURIComponent(mobile10)}`;
+          if (rec.allowEdit === true || rec.allowEdit === 'true') {
+            const editUrl = getRegEditUrl(mobile10);
             out.innerHTML = `
               <div class="status-card pending" style="border-color:var(--border-gold);background:rgba(214,184,122,0.08)">
                 ${refTag}

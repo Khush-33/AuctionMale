@@ -246,6 +246,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCcnwWCrx74Z_HSZaO5d3r8nkuzqX0Y8HU",
@@ -259,12 +260,14 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
+  const db = getFirestore(app);
 
   const MASTER_EMAIL = 'khushjain8419@gmail.com';
   const UMPIRE_EMAIL = 'umpire@cricforge.app';
   const params = new URLSearchParams(window.location.search);
   const _nextParam = params.get('next');
   let activeRole = params.get('role') === 'umpire' ? 'umpire' : 'admin';
+  const _preU = (params.get('u') || '').trim();
 
   window.setLoginRole = (role) => {
     activeRole = role === 'umpire' ? 'umpire' : 'admin';
@@ -286,6 +289,21 @@
     }
   };
   setLoginRole(activeRole);
+  if (_preU) document.getElementById('uname').value = _preU;
+
+  function resolveLoginEmail(rawName) {
+    const low = String(rawName || '').trim().toLowerCase();
+    const emailMap = {
+      'khush': MASTER_EMAIL,
+      'khushjain8419@gmail.com': MASTER_EMAIL,
+      'umpire': UMPIRE_EMAIL,
+      'umpire@cricforge.app': UMPIRE_EMAIL
+    };
+    if (emailMap[low]) return emailMap[low];
+    if (/^[a-z0-9][a-z0-9._-]{1,35}$/.test(low)) return `${low}@cricforge.app`;
+    if (/^[a-z0-9._-]+@cricforge\.app$/.test(low)) return low;
+    return '';
+  }
 
   window.doLogin = async function() {
     const uname = document.getElementById('uname').value.trim();
@@ -294,16 +312,10 @@
 
     if (!uname || !pwd) { showErr('Please enter your username and password.'); return; }
 
-    const emailMap = {
-      'khush': MASTER_EMAIL,
-      'khushjain8419@gmail.com': MASTER_EMAIL,
-      'umpire': UMPIRE_EMAIL,
-      'umpire@cricforge.app': UMPIRE_EMAIL
-    };
-    const email = emailMap[uname.toLowerCase()];
+    const email = resolveLoginEmail(uname);
     if (!email) { showErr('Unrecognized official username or email.'); return; }
-    if (activeRole === 'umpire' && email !== UMPIRE_EMAIL && email !== MASTER_EMAIL) {
-      showErr('Please use an Umpire account.'); return;
+    if (activeRole === 'admin' && email !== MASTER_EMAIL) {
+      showErr('Please switch to the Umpire Login tab for umpire credentials.'); return;
     }
 
     btn.disabled = true;
@@ -311,11 +323,21 @@
 
     try {
       await auth.signOut();
-      await signInWithEmailAndPassword(auth, email, pwd);
-      if (email === UMPIRE_EMAIL) {
+      const cred = await signInWithEmailAndPassword(auth, email, pwd);
+      if (email === MASTER_EMAIL) {
+        window.location.href = _nextParam === 'scoring.html' ? 'scoring.html' : 'index.html?admin=1';
+      } else if (email === UMPIRE_EMAIL) {
         window.location.href = 'scoring.html';
       } else {
-        window.location.href = _nextParam === 'scoring.html' ? 'scoring.html' : 'index.html?admin=1';
+        const uSnap = await getDoc(doc(db, 'umpires', cred.user.uid));
+        if (uSnap.exists() && uSnap.data().active === true) {
+          window.location.href = 'scoring.html';
+        } else {
+          await auth.signOut();
+          showErr('This umpire account has been disabled or revoked by Master Desk.');
+          btn.disabled = false;
+          btn.textContent = activeRole === 'umpire' ? 'Enter Match Center' : 'Enter Tournament Desk';
+        }
       }
     } catch(e) {
       let msg = 'Invalid credentials. Please verify your username and password.';
