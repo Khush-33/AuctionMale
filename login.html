@@ -329,12 +329,21 @@
       } else if (email === UMPIRE_EMAIL) {
         window.location.href = 'scoring.html';
       } else {
-        const uSnap = await getDoc(doc(db, 'umpires', cred.user.uid));
-        if (uSnap.exists() && uSnap.data().active === true) {
+        let uSnap = null;
+        try {
+          uSnap = await getDoc(doc(db, 'umpires', cred.user.uid));
+        } catch (fsErr) {
+          await auth.signOut().catch(() => {});
+          showErr('Could not verify umpire authorization: ' + (fsErr && fsErr.message ? fsErr.message : 'Check connection'));
+          btn.disabled = false;
+          btn.textContent = activeRole === 'umpire' ? 'Enter Match Center' : 'Enter Tournament Desk';
+          return;
+        }
+        if (uSnap && uSnap.exists() && uSnap.data().active === true) {
           window.location.href = 'scoring.html';
         } else {
-          await auth.signOut();
-          showErr('This umpire account has been disabled or revoked by Master Desk.');
+          await auth.signOut().catch(() => {});
+          showErr('This umpire account is not active or has been revoked by Master Desk.');
           btn.disabled = false;
           btn.textContent = activeRole === 'umpire' ? 'Enter Match Center' : 'Enter Tournament Desk';
         }

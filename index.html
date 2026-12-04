@@ -1010,7 +1010,6 @@
     </header>
 
     <div class="app">
-      <div id="msgBanner" class="msg"></div>
 
       <!-- PUBLIC SHAREABLE AUCTION LANDING FALLBACK -->
       <div id="shareBroadcastPage" style="display:none">
@@ -1510,6 +1509,8 @@
     </div>
   </div>
 
+  <div id="msgBanner" class="msg"></div>
+
   <!-- ADD/EDIT PLAYER -->
   <div class="ov" id="addPlayerModal" onclick="maybeClose('addPlayerModal',event)">
     <div class="modal"><button class="cx" aria-label="Close dialog" onclick="closeModal('addPlayerModal')">&#10005;</button>
@@ -1632,8 +1633,10 @@
         <button type="button" class="btn" onclick="randomizeUmpireCreds()">Randomize Both</button>
       </div>
 
+      <div id="umpModalStatus" class="msg" style="display:none;margin-bottom:0.85rem"></div>
+
       <div id="umpSlipBox" style="display:none;padding:0.9rem;border-radius:12px;background:rgba(214,184,122,0.09);border:1px solid var(--border-gold);margin-bottom:1rem">
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold-hi);margin-bottom:6px">Credentials Ready — Share With Umpire</div>
+        <div id="umpSlipTitle" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold-hi);margin-bottom:6px">Credentials Ready — Share With Umpire</div>
         <div id="umpSlipContent" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--platinum);line-height:1.65;word-break:break-all"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
           <button type="button" class="btn btn-gold" style="font-size:12px;padding:6px 12px" onclick="copyUmpireSlip()">Copy Credentials &amp; Link</button>
@@ -1649,8 +1652,8 @@
   </div>
 
   <script type="module">
-    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
     import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 
@@ -4068,12 +4071,14 @@
         wrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:0.75rem;text-align:center;border:1px dashed var(--border);border-radius:10px">No generated umpire logins yet. Create one above.</div>`;
         return;
       }
-      wrap.innerHTML = UMPIRES_LIST.map(u => {
+      wrap.innerHTML = UMPIRES_LIST.map((u, idx) => {
         const isOn = u.active !== false;
         const dt = u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '';
+        const credNum = u.credNumber || (UMPIRES_LIST.length - idx);
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border)">
           <div style="min-width:0;flex:1">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="badge b-blue" style="font-family:'JetBrains Mono',monospace;font-size:10px">#${credNum}</span>
               <strong style="font-size:12.5px;color:#fff">${escHtml(u.label || u.username)}</strong>
               <span class="badge ${isOn ? 'b-green' : 'b-amber'}" style="${isOn ? '' : 'background:rgba(248,113,113,0.14);color:#fecaca;border-color:rgba(248,113,113,0.4)'}">${isOn ? 'Active' : 'Disabled'}</span>
             </div>
@@ -4088,9 +4093,19 @@
       }).join('');
     }
 
+    function setUmpModalStatus(text, type = 'ok') {
+      const box = document.getElementById('umpModalStatus');
+      if (!box) return;
+      if (!text) { box.style.display = 'none'; box.textContent = ''; return; }
+      box.className = 'msg ' + (type === 'err' ? 'msg-err' : 'msg-ok');
+      box.textContent = text;
+      box.style.display = 'block';
+    }
+
     window.openUmpireModal = () => {
       if (!isAdmin) return;
       document.getElementById('umpLabelInp').value = '';
+      setUmpModalStatus('');
       window.randomizeUmpireCreds();
       renderUmpiresList();
       document.getElementById('umpireModal').classList.add('open');
@@ -4110,27 +4125,58 @@
       catch { window.prompt('Copy umpire credentials:', text); }
     };
 
+    async function createFirebaseAuthUserRest(email, password) {
+      const signUpRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${firebaseConfig.apiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, returnSecureToken: true })
+      });
+      const signUpData = await signUpRes.json();
+      if (signUpRes.ok && signUpData.localId) {
+        return { uid: signUpData.localId, recovered: false };
+      }
+      const errCode = (signUpData && signUpData.error && signUpData.error.message) || 'AUTH_CREATE_FAILED';
+      if (errCode === 'EMAIL_EXISTS') {
+        const signInRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${firebaseConfig.apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const signInData = await signInRes.json();
+        if (signInRes.ok && signInData.localId) {
+          return { uid: signInData.localId, recovered: true };
+        }
+        const e2 = new Error(`Login ID already exists with a different password. Click Auto for a new ID.`);
+        e2.code = 'auth/email-already-in-use';
+        throw e2;
+      }
+      const err = new Error(errCode);
+      err.code = errCode;
+      throw err;
+    }
+
     window.createUmpireAccount = async () => {
       if (!isAdmin) return;
+      setUmpModalStatus('');
       const label = document.getElementById('umpLabelInp').value.trim();
       const rawUser = document.getElementById('umpUserInp').value.trim().toLowerCase().replace(/@cricforge\.app$/i, '');
       const pwd = document.getElementById('umpPwdInp').value.trim();
 
       if (!/^[a-z0-9][a-z0-9._-]{1,35}$/.test(rawUser)) {
-        showMsg('Login ID must be 2–36 lowercase letters, numbers, dots, underscores or hyphens.', 'err');
-        return;
+        const m = 'Login ID must be 2–36 lowercase letters, numbers, dots, underscores or hyphens (no spaces).';
+        setUmpModalStatus(m, 'err'); showMsg(m, 'err'); return;
       }
       if (['khush', 'khushjain8419@gmail.com', 'umpire'].includes(rawUser)) {
-        showMsg('That ID is reserved. Pick another ID or click Auto.', 'err');
-        return;
+        const m = 'That ID is reserved. Pick another ID or click Auto.';
+        setUmpModalStatus(m, 'err'); showMsg(m, 'err'); return;
       }
       if (UMPIRES_LIST.some(u => String(u.username || '').toLowerCase() === rawUser)) {
-        showMsg('This umpire ID is already listed. Choose a different ID.', 'err');
-        return;
+        const m = `Umpire ID "${rawUser}" is already listed. Choose a different ID or click Auto.`;
+        setUmpModalStatus(m, 'err'); showMsg(m, 'err'); return;
       }
       if (!pwd || pwd.length < 6) {
-        showMsg('Password must be at least 6 characters.', 'err');
-        return;
+        const m = 'Password must be at least 6 characters.';
+        setUmpModalStatus(m, 'err'); showMsg(m, 'err'); return;
       }
 
       const email = `${rawUser}@cricforge.app`;
@@ -4138,29 +4184,31 @@
       const prevTxt = btn ? btn.textContent : '';
       if (btn) { btn.disabled = true; btn.textContent = 'Generating...'; }
 
-      let secApp = null;
-      let secAuth = null;
       try {
-        secApp = initializeApp(firebaseConfig, 'umpireGen_' + Date.now());
-        secAuth = getAuth(secApp);
-        const cred = await createUserWithEmailAndPassword(secAuth, email, pwd);
-        await setDoc(doc(db, 'umpires', cred.user.uid), {
-          uid: cred.user.uid,
+        const { uid } = await createFirebaseAuthUserRest(email, pwd);
+        const credNum = UMPIRES_LIST.reduce((mx, u) => Math.max(mx, Number(u.credNumber) || 0), UMPIRES_LIST.length) + 1;
+        await setDoc(doc(db, 'umpires', uid), {
+          uid,
           username: rawUser,
           email,
-          label: label || rawUser,
+          label: label || `Umpire ${credNum}`,
+          credNumber: credNum,
           active: true,
           createdAt: Date.now(),
           createdBy: (auth.currentUser && auth.currentUser.email) || 'admin'
         });
 
         const url = buildUmpireLoginUrl(rawUser);
-        _lastUmpireSlip = { label: label || rawUser, username: rawUser, password: pwd, email, url };
+        const effLabel = label || `Umpire ${credNum}`;
+        _lastUmpireSlip = { credNum, label: effLabel, username: rawUser, password: pwd, email, url };
         const slipBox = document.getElementById('umpSlipBox');
+        const slipTitle = document.getElementById('umpSlipTitle');
         const slipContent = document.getElementById('umpSlipContent');
+        if (slipTitle) slipTitle.textContent = `Umpire Credential #${credNum} — Ready to Share`;
         if (slipContent) {
           slipContent.innerHTML =
-            `<div><strong>Label:</strong> ${escHtml(label || rawUser)}</div>` +
+            `<div><strong>Credential #:</strong> ${credNum}</div>` +
+            `<div><strong>Label:</strong> ${escHtml(effLabel)}</div>` +
             `<div><strong>Umpire ID:</strong> ${escHtml(rawUser)}</div>` +
             `<div><strong>Password:</strong> ${escHtml(pwd)}</div>` +
             `<div><strong>Scoring Login:</strong> ${escHtml(url)}</div>`;
@@ -4168,14 +4216,17 @@
         if (slipBox) slipBox.style.display = 'block';
         window.randomizeUmpireCreds();
         document.getElementById('umpLabelInp').value = '';
-        showMsg(`✅ Umpire credentials generated for ${rawUser}!`, 'ok');
+        const okMsg = `✅ Umpire credential ${credNum} is created successfully! (ID: ${rawUser})`;
+        setUmpModalStatus(okMsg, 'ok');
+        showMsg(okMsg, 'ok');
       } catch (e) {
         let msg = e && e.message ? e.message : 'Failed to create umpire account';
-        if (e && e.code === 'auth/email-already-in-use') msg = `Login ID "${rawUser}" already exists in Firebase Auth. Pick a new ID.`;
+        if (String(e && (e.code || e.message)).includes('WEAK_PASSWORD')) msg = 'Password must be at least 6 characters.';
+        else if (String(e && (e.code || e.message)).includes('INVALID_EMAIL')) msg = 'Invalid Umpire Login ID characters. Use letters, numbers, hyphens or dots.';
+        else if (String(e && (e.code || e.message)).includes('permission-denied')) msg = 'Firestore rejected write. Ensure you are signed in as Master Admin.';
+        setUmpModalStatus(msg, 'err');
         showMsg(msg, 'err');
       } finally {
-        if (secAuth) await signOut(secAuth).catch(() => {});
-        if (secApp) await deleteApp(secApp).catch(() => {});
         if (btn) { btn.disabled = false; btn.textContent = prevTxt || 'Generate Umpire Credentials'; }
       }
     };
