@@ -246,13 +246,13 @@
 
 <div class="wrap">
   <div class="top-links">
-    <a href="index.html?viewer=1" class="top-pill">← Tournament Showcase</a>
-    <span style="font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:0.08em;text-transform:uppercase">CricForge Portal</span>
+    <a href="index.html?viewer=1" id="topShowcaseLink" class="top-pill">← Tournament Showcase</a>
+    <span id="portalTopBrand" style="font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:0.08em;text-transform:uppercase">CricForge Portal</span>
   </div>
 
   <div class="header cf-reveal-lead">
-    <h1>Earn Your <em>Place</em></h1>
-    <div class="sub-tag">Submit Once · Pass Review · Take the Field</div>
+    <h1 id="portalHeroTitle">Earn Your <em>Place</em></h1>
+    <div class="sub-tag" id="portalHeroSub">Submit Once · Pass Review · Take the Field</div>
   </div>
 
   <div class="mode-switch cf-reveal-support">
@@ -364,7 +364,7 @@
         <div class="step-title">Official Matchday Portrait <span style="color:#f87171">*</span></div>
         <p class="step-desc">Required for live broadcast cards and the auction floor.</p>
 
-        <label for="rPhotoFile" class="photo-drop" style="display:block">
+        <label for="rPhotoFile" id="photoDropZone" class="photo-drop" style="display:block">
           <div style="margin-bottom:8px;display:flex;justify-content:center;color:var(--gold-hi)">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </div>
@@ -423,7 +423,7 @@
         <div class="summary-chip" id="pendingDetails" style="text-align:left"></div>
         <div class="nav-btns">
           <button type="button" class="btn" onclick="switchMode('status', true)">Check Status</button>
-          <a href="index.html?viewer=1" class="btn btn-next" data-magnetic>Enter Showcase →</a>
+          <a href="index.html?viewer=1" id="pendingShowcaseLink" class="btn btn-next" data-magnetic>Enter Showcase →</a>
         </div>
       </div>
     </div>
@@ -443,7 +443,7 @@
       <div id="statusResultBox"></div>
 
       <div style="margin-top:1rem">
-        <a href="index.html?viewer=1" class="btn" style="width:100%">Enter Showcase →</a>
+        <a href="index.html?viewer=1" id="statusShowcaseLink" class="btn" style="width:100%">Enter Showcase →</a>
       </div>
     </div>
   </div>
@@ -465,7 +465,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCcnwWCrx74Z_HSZaO5d3r8nkuzqX0Y8HU",
@@ -489,6 +489,7 @@
   let lastSubmittedMobile = '';
   let _editingReg = null;
   let _lastCheckedRec = null;
+  let _photoBusy = false;
 
   const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -505,42 +506,57 @@
     return true;
   }
 
-  async function findExistingByPhone(mobile10) {
-    const directSnap = await getDoc(doc(db, 'registrations', mobile10));
-    if (directSnap.exists()) return { id: directSnap.id, ...directSnap.data() };
+  const _rawParams = new URLSearchParams(window.location.search);
+  let tenantId = (_rawParams.get('t') || 'main').trim().toLowerCase() || 'main';
+  if (!/^[a-z0-9-]+$/.test(tenantId)) tenantId = 'main';
 
-    const allRegs = await getDocs(collection(db, 'registrations'));
-    let legacyMatch = null;
-    allRegs.forEach(s => {
-      if (legacyMatch) return;
-      const d = s.data();
-      if (normalizePhone(d.mobile) === mobile10) legacyMatch = { id: s.id, ...d };
+  const regDocRef = (id) => tenantId === 'main' ? doc(db, 'registrations', String(id)) : doc(db, 'tenants', tenantId, 'registrations', String(id));
+  const qrDocRef = () => tenantId === 'main' ? doc(db, 'auction', 'paymentQr') : doc(db, 'tenants', tenantId, 'public', 'paymentQr');
+
+  if (tenantId !== 'main') {
+    ['topShowcaseLink', 'pendingShowcaseLink', 'statusShowcaseLink'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
     });
-    if (legacyMatch) return legacyMatch;
-
-    for (const [g, docName] of [['male', 'main']]) {
-      const aSnap = await getDoc(doc(db, 'auction', docName));
-      if (aSnap.exists()) {
-        const players = aSnap.data().players || [];
-        const p = players.find(pl => normalizePhone(pl.mobile) === mobile10);
-        if (p) {
-          return {
-            id: String(p.id),
-            name: p.name,
-            gender: g,
-            role: p.role,
-            mobile: mobile10,
-            status: 'approved',
-            syncedPlayerId: p.id,
-            refNumber: 'PLR-' + String(p.id).padStart(3, '0')
-          };
+    document.querySelectorAll('.footer-desk').forEach(a => { a.style.display = 'none'; });
+    onSnapshot(doc(db, 'tenants', tenantId, 'public', 'info'), (snap) => {
+      if (!snap.exists() || snap.data().active === false) {
+        const card = document.querySelector('.card');
+        if (card) {
+          card.innerHTML = `<div style="text-align:center;padding:2rem 1rem"><h2 style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--platinum);margin-bottom:0.5rem">Portal Unavailable</h2><p style="font-size:13px;color:var(--muted);line-height:1.6">This tournament registration portal is either paused or no longer active.</p></div>`;
+        }
+        return;
+      }
+      const td = snap.data();
+      const tName = (td.tournamentName || 'Tournament').trim();
+      document.title = `${tName} — Player Registration`;
+      const topB = document.getElementById('portalTopBrand');
+      const heroT = document.getElementById('portalHeroTitle');
+      const heroS = document.getElementById('portalHeroSub');
+      if (topB) {
+        if (td.tournamentLogo) {
+          topB.innerHTML = `<img src="${td.tournamentLogo}" alt="" style="width:22px;height:22px;border-radius:6px;object-fit:contain;vertical-align:middle;margin-right:6px;background:rgba(255,255,255,0.04)">${escapeHtml(tName)}`;
+        } else {
+          topB.textContent = tName;
         }
       }
+      if (heroT) heroT.innerHTML = `${escapeHtml(tName)} <em>Registration</em>`;
+      if (heroS) heroS.textContent = 'Official Player Entry · Submit Once · Under Tournament Desk Review';
+    }, () => {});
+  }
+
+  async function findExistingByPhone(mobile10) {
+    const directSnap = await getDoc(regDocRef(mobile10));
+    if (directSnap.exists()) return { id: directSnap.id, ...directSnap.data() };
+    const qRegId = (_rawParams.get('regId') || '').trim();
+    if (qRegId && qRegId !== mobile10 && /^[A-Za-z0-9_-]{3,40}$/.test(qRegId)) {
+      const altSnap = await getDoc(regDocRef(qRegId));
+      if (altSnap.exists()) return { id: altSnap.id, ...altSnap.data() };
     }
     return null;
   }
 
-  onSnapshot(doc(db, 'auction', 'paymentQr'), (snap) => {
+  onSnapshot(qrDocRef(), (snap) => {
     qrData = snap.exists() ? snap.data() : null;
     renderQrBox();
   }, () => renderQrBox());
@@ -584,17 +600,23 @@
   };
 
   const urlParams = new URLSearchParams(window.location.search);
-  function getRegEditUrl(mobile10) {
-    return new URL('register.html?tab=edit&phone=' + encodeURIComponent(mobile10), window.location.href).href;
+  function getRegEditUrl(mobile10, regId = '') {
+    const u = new URL('register.html', window.location.href);
+    if (tenantId !== 'main') u.searchParams.set('t', tenantId);
+    u.searchParams.set('tab', 'edit');
+    if (mobile10) u.searchParams.set('phone', mobile10);
+    if (regId && regId !== mobile10) u.searchParams.set('regId', regId);
+    return u.href;
   }
 
+  const _editParamRegId = (urlParams.get('regId') || urlParams.get('id') || '').trim();
   const _editParamPhone = normalizePhone(urlParams.get('edit') || (urlParams.get('tab') === 'edit' ? (urlParams.get('phone') || '') : ''));
-  if (_editParamPhone && /^[6-9]\d{9}$/.test(_editParamPhone)) {
+  if ((_editParamPhone && /^[6-9]\d{9}$/.test(_editParamPhone)) || _editParamRegId) {
     window.switchMode('status');
-    document.getElementById('statusMobile').value = _editParamPhone;
+    if (_editParamPhone) document.getElementById('statusMobile').value = _editParamPhone;
     const statusBox = document.getElementById('statusResultBox');
-    if (statusBox) statusBox.innerHTML = '<div class="status-card pending"><div style="font-weight:700;color:var(--gold-hi)">Loading Editable Application...</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">Verifying your mobile record from Tournament Desk.</div></div>';
-    setTimeout(() => window.openEditFromPhone(_editParamPhone), 50);
+    if (statusBox) statusBox.innerHTML = '<div class="status-card pending"><div style="font-weight:700;color:var(--gold-hi)">Loading Editable Application...</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">Verifying your registration record from Tournament Desk.</div></div>';
+    setTimeout(() => window.openEditFromPhone(_editParamPhone, _editParamRegId), 50);
   } else if (urlParams.get('tab') === 'edit') {
     window.switchMode('status');
   } else if (urlParams.get('tab') === 'status') {
@@ -648,6 +670,9 @@
     const file = input.files && input.files[0];
     if (!file) return;
     clearErr();
+    _photoBusy = true;
+    const dz = document.getElementById('photoDropZone');
+    if (dz) dz.style.borderColor = '';
     try {
       document.getElementById('photoLabel').textContent = 'Compressing photo...';
       regPhotoDataUrl = await compressImage(file);
@@ -659,8 +684,11 @@
       document.getElementById('photoPreviewBox').style.display = 'flex';
       document.getElementById('photoLabel').textContent = 'Portrait ready · Tap to replace';
     } catch (e) {
+      regPhotoDataUrl = '';
       showErr('Could not process photo: ' + e.message);
       document.getElementById('photoLabel').textContent = 'Select Portrait Photograph *';
+    } finally {
+      _photoBusy = false;
     }
   };
 
@@ -696,7 +724,7 @@
       const name = document.getElementById('rName').value.trim();
       const age = parseInt(document.getElementById('rAge').value, 10);
       const mobile10 = normalizePhone(document.getElementById('rMobile').value);
-      if (!name || name.length < 2) { showErr('Please enter your full name.'); return false; }
+      if (!name || name.length < 2 || name.length > 100) { showErr('Please enter your full name (2–100 characters).'); return false; }
       if (!age || age < 10 || age > 80) { showErr('Please enter a valid age (10–80).'); return false; }
       if (!isValidPhone(mobile10)) { showErr('Enter a valid 10-digit mobile number starting with 6–9.'); return false; }
     }
@@ -711,7 +739,12 @@
       }
     }
     if (step === 3) {
+      if (_photoBusy) {
+        showErr('Please wait a moment while your photo finishes optimizing.'); return false;
+      }
       if (!regPhotoDataUrl || !String(regPhotoDataUrl).startsWith('data:image/')) {
+        const dz = document.getElementById('photoDropZone');
+        if (dz) dz.style.borderColor = '#f87171';
         showErr('Portrait photograph is required. Please upload a clear player photo.'); return false;
       }
     }
@@ -820,18 +853,35 @@
     }
   };
 
-  window.openEditFromPhone = async (mobile10) => {
+  window.openEditFromPhone = async (mobile10, regId = '') => {
     clearErr();
     try {
-      const rec = await findExistingByPhone(mobile10);
+      let rec = null;
+      if (regId) {
+        const byId = await getDoc(regDocRef(regId));
+        if (byId.exists()) rec = { id: byId.id, ...byId.data() };
+      }
+      if (!rec && mobile10) {
+        rec = await findExistingByPhone(mobile10);
+      }
       if (rec && rec.status === 'rejected' && (rec.allowEdit === true || rec.allowEdit === 'true')) {
         _lastCheckedRec = rec;
         window.populateEditWizard(rec);
-      } else {
+      } else if (rec && rec.mobile && isValidPhone(normalizePhone(rec.mobile))) {
+        document.getElementById('statusMobile').value = normalizePhone(rec.mobile);
         await window.checkPlayerStatus();
+      } else if (mobile10 && isValidPhone(mobile10)) {
+        await window.checkPlayerStatus();
+      } else {
+        const out = document.getElementById('statusResultBox');
+        if (out) out.innerHTML = `<div class="status-card rejected"><div style="font-weight:700;color:var(--rose)">Editable Application Not Found</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">Enter your registered 10-digit mobile number above and tap Check Status.</div></div>`;
       }
     } catch (e) {
-      await window.checkPlayerStatus();
+      if (mobile10 && isValidPhone(mobile10)) {
+        await window.checkPlayerStatus();
+      } else {
+        showErr('Could not open editable link: ' + (e && e.message ? e.message : 'Check connection'));
+      }
     }
   };
 
@@ -874,7 +924,7 @@
         };
         if (!_editingReg.refNumber) updPayload.refNumber = refNumber;
         if (!_editingReg.mobile) updPayload.mobile = mobile10;
-        await updateDoc(doc(db, 'registrations', targetDocId), updPayload);
+        await updateDoc(regDocRef(targetDocId), updPayload);
         _editingReg = null;
         document.getElementById('rMobile').readOnly = false;
         const eb = document.getElementById('editFeedbackBanner'); if (eb) eb.style.display = 'none';
@@ -911,7 +961,7 @@
           syncedPlayerId: null
         };
 
-        await setDoc(doc(db, 'registrations', mobile10), payload);
+        await setDoc(regDocRef(mobile10), payload);
       }
       lastSubmittedMobile = mobile10;
 
@@ -977,7 +1027,7 @@
             </div>`;
         } else if (st === 'rejected') {
           if (rec.allowEdit === true || rec.allowEdit === 'true') {
-            const editUrl = getRegEditUrl(mobile10);
+            const editUrl = getRegEditUrl(mobile10, rec.id);
             out.innerHTML = `
               <div class="status-card pending" style="border-color:var(--border-gold);background:rgba(214,184,122,0.08)">
                 ${refTag}

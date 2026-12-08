@@ -763,6 +763,45 @@
       text-decoration: none; transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
     }
     .footer-desk-btn:hover { border-color: var(--border2); color: var(--gold-hi); }
+    .footer-admin-row {
+      width: 100%; max-width: 1200px; margin: 0.45rem auto 0; padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      display: none; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px;
+    }
+    /* -- SAAS RENTAL PRICING & SERVICE TIERS -- */
+    .saas-plans-wrap { margin-top: 2.25rem; padding-top: 1.75rem; border-top: 1px solid var(--border); }
+    .saas-plans-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .saas-plans-eyebrow { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--gold-hi); margin-bottom: 0.3rem; }
+    .saas-plans-title { font-family: 'Playfair Display', serif; font-size: clamp(1.45rem, 3vw, 2.05rem); font-weight: 600; color: var(--platinum); letter-spacing: -0.02em; line-height: 1.12; }
+    .saas-plans-title em { font-style: italic; color: var(--gold-hi); font-weight: 500; }
+    .saas-plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+    .plan-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 1.35rem 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;
+      position: relative; transition: border-color 180ms ease, transform 180ms var(--ease-out);
+    }
+    .plan-card:hover { border-color: var(--border-gold); transform: translateY(-2px); }
+    .plan-card.popular {
+      border-color: var(--border-gold);
+      background: linear-gradient(155deg, rgba(214, 184, 122, 0.10), rgba(17, 17, 20, 0.98) 65%);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+    }
+    .plan-badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; background: rgba(214, 184, 122, 0.16);
+      color: var(--gold-hi); border: 1px solid var(--border-gold); margin-bottom: 0.55rem;
+    }
+    .plan-name { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 600; color: var(--platinum); }
+    .plan-price { font-family: 'JetBrains Mono', monospace; font-size: 1.65rem; font-weight: 700; color: var(--gold-hi); margin: 0.45rem 0 0.2rem; }
+    .plan-price small { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+    .plan-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 0.85rem; }
+    .plan-feats { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--platinum); }
+    .plan-feats li::before { content: '✓ '; color: var(--gold-hi); font-weight: 700; margin-right: 4px; }
+
+    .footer-admin-lbl {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;
+      color: var(--gold); margin-right: 4px;
+    }
 
     .loading-screen {
       position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center;
@@ -855,10 +894,10 @@
           <div class="portal-crest">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
           </div>
-          <div class="portal-title">CricForge</div>
-          <div class="portal-sub">Where Competition Meets Control</div>
-          <p class="portal-copy">
-            Built for those who play to win. Verified player intake, high-stakes auctions, and live scoring — with zero guesswork.
+          <div class="portal-title" id="portalBrandTitle">CricForge</div>
+          <div class="portal-sub" id="portalBrandSub">Tournament Infrastructure. Built to Rent.</div>
+          <p class="portal-copy" id="portalBrandCopy">
+            Launch an isolated private workspace for your cricket league — verified player registration, live franchise auction stage, and umpire-locked scoring.
           </p>
         </div>
         <div class="portal-specs">
@@ -879,7 +918,7 @@
 
       <div class="portal-right cf-reveal-stage">
         <div class="portal-actions">
-          <a href="register.html" class="portal-btn-gold" data-magnetic>
+          <a href="register.html" id="portalRegLink" class="portal-btn-gold" data-magnetic>
             <span style="display:inline-flex;align-items:center;gap:9px">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
               Register as Player
@@ -904,20 +943,28 @@
             <div id="portalStatusResult" style="margin-top:10px;font-size:12.5px"></div>
           </div>
 
-          <button type="button" class="portal-btn-plat" onclick="enterAsViewer()">
+          <button type="button" class="portal-btn-plat" id="portalRentBtn" onclick="openRentModal('Championship Suite')">
+            <span style="display:inline-flex;align-items:center;gap:9px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              Rent CricForge for Your League
+            </span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+
+          <button type="button" class="portal-btn-plat" id="portalViewerBtn" onclick="enterAsViewer()">
             <span style="display:inline-flex;align-items:center;gap:9px">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-              Continue as Viewer
+              Explore Platform Showcase
             </span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </button>
         </div>
 
-        <div class="portal-footer">
+        <div class="portal-footer" id="portalDeskFooter">
           <span>Official Staff</span>
           <div style="display:flex;gap:14px;align-items:center">
-            <a href="login.html?role=admin">Tournament Desk</a>
-            <a href="login.html?role=umpire">Umpire Login</a>
+            <a href="login.html?role=admin" id="portalFooterDeskLink">Organiser / Desk Login</a>
+            <a href="login.html?role=umpire" id="portalFooterUmpireLink">Umpire Login</a>
           </div>
         </div>
       </div>
@@ -930,12 +977,12 @@
     <div class="gender-bar" id="genderBar">
       <div class="gender-bar-row1">
         <div class="gb-left">
-          <div class="brand-mark-sm" aria-hidden="true">
+          <div class="brand-mark-sm" id="brandCrestBox" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
           </div>
           <div class="topbar-brand male" id="topbarBrand">
-            <span class="brand-word">CricForge</span>
-            <span class="brand-div">Tournament &amp; Auction Hub</span>
+            <span class="brand-word" id="brandMainTitle">CricForge</span>
+            <span class="brand-div" id="brandSubTitle">Tournament &amp; Auction Hub</span>
           </div>
           <span id="roleBadge" class="viewer-badge">Viewer</span>
         </div>
@@ -955,34 +1002,12 @@
             Check Status
           </a>
 
-          <!-- Master Admin ONLY controls -->
+          <!-- Primary Master Admin Header Controls (utilities live cleanly in Footer) -->
           <button class="btn" id="liveBtn" style="display:none" onclick="openLiveView()"><span class="lv-dot male" id="lvDot"></span> Live Broadcast</button>
           <button class="btn" id="notifRegsBtn" style="display:none" onclick="openRegsFromNotif()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             Requests <span class="notif-count" id="notifCountTop">0</span>
           </button>
-          <a href="scoring.html" class="btn" id="scoringLink" style="display:none">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 4.5 5 5L8 21l-5-5L14.5 4.5Z"/><path d="m17 2 5 5"/></svg>
-            Scoring
-          </a>
-          <button class="btn" id="exportBtn" style="display:none" onclick="exportData()">Export</button>
-          <button class="btn" id="pptBtn" style="display:none" onclick="downloadPPT()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            PPT
-          </button>
-          <button class="btn" id="squadsPdfTopBtn" style="display:none" onclick="downloadSquadsPDF()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-            Squads PDF
-          </button>
-          <button class="btn" id="qrBtn" style="display:none" onclick="openQrModal()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/></svg>
-            Pay QR
-          </button>
-          <button class="btn" id="umpireCredsBtn" style="display:none" onclick="openUmpireModal()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            Umpires
-          </button>
-          <button class="btn btn-d" id="resetBtn" style="display:none" onclick="if(confirm('Reset ALL auction data?'))hardReset()">Reset</button>
           <button class="btn" id="logoutBtn" style="display:none" onclick="doLogout()">Logout</button>
         </div>
       </div>
@@ -1023,12 +1048,63 @@
 
       <!-- DASHBOARD / LANDING SHOWCASE -->
       <div id="page-dashboard" class="page active">
-        <!-- Admin Shareable Links & Approvals Banner -->
+        <!-- Admin Shareable Links, Tournament Name & Master Multi-Tournament Switcher -->
         <div id="adminOpsPanel" style="display:none">
-          <div class="share-box">
+          <!-- Master Admin ONLY Client Tournament Switcher & Creator -->
+          <div id="masterOpsBar" class="card" style="display:none;margin-bottom:0.9rem;padding:0.95rem 1.15rem;border-color:var(--border-gold);background:linear-gradient(135deg,rgba(214,184,122,0.10),rgba(17,17,20,0.96))">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+              <div>
+                <div style="font-size:10.5px;font-weight:700;color:var(--gold-hi);text-transform:uppercase;letter-spacing:0.12em">Master Command · Multi-Tournament Control</div>
+                <div style="font-size:12.5px;color:var(--platinum);margin-top:2px" id="masterContextLabel">Managing Main Tournament (Default)</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <select id="masterTenantSelect" onchange="openClientTenantWorkspace(this.value)" style="padding:7px 11px;border:1px solid var(--border2);border-radius:9px;font-size:12.5px;background:#09090b;color:var(--platinum);min-width:210px;font-family:inherit"></select>
+                <button type="button" class="btn btn-gold" onclick="openTournamentsModal()">+ Client Tournament</button>
+                <button type="button" class="btn" id="backToMainTenantBtn" style="display:none" onclick="switchTenant('main')">Return to Main</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tournament Name & Official Logo Identity Card -->
+          <div id="orgTournamentNameCard" class="card" style="display:none;margin-bottom:0.9rem;padding:0.95rem 1.15rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+              <div id="orgNameEditWrap" style="flex:1;min-width:240px">
+                <div style="font-size:10.5px;font-weight:700;color:var(--gold-hi);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:5px">Your Tournament Name</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <input id="orgTournNameEditInp" maxlength="80" placeholder="Enter your official tournament name" style="flex:1;min-width:190px;padding:8px 12px;background:#09090b;border:1px solid var(--border2);border-radius:9px;color:var(--platinum);font-size:13.5px;font-family:inherit">
+                  <button type="button" class="btn btn-gold" id="saveTournNameBtn" onclick="saveTournamentName()">Save Name</button>
+                </div>
+              </div>
+              <div id="tournLogoSection" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                <div id="tournLogoPreviewBox" style="width:48px;height:48px;border-radius:11px;background:#09090b;border:1px solid var(--border-gold);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0">
+                  <img id="tournLogoPreviewImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:contain">
+                  <span id="tournLogoPreviewFb" style="font-size:11px;color:var(--muted);font-weight:700">LOGO</span>
+                </div>
+                <div>
+                  <div style="font-size:10.5px;font-weight:700;color:var(--gold-hi);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:5px">Tournament Logo (PPT &amp; Portal)</div>
+                  <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+                    <label for="tournLogoFile" class="btn" style="padding:5px 11px;font-size:12px;min-height:32px;cursor:pointer">Upload Logo</label>
+                    <input type="file" id="tournLogoFile" accept="image/*" style="display:none" onchange="uploadTournamentLogo(this)">
+                    <button type="button" class="btn btn-d" id="removeTournLogoBtn" style="display:none;padding:5px 10px;font-size:11.5px;min-height:32px" onclick="removeTournamentLogo()">Remove</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="share-box" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+            <div class="share-card">
+              <div style="font-size:11.5px;font-weight:700;color:var(--gold-hi);text-transform:uppercase;letter-spacing:0.08em">Player Registration Link</div>
+              <div style="font-size:12.5px;color:var(--muted)">Isolated to this tournament only. Players registering here join this roster only.</div>
+              <div class="share-url" id="shareRegUrl"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-gold" onclick="copyShareLink('register')">Copy Registration Link</button>
+                <a href="register.html" id="openRegPortalLink" class="btn">Open Portal</a>
+              </div>
+            </div>
             <div class="share-card">
               <div style="font-size:11.5px;font-weight:700;color:var(--gold-hi);text-transform:uppercase;letter-spacing:0.08em">Live Auction Broadcast</div>
-              <div style="font-size:12.5px;color:var(--muted)">Drop this anywhere. Spectators watch every bid and gavel slam without signing in.</div>
+              <div style="font-size:12.5px;color:var(--muted)">Isolated spectator feed for this tournament. Live bids and gavel slams without sign-in.</div>
               <div class="share-url" id="shareAuctionUrl"></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button class="btn btn-gold" onclick="copyShareLink('auction')">Copy Auction Link</button>
@@ -1037,11 +1113,11 @@
             </div>
             <div class="share-card">
               <div style="font-size:11.5px;font-weight:700;color:var(--gold-hi);text-transform:uppercase;letter-spacing:0.08em">Live Match Center</div>
-              <div style="font-size:12.5px;color:var(--muted)">Ball-by-ball scorecards, Points Table, and MVP standings updated live.</div>
+              <div style="font-size:12.5px;color:var(--muted)">Ball-by-ball scorecards, Points Table, and MVP standings isolated to this tournament.</div>
               <div class="share-url" id="shareScoringUrl"></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button class="btn btn-gold" onclick="copyShareLink('scoring')">Copy Scoring Link</button>
-                <a href="scoring.html" class="btn">Open Scorer</a>
+                <a href="scoring.html" id="openScorerDashLink" class="btn">Open Scorer</a>
                 <button type="button" class="btn" onclick="openUmpireModal()">Umpire Credentials</button>
               </div>
             </div>
@@ -1052,27 +1128,30 @@
         <div id="viewerShowcase">
           <div class="hero-split">
             <div class="cf-stadium-watermark" aria-hidden="true">
-              <svg width="100%" height="100%" viewBox="0 0 900 420" preserveAspectRatio="xMidYMid slice" fill="none">
-                <ellipse cx="710" cy="210" rx="280" ry="185" stroke="rgba(214,184,122,0.065)" stroke-width="1"/>
-                <ellipse cx="710" cy="210" rx="195" ry="125" stroke="rgba(255,255,255,0.04)" stroke-width="1" stroke-dasharray="4 6"/>
-                <rect x="694" y="135" width="32" height="150" rx="2" stroke="rgba(214,184,122,0.08)" stroke-width="1"/>
-                <line x1="680" y1="162" x2="740" y2="162" stroke="rgba(214,184,122,0.08)" stroke-width="1"/>
-                <line x1="680" y1="258" x2="740" y2="258" stroke="rgba(214,184,122,0.08)" stroke-width="1"/>
+              <svg width="100%" height="100%" viewBox="0 0 900 420" preserveAspectRatio="xMidYMid meet" fill="none">
+                <ellipse cx="615" cy="210" rx="265" ry="185" stroke="rgba(214,184,122,0.065)" stroke-width="1"/>
+                <ellipse cx="615" cy="210" rx="195" ry="125" stroke="rgba(255,255,255,0.04)" stroke-width="1" stroke-dasharray="4 6"/>
+                <rect x="599" y="135" width="32" height="150" rx="2" stroke="rgba(214,184,122,0.08)" stroke-width="1"/>
+                <line x1="585" y1="162" x2="645" y2="162" stroke="rgba(214,184,122,0.08)" stroke-width="1"/>
+                <line x1="585" y1="258" x2="645" y2="258" stroke="rgba(214,184,122,0.08)" stroke-width="1"/>
               </svg>
             </div>
             <div>
-              <div class="hero-eyebrow cf-reveal-lead">BUILT FOR THOSE WHO PLAY TO WIN</div>
-              <h1 class="hero-h1 cf-reveal-lead">Own the Auction. <em>Command the Game.</em></h1>
-              <p class="hero-p cf-reveal-support">
-                From the first bid to the final ball. Every franchise, every player, every decision — <strong>under your control</strong>.
+              <div class="hero-eyebrow cf-reveal-lead" id="heroEyebrowTxt">TURNKEY CRICKET SAAS · BUILT TO RENT</div>
+              <h1 class="hero-h1 cf-reveal-lead" id="heroHeadingHtml">Rent the Floor. <em>Own Your League.</em></h1>
+              <p class="hero-p cf-reveal-support" id="heroSubTxt">
+                Launch your own isolated tournament portal in minutes. Dedicated player registration links, live franchise auction stage, and umpire-locked scoring — <strong>without sharing data</strong>.
               </p>
               <div class="hero-cta cf-reveal-support">
-                <a href="register.html" class="btn btn-gold cf-arrow-btn" data-magnetic style="padding:0.78rem 1.35rem;font-size:13.5px">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-                  Claim Your Spot
+                <button type="button" id="rentHeroBtn" class="btn btn-gold cf-arrow-btn" data-magnetic style="padding:0.78rem 1.35rem;font-size:13.5px" onclick="openRentModal('Championship Suite')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                  Rent a Tournament
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+                <a href="register.html" id="heroRegLink" class="btn" style="padding:0.78rem 1.35rem;font-size:13.5px">
+                  Register as Player
                 </a>
-                <a href="register.html?tab=status" class="btn" style="padding:0.78rem 1.35rem;font-size:13.5px">
+                <a href="register.html?tab=status" id="heroStatusLink" class="btn" style="padding:0.78rem 1.35rem;font-size:13.5px">
                   Check Player Status
                 </a>
               </div>
@@ -1129,9 +1208,9 @@
                   <div class="preview-mini-v" id="previewMiniV2">8 Squads</div>
                 </div>
               </div>
-              <div style="margin-top:0.8rem;padding-top:0.7rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11.5px">
-                <span style="color:var(--muted)">Inspect verified squads &amp; rosters</span>
-                <button type="button" onclick="showPage('teams', document.getElementById('navTeamsBtn'))" style="border:none;background:transparent;color:var(--gold-hi);font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer">Browse Franchises &rarr;</button>
+              <div id="heroPreviewFooterRow" style="margin-top:0.8rem;padding-top:0.7rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11.5px">
+                <span id="heroPreviewFootTxt" style="color:var(--muted)">Turnkey isolated tournament stack</span>
+                <button type="button" id="heroPreviewBrowseBtn" onclick="showPage('teams', document.getElementById('navTeamsBtn'))" style="display:none;border:none;background:transparent;color:var(--gold-hi);font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer">Browse Franchises &rarr;</button>
               </div>
             </div>
           </div>
@@ -1170,16 +1249,76 @@
 
             <div class="workflow-aside" data-spotlight id="viewerConstitutionCard">
               <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:0.35rem">
-                <div class="workflow-heading">Tournament Constitution</div>
-                <button type="button" onclick="showPage('rules', document.getElementById('navRulesBtn'))" style="border:none;background:transparent;color:var(--gold-hi);font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer">All Rules &rarr;</button>
+                <div class="workflow-heading" id="vcHeading">Tenant Isolation &amp; Privacy</div>
+                <button type="button" id="vcAllRulesBtn" onclick="showPage('rules', document.getElementById('navRulesBtn'))" style="display:none;border:none;background:transparent;color:var(--gold-hi);font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer">All Rules &rarr;</button>
               </div>
-              <p class="workflow-sub">House rules. Hard purses and strict bid ceilings enforced automatically on every draw.</p>
-              <div class="wf-step"><strong>Franchise Purse</strong><span id="vcPurse">&#8377;8,000</span></div>
-              <div class="wf-step"><strong>Base Entry (Normal / Icon)</strong><span id="vcBases">&#8377;100 / &#8377;200</span></div>
-              <div class="wf-step"><strong>Max Bid Cap (Normal / Icon)</strong><span id="vcCaps">&#8377;1,000 / &#8377;2,000</span></div>
-              <div class="wf-step"><strong>One-Time Budget Top-up</strong><span id="vcTopup">&#8377;1,000</span></div>
+              <p class="workflow-sub" id="vcSub">Every league runs inside its own cloud partition. Zero shared teams, purses, or owner details.</p>
+              <div class="wf-step"><strong id="vcK1">Workspace Scope</strong><span id="vcPurse">Per-League Partition</span></div>
+              <div class="wf-step"><strong id="vcK2">Player Contact PII</strong><span id="vcBases">Desk-Only Access</span></div>
+              <div class="wf-step"><strong id="vcK3">Organiser Console</strong><span id="vcCaps">Credential Locked</span></div>
+              <div class="wf-step"><strong id="vcK4">Scoring Officials</strong><span id="vcTopup">Scoped Umpire IDs</span></div>
             </div>
           </div>
+
+          <!-- SAAS RENTAL PACKAGES (Visible on main platform landing, hidden inside rented client workspaces) -->
+          <section class="saas-plans-wrap cf-scroll-reveal" id="saasPlansSection">
+            <div class="saas-plans-head">
+              <div>
+                <div class="saas-plans-eyebrow">SAAS TOURNAMENT RENTALS</div>
+                <h2 class="saas-plans-title">Pick Your Tier. <em>Launch Isolated.</em></h2>
+              </div>
+              <div style="font-size:12.5px;color:var(--muted);max-width:44ch">Every rental unlocks dedicated organiser credentials, a private player registration URL, live auction broadcast, and umpire scoring access.</div>
+            </div>
+            <div class="saas-plans-grid">
+              <div class="plan-card" data-spotlight>
+                <div>
+                  <span class="plan-badge">Starter League</span>
+                  <div class="plan-name">Single Season Pass</div>
+                  <div class="plan-price">&#8377;1,999 <small>/ tournament</small></div>
+                  <p class="plan-desc">Built for box-cricket cups and corporate knockout weekends.</p>
+                  <ul class="plan-feats">
+                    <li>Isolated workspace &amp; organiser login</li>
+                    <li>Dedicated player registration &amp; Pay QR</li>
+                    <li>Live Auction Floor &amp; Squads PDF</li>
+                    <li>1 Scoped Umpire scoring credential</li>
+                  </ul>
+                </div>
+                <button type="button" class="btn" style="width:100%" onclick="openRentModal('Single Season Pass')">Book Starter Pass &rarr;</button>
+              </div>
+
+              <div class="plan-card popular" data-spotlight>
+                <div>
+                  <span class="plan-badge">Most Rented · Full Stack</span>
+                  <div class="plan-name">Championship Suite</div>
+                  <div class="plan-price">&#8377;3,999 <small>/ season</small></div>
+                  <p class="plan-desc">Complete franchise auction, live scoring, NRR table, and MVP telemetry.</p>
+                  <ul class="plan-feats">
+                    <li>Custom tournament name &amp; private portals</li>
+                    <li>Unlimited teams, players &amp; bulk roster tools</li>
+                    <li>Live Ball-by-Ball Scorer &amp; MVP 2.0</li>
+                    <li>Website-themed Squads &amp; Players PDFs</li>
+                  </ul>
+                </div>
+                <button type="button" class="btn btn-gold" style="width:100%" onclick="openRentModal('Championship Suite')">Rent Championship Suite &rarr;</button>
+              </div>
+
+              <div class="plan-card" data-spotlight>
+                <div>
+                  <span class="plan-badge">Multi-Event Partner</span>
+                  <div class="plan-name">Academy &amp; Network</div>
+                  <div class="plan-price">Custom <small>/ season</small></div>
+                  <p class="plan-desc">Priority onboarding and support for associations running multiple tournaments.</p>
+                  <ul class="plan-feats">
+                    <li>Multiple isolated tournament portals</li>
+                    <li>Dedicated onboarding &amp; setup support</li>
+                    <li>Unlimited Umpire &amp; Organiser desks</li>
+                    <li>Priority real-time cloud hosting</li>
+                  </ul>
+                </div>
+                <button type="button" class="btn" style="width:100%" onclick="openRentModal('Academy & Network')">Request Network Quote &rarr;</button>
+              </div>
+            </div>
+          </section>
         </div>
 
         <div class="g4 cf-scroll-reveal" id="dashMetrics"></div>
@@ -1311,11 +1450,14 @@
 
       <!-- SQUADS -->
       <div id="page-squads" class="page">
-        <div id="squadsPdfBar" style="display:none;justify-content:space-between;align-items:center;gap:10px;margin-bottom:0.85rem;flex-wrap:wrap">
-          <div style="font-size:12.5px;color:var(--muted)">Review franchise rosters or export every squad together in one PDF report.</div>
+        <div id="squadsPdfBar" class="card" style="display:none;padding:0.95rem 1.15rem;margin-bottom:1rem;border-color:var(--border-gold);background:linear-gradient(135deg,rgba(214,184,122,0.09),rgba(17,17,20,0.95));justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <div id="squadsPdfBadge" style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--gold-hi)">Official Franchise Squads</div>
+            <div id="squadsPdfSubtitle" style="font-size:12.5px;color:var(--platinum);margin-top:2px">Download a formatted PDF of every franchise squad and roster.</div>
+          </div>
           <button type="button" class="btn btn-gold" id="squadsPdfBtn" onclick="downloadSquadsPDF()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Export All Squads PDF
+            Download Squads
           </button>
         </div>
         <div class="tabtab" id="squadTabs"></div>
@@ -1376,9 +1518,37 @@
         </a>
       </div>
       <div class="footer-desk-row">
-        <a href="login.html?role=admin" class="footer-desk-btn" id="footerDeskBtn" style="display:inline-flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg> Tournament Desk</a>
+        <a href="login.html?role=admin" class="footer-desk-btn" id="footerDeskBtn" style="display:inline-flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg> Organiser / Desk Login</a>
         <a href="login.html?role=umpire" class="footer-desk-btn" id="footerUmpireBtn" style="display:inline-flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Umpire Login</a>
       </div>
+    </div>
+    <div class="footer-admin-row" id="footerAdminRow">
+      <span class="footer-admin-lbl">Admin Command</span>
+      <a href="scoring.html" class="btn" id="scoringLink" style="display:none">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 4.5 5 5L8 21l-5-5L14.5 4.5Z"/><path d="m17 2 5 5"/></svg>
+        Scoring
+      </a>
+      <button type="button" class="btn" id="exportBtn" style="display:none" onclick="exportData()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export PDF
+      </button>
+      <button type="button" class="btn" id="pptBtn" style="display:none" onclick="downloadPPT()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        PPT
+      </button>
+      <button type="button" class="btn" id="qrBtn" style="display:none" onclick="openQrModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/></svg>
+        Pay QR
+      </button>
+      <button type="button" class="btn" id="umpireCredsBtn" style="display:none" onclick="openUmpireModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Umpires
+      </button>
+      <button type="button" class="btn btn-gold" id="masterTournamentsBtn" style="display:none" onclick="openTournamentsModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        Client Tournaments
+      </button>
+      <button type="button" class="btn btn-d" id="resetBtn" style="display:none" onclick="if(confirm('Reset ALL auction data?'))hardReset()">Reset</button>
     </div>
   </footer>
 
@@ -1501,10 +1671,19 @@
         <textarea id="rejectReasonInput" rows="3" placeholder="Explain clearly what needs to be fixed, or why the application is rejected..."></textarea>
       </div>
       <input type="hidden" id="rejectRegId">
-      <div class="mbtns" style="flex-wrap:wrap">
+      <div id="rejectFormActions" class="mbtns" style="flex-wrap:wrap">
         <button type="button" class="btn btn-gold" id="sendEditableBtn" style="flex:1 1 180px" onclick="confirmRejection(true)">Send Editable Request</button>
         <button type="button" class="btn btn-d" id="completeRejectBtn" style="flex:1 1 150px" onclick="confirmRejection(false)">Completely Reject</button>
         <button type="button" class="btn" onclick="closeModal('rejectModal')">Cancel</button>
+      </div>
+      <div id="rejectLinkReadyWrap" style="display:none;margin-top:0.9rem;padding:0.9rem;border-radius:12px;background:rgba(214,184,122,0.09);border:1px solid var(--border-gold)">
+        <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold-hi);margin-bottom:6px">Editable Request Ready — Send Link To Player</div>
+        <input id="rejectEditUrlOut" type="text" readonly onclick="this.select()" style="width:100%;padding:8px 10px;border-radius:8px;background:#09090b;border:1px solid var(--border2);color:var(--platinum);font-family:'JetBrains Mono',monospace;font-size:11.5px;margin-bottom:8px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-gold" id="copyRejectEditUrlBtn" onclick="copyCurrentRejectEditLink()">Copy Edit Link</button>
+          <a class="btn" id="openRejectEditUrlLink" href="#" target="_blank" rel="noopener noreferrer">Open Link</a>
+          <button type="button" class="btn" style="margin-left:auto" onclick="closeModal('rejectModal')">Done</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1528,7 +1707,7 @@
       <div class="fr"><label>CricHeroes Profile Link (Optional)</label><input id="pCricHeroes" type="url" placeholder="https://cricheroes.com/..."></div>
       <div class="fr"><label>Custom Base Price (&#8377;) — 0 = rule default</label><input id="pBase" type="number" value="0"></div>
       <div class="fr">
-        <label>Player Photo</label>
+        <label>Player Photo <span style="color:#f87171">*</span></label>
         <input id="pPhoto" type="hidden" value="">
         <div id="pPhotoPreviewWrap" style="display:none;margin-bottom:8px;position:relative;text-align:center">
           <img id="pPhotoPreview" src="" alt="Preview" style="width:100px;height:100px;object-fit:cover;border-radius:10px;border:1px solid var(--border2)">
@@ -1557,6 +1736,17 @@
       <div class="fr"><label>Franchise Name *</label><input id="tName" placeholder="Team name"></div>
       <div class="fr"><label>Owner / Captain</label><input id="tOwner" placeholder="Owner name"></div>
       <div class="fr"><label>Starting Budget (&#8377;)</label><input id="tBudget" type="number" value="8000"></div>
+      <div class="fr">
+        <label>Team Logo (Shown on Squads &amp; PPT)</label>
+        <div id="tLogoPreviewWrap" style="display:none;align-items:center;gap:10px;margin-bottom:8px;padding:8px 10px;border-radius:10px;background:#09090b;border:1px solid var(--border-gold)">
+          <img id="tLogoPreviewImg" src="" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:contain;background:rgba(255,255,255,0.03)">
+          <div style="flex:1;font-size:12px;color:var(--platinum)">Logo Ready</div>
+          <button type="button" class="btn btn-d" style="padding:4px 9px;font-size:11px;min-height:28px" onclick="removeTeamLogoPreview()">Remove</button>
+        </div>
+        <label for="tLogoFile" id="tLogoFileLabel" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px dashed var(--border2);border-radius:var(--radius);cursor:pointer;font-size:12px;font-weight:600;color:var(--gold-hi)">Choose Team Logo</label>
+        <input type="file" id="tLogoFile" accept="image/*" style="display:none" onchange="previewTeamLogo(this)">
+        <input type="hidden" id="tLogo">
+      </div>
       <input type="hidden" id="tEditId">
       <div class="mbtns">
         <button type="button" class="btn btn-d" id="deleteTeamModalBtn" style="display:none;margin-right:auto" onclick="removeTeamFromModal()">Remove Team</button>
@@ -1651,10 +1841,111 @@
     </div>
   </div>
 
+  <!-- CLIENT TOURNAMENTS MODAL (Master Admin Only) -->
+  <div class="ov" id="tournamentsModal" onclick="maybeClose('tournamentsModal',event)">
+    <div class="modal" style="max-width:600px"><button class="cx" aria-label="Close dialog" onclick="closeModal('tournamentsModal')">&#10005;</button>
+      <h3>Add Client Tournament</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:1rem">Provision a completely isolated tournament workspace with system-generated organiser credentials and separate registration, auction, and scoring links. Only Master Admin can view or switch between all tournaments.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="fr" style="margin-bottom:0.75rem">
+          <label>Organiser / Client Name *</label>
+          <input id="tournOwnerInp" placeholder="e.g. Siddharth Patil">
+        </div>
+        <div class="fr" style="margin-bottom:0.75rem">
+          <label>Initial Tournament Name *</label>
+          <input id="tournNameInp" maxlength="80" placeholder="e.g. Premier Box League">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="fr" style="margin-bottom:0.75rem">
+          <label>Organiser User ID *</label>
+          <div style="display:flex;gap:6px">
+            <input id="tournUserInp" placeholder="e.g. org-a7k2" style="flex:1;min-width:0">
+            <button type="button" class="btn" style="padding:6px 10px;font-size:11px;white-space:nowrap" onclick="randomizeTournId()">Auto</button>
+          </div>
+        </div>
+        <div class="fr" style="margin-bottom:0.75rem">
+          <label>Password (min 6 chars) *</label>
+          <div style="display:flex;gap:6px">
+            <input id="tournPwdInp" placeholder="e.g. ORG-4821-XP9" style="flex:1;min-width:0">
+            <button type="button" class="btn" style="padding:6px 10px;font-size:11px;white-space:nowrap" onclick="randomizeTournPwd()">Auto</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem">
+        <button type="button" class="btn btn-gold" id="createTournBtn" style="flex:1" onclick="createOrganizerTournament()">Generate Tournament &amp; Credentials</button>
+        <button type="button" class="btn" onclick="randomizeTournCreds()">Randomize Credentials</button>
+      </div>
+
+      <div id="tournModalStatus" class="msg" style="display:none;margin-bottom:0.85rem"></div>
+
+      <div id="tournSlipBox" style="display:none;padding:0.9rem;border-radius:12px;background:rgba(214,184,122,0.09);border:1px solid var(--border-gold);margin-bottom:1rem">
+        <div id="tournSlipTitle" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold-hi);margin-bottom:6px">Client Tournament Ready — Share With Organiser</div>
+        <div id="tournSlipContent" style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--platinum);line-height:1.65;word-break:break-all"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <a href="login.html?role=admin" id="tournSlipLoginLink" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="font-size:12px;padding:6px 12px">Open Organiser Login &rarr;</a>
+          <button type="button" class="btn" style="font-size:12px;padding:6px 12px" onclick="copyTournLoginUrl()">Copy Login Link</button>
+          <button type="button" class="btn" style="font-size:12px;padding:6px 12px" onclick="copyTournSlip()">Copy Full Kit</button>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:0.85rem;margin-bottom:0.9rem">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold-hi);margin-bottom:8px">Pending SaaS Rental Inquiries <span class="badge b-amber" id="rentalReqBadge" style="margin-left:6px">0</span></div>
+        <div id="rentalRequestsWrap" style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:0.85rem">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:8px">All Client Tournaments</div>
+        <div id="tournamentsListWrap" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+      <div class="mbtns"><button class="btn" onclick="closeModal('tournamentsModal')">Close</button></div>
+    </div>
+  </div>
+
+  <!-- PUBLIC SAAS TOURNAMENT RENTAL REQUEST MODAL -->
+  <div class="ov" id="rentModal" onclick="maybeClose('rentModal',event)">
+    <div class="modal" style="max-width:500px"><button class="cx" aria-label="Close dialog" onclick="closeModal('rentModal')">&#10005;</button>
+      <h3>Rent CricForge Platform</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:1rem">Reserve an isolated tournament workspace. After confirmation, our Master Desk issues your organiser User ID, Password, and private tournament links.</p>
+      <div id="rentFormWrap">
+        <div class="fr">
+          <label>Selected Plan *</label>
+          <select id="rentPlanInp">
+            <option value="Single Season Pass">Single Season Pass (&#8377;1,999 / tournament)</option>
+            <option value="Championship Suite" selected>Championship Suite (&#8377;3,999 / season)</option>
+            <option value="Academy & Network">Academy &amp; Network (Custom)</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="fr"><label>Organiser Name *</label><input id="rentOrgNameInp" placeholder="e.g. Rohan Verma"></div>
+          <div class="fr"><label>WhatsApp / Mobile *</label><input id="rentPhoneInp" type="tel" maxlength="14" placeholder="10-digit mobile"></div>
+        </div>
+        <div class="fr"><label>Proposed Tournament Name *</label><input id="rentTournNameInp" maxlength="100" placeholder="e.g. Pune Premier Cup 2026"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="fr"><label>Estimated Teams</label><input id="rentTeamsInp" type="number" min="2" max="64" value="8"></div>
+          <div class="fr"><label>Expected Start Date</label><input id="rentDateInp" type="date"></div>
+        </div>
+        <div class="fr"><label>City / Notes (Optional)</label><input id="rentNotesInp" placeholder="e.g. Mumbai · Night tournament"></div>
+        <div id="rentModalStatus" class="msg" style="display:none;margin-bottom:0.85rem"></div>
+        <div class="mbtns">
+          <button type="button" class="btn btn-gold" id="submitRentBtn" onclick="submitRentalRequest()">Submit Rental Request</button>
+          <button type="button" class="btn" onclick="closeModal('rentModal')">Cancel</button>
+        </div>
+      </div>
+      <div id="rentDoneWrap" style="display:none;text-align:center;padding:0.75rem 0">
+        <div style="font-size:2rem;margin-bottom:0.4rem">&#9989;</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:600;color:var(--platinum);margin-bottom:6px">Rental Request Logged</div>
+        <div id="rentRefBadge" style="display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(214,184,122,0.12);border:1px solid var(--border-gold);font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--gold-hi);margin-bottom:0.75rem"></div>
+        <p style="font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:1rem">Our Tournament Desk has received your booking. Your organiser credentials and private links will be sent shortly on WhatsApp.</p>
+        <button type="button" class="btn btn-gold" onclick="closeModal('rentModal')">Back to Platform</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
     import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 
     const firebaseConfig = {
@@ -1702,17 +1993,47 @@
     // STATE — single official tournament state (stored in auction/main)
     // ═══════════════════════════════════════════════════════
     const STATE = {
-      male: { players: makeDefaultPlayers(MALE_DEFAULTS), teams: JSON.parse(JSON.stringify(MALE_DEFAULTS.teams)), rules: { ...MALE_DEFAULTS.rules }, auctionState: { currentId: null, bid: 0, sel: null, drawn: [] }, sqTab: 0, loaded: false }
+      male: { players: [], teams: [], tournamentLogo: '', rules: { ...MALE_DEFAULTS.rules }, auctionState: { currentId: null, bid: 0, sel: null, drawn: [] }, sqTab: 0, loaded: false }
     };
 
     let gender = 'male';
     const urlParams = new URLSearchParams(window.location.search);
+    let currentTid = (urlParams.get('t') || 'main').trim().toLowerCase() || 'main';
+    if (!/^[a-z0-9-]+$/.test(currentTid)) currentTid = 'main';
+    let isMaster = false;
+    let isOrgAdmin = false;
+    let orgTenantId = '';
+    let currentTenantMeta = null;
     let isAdmin = false;
     let isUmpireSession = false;
     const isShareAuction = (urlParams.get('share') === 'auction' || urlParams.get('live') === '1');
-    let viewerEntered = isShareAuction || urlParams.get('viewer') === '1' || sessionStorage.getItem('cf_viewer_ok') === '1';
+    const canViewTournamentData = () => isAdmin || isUmpireSession || isShareAuction;
+    let viewerEntered = isShareAuction || (currentTid === 'main' && (urlParams.get('viewer') === '1' || sessionStorage.getItem('cf_viewer_ok') === '1'));
     let regFilterStatus = 'pending';
     let _unsubMale = null;
+    let _unsubRegs = null;
+    let _unsubQr = null;
+    let _unsubStats = null;
+    let _unsubTenantMeta = null;
+    let _unsubPrivateContacts = null;
+    let _privateContacts = {};
+    let _subscribedTid = null;
+
+    const auctionDocId = (tid = currentTid) => (tid === 'main' ? 'main' : tid);
+    const tourneyDocId = (tid = currentTid) => (tid === 'main' ? 'male' : tid);
+    const photoDocId = (pid, tid = currentTid) => `${tid === 'main' ? 'male' : tid}_${pid}`;
+    const regCollectionRef = (tid = currentTid) => (tid === 'main' ? collection(db, 'registrations') : collection(db, 'tenants', tid, 'registrations'));
+    const regDocRef = (regId, tid = currentTid) => (tid === 'main' ? doc(db, 'registrations', String(regId)) : doc(db, 'tenants', tid, 'registrations', String(regId)));
+    const qrDocRef = (tid = currentTid) => (tid === 'main' ? doc(db, 'auction', 'paymentQr') : doc(db, 'tenants', tid, 'public', 'paymentQr'));
+    const privateContactsDocRef = (tid = currentTid) => (tid === 'main' ? doc(db, 'auctionPrivate', 'main') : doc(db, 'tenants', tid, 'private', 'contacts'));
+    const urlWithTenant = (page, extra = {}, tid = currentTid) => {
+      const u = new URL(page, window.location.href);
+      if (tid && tid !== 'main') u.searchParams.set('t', tid);
+      Object.entries(extra).forEach(([k, v]) => {
+        if (v !== '' && v !== null && v !== undefined) u.searchParams.set(k, String(v));
+      });
+      return u.href;
+    };
     let _legacyCleanupRan = false;
     let hasAutoNavigated = false;
     const ALL_REGS = [];
@@ -1771,11 +2092,42 @@
     function syncEntryPortalVisibility() {
       const gate = document.getElementById('entryPortal');
       if (!gate) return;
-      const shouldGate = !isAdmin && !viewerEntered && !isShareAuction;
+      const isClientProtected = currentTid !== 'main' && !canViewTournamentData();
+      const shouldGate = isClientProtected || (!canViewTournamentData() && !viewerEntered);
       gate.classList.toggle('open', shouldGate);
+
+      const pTitle = document.getElementById('portalBrandTitle');
+      const pSub = document.getElementById('portalBrandSub');
+      const pCopy = document.getElementById('portalBrandCopy');
+      const pViewer = document.getElementById('portalViewerBtn');
+      const pRent = document.getElementById('portalRentBtn');
+      const pReg = document.getElementById('portalRegLink');
+      const pDesk = document.getElementById('portalFooterDeskLink');
+      const pUmp = document.getElementById('portalFooterUmpireLink');
+      const tName = (currentTid !== 'main' && currentTenantMeta && currentTenantMeta.tournamentName) ? currentTenantMeta.tournamentName : 'Tournament Workspace';
+      if (currentTid !== 'main') {
+        if (pTitle) pTitle.textContent = tName;
+        if (pSub) pSub.textContent = 'Isolated League Workspace · Authorized Access';
+        if (pCopy) pCopy.textContent = 'This tournament workspace is private to its Organiser and Umpire officials. Players can register or check their approval status below.';
+        if (pViewer) pViewer.style.display = 'none';
+        if (pRent) pRent.style.display = 'none';
+        if (pReg) pReg.href = urlWithTenant('register.html');
+        if (pDesk) pDesk.href = urlWithTenant('login.html', { role: 'admin' });
+        if (pUmp) pUmp.href = urlWithTenant('login.html', { role: 'umpire' });
+      } else {
+        if (pTitle) pTitle.textContent = 'CricForge';
+        if (pSub) pSub.textContent = 'Tournament Infrastructure. Built to Rent.';
+        if (pCopy) pCopy.textContent = 'Launch an isolated private workspace for your cricket league — verified player registration, live franchise auction stage, and umpire-locked scoring.';
+        if (pViewer) pViewer.style.display = 'flex';
+        if (pRent) pRent.style.display = 'flex';
+        if (pReg) pReg.href = 'register.html';
+        if (pDesk) pDesk.href = 'login.html?role=admin';
+        if (pUmp) pUmp.href = 'login.html?role=umpire';
+      }
     }
 
     window.enterAsViewer = () => {
+      if (currentTid !== 'main' && !canViewTournamentData()) return;
       viewerEntered = true;
       sessionStorage.setItem('cf_viewer_ok', '1');
       syncEntryPortalVisibility();
@@ -1795,33 +2147,38 @@
       return d;
     }
 
-    window.portalCheckStatus = () => {
+    window.portalCheckStatus = async () => {
       const mobile10 = normalizePhone(document.getElementById('portalMobileInput').value);
       const box = document.getElementById('portalStatusResult');
       if (!/^[6-9]\d{9}$/.test(mobile10)) {
         box.innerHTML = '<div style="color:#fecaca">Enter a valid 10-digit mobile number.</div>';
         return;
       }
-      const rec = ALL_REGS.find(r => r.id === mobile10 || normalizePhone(r.mobile) === mobile10);
-      const legacyP = STATE.male.players.find(pl => normalizePhone(pl.mobile) === mobile10);
-      const target = rec || (legacyP ? { name: legacyP.name, status: 'approved', syncedPlayerId: legacyP.id, refNumber: 'PLR-' + legacyP.id } : null);
-      if (!target) {
-        box.innerHTML = '<div style="color:#9ca3af">No registration found for this number. <a href="register.html" style="color:#f5d67b">Register now →</a></div>';
-        return;
-      }
-      const st = target.status || (target.syncedPlayerId ? 'approved' : 'pending');
-      const refTxt = target.refNumber ? `<div style="font-family:JetBrains Mono,monospace;font-size:11px;color:#f5d67b">Ref: ${escHtml(target.refNumber)}</div>` : '';
-      if (st === 'approved') {
-        box.innerHTML = `<div style="padding:8px 10px;border-radius:10px;background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.45);color:#a7f3d0">${refTxt}<strong>✓ Accepted!</strong> Welcome ${escHtml(target.name)}. <div style="margin-top:6px"><button class="btn btn-gold" onclick="enterAsViewer()">Open Showcase →</button></div></div>`;
-      } else if (st === 'rejected') {
-        if (target.allowEdit === true) {
-          const editHref = `register.html?tab=edit&phone=${encodeURIComponent(mobile10)}`;
-          box.innerHTML = `<div style="padding:10px 12px;border-radius:10px;background:rgba(214,184,122,0.12);border:1px solid rgba(214,184,122,0.45);color:var(--platinum)">${refTxt}<strong style="color:var(--gold-hi)">Action Required · Returned for Edits</strong><div style="margin-top:4px;font-size:12px">Reason: ${escHtml(target.rejectionReason || 'Please update details and reapply.')}</div><div style="margin-top:8px"><a href="${editHref}" class="btn btn-gold" style="padding:6px 12px;font-size:12px">Edit Application &amp; Reapply →</a></div></div>`;
-        } else {
-          box.innerHTML = `<div style="padding:10px 12px;border-radius:10px;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.45);color:#fecaca">${refTxt}<strong>✕ Application Completely Rejected</strong><div style="margin-top:4px;font-size:12px">Reason: ${escHtml(target.rejectionReason || 'Contact Tournament Desk')}</div></div>`;
+      box.innerHTML = '<div style="color:#9ca3af">Checking your application...</div>';
+      try {
+        const directSnap = await getDoc(regDocRef(mobile10));
+        const target = directSnap.exists() ? { id: directSnap.id, ...directSnap.data() } : null;
+        if (!target) {
+          box.innerHTML = `<div style="color:#9ca3af">No registration found for this number. <a href="${escHtml(urlWithTenant('register.html'))}" style="color:#f5d67b">Register now →</a></div>`;
+          return;
         }
-      } else {
-        box.innerHTML = `<div style="padding:8px 10px;border-radius:10px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.45);color:#fde68a">${refTxt}<strong>⏳ Processing Request</strong> — Please wait while Tournament Desk reviews your submission.</div>`;
+        const st = target.status || (target.syncedPlayerId ? 'approved' : 'pending');
+        const refTxt = target.refNumber ? `<div style="font-family:JetBrains Mono,monospace;font-size:11px;color:#f5d67b">Ref: ${escHtml(target.refNumber)}</div>` : '';
+        if (st === 'approved') {
+          const poolTxt = target.syncedPlayerId ? ` (Pool #${escHtml(target.syncedPlayerId)})` : '';
+          box.innerHTML = `<div style="padding:8px 10px;border-radius:10px;background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.45);color:#a7f3d0">${refTxt}<strong>✓ Accepted!</strong> Welcome ${escHtml(target.name)}${poolTxt}. You are confirmed in the official tournament player pool.</div>`;
+        } else if (st === 'rejected') {
+          if (target.allowEdit === true) {
+            const editHref = urlWithTenant('register.html', { tab: 'edit', phone: mobile10 });
+            box.innerHTML = `<div style="padding:10px 12px;border-radius:10px;background:rgba(214,184,122,0.12);border:1px solid rgba(214,184,122,0.45);color:var(--platinum)">${refTxt}<strong style="color:var(--gold-hi)">Action Required · Returned for Edits</strong><div style="margin-top:4px;font-size:12px">Reason: ${escHtml(target.rejectionReason || 'Please update details and reapply.')}</div><div style="margin-top:8px"><a href="${escHtml(editHref)}" class="btn btn-gold" style="padding:6px 12px;font-size:12px">Edit Application &amp; Reapply →</a></div></div>`;
+          } else {
+            box.innerHTML = `<div style="padding:10px 12px;border-radius:10px;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.45);color:#fecaca">${refTxt}<strong>✕ Application Completely Rejected</strong><div style="margin-top:4px;font-size:12px">Reason: ${escHtml(target.rejectionReason || 'Contact Tournament Desk')}</div></div>`;
+          }
+        } else {
+          box.innerHTML = `<div style="padding:8px 10px;border-radius:10px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.45);color:#fde68a">${refTxt}<strong>⏳ Processing Request</strong> — Please wait while Tournament Desk reviews your submission.</div>`;
+        }
+      } catch (e) {
+        box.innerHTML = '<div style="color:#fecaca">Could not verify status right now. Please try again.</div>';
       }
     };
 
@@ -1853,12 +2210,101 @@
       }
     }
 
+    function startTenantMetaListener() {
+      if (_unsubTenantMeta) { _unsubTenantMeta(); _unsubTenantMeta = null; }
+      currentTenantMeta = null;
+      if (currentTid === 'main') {
+        syncTenantBrandUI();
+        syncEntryPortalVisibility();
+        return;
+      }
+      const listenTid = currentTid;
+      const metaRef = (isMaster || (isOrgAdmin && orgTenantId === listenTid))
+        ? doc(db, 'tenants', listenTid)
+        : doc(db, 'tenants', listenTid, 'public', 'info');
+      _unsubTenantMeta = onSnapshot(metaRef, (snap) => {
+        if (listenTid !== currentTid) return;
+        currentTenantMeta = snap.exists() ? { id: listenTid, ...snap.data() } : null;
+        syncTenantBrandUI();
+        syncEntryPortalVisibility();
+        applyRole();
+      }, () => {});
+    }
+
+    function syncTenantBrandUI() {
+      const tName = (currentTid !== 'main' && currentTenantMeta && currentTenantMeta.tournamentName)
+        ? currentTenantMeta.tournamentName
+        : 'CricForge';
+      const sub = (currentTid !== 'main' && currentTenantMeta)
+        ? (isAdmin ? 'Powered by CricForge · Organiser Console' : 'Powered by CricForge · Official Broadcast')
+        : (canViewTournamentData() ? 'Tournament & Auction Hub' : 'Cricket Tournament SaaS');
+      const bt = document.getElementById('brandMainTitle');
+      const bs = document.getElementById('brandSubTitle');
+      if (bt) bt.textContent = tName;
+      if (bs) bs.textContent = sub;
+      const logoUrl = (STATE.male && STATE.male.tournamentLogo) || (currentTenantMeta && currentTenantMeta.tournamentLogo) || '';
+      const crest = document.getElementById('brandCrestBox');
+      if (crest) {
+        crest.innerHTML = logoUrl
+          ? `<img src="${logoUrl}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:7px">`
+          : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`;
+      }
+      const lImg = document.getElementById('tournLogoPreviewImg');
+      const lFb = document.getElementById('tournLogoPreviewFb');
+      const lRem = document.getElementById('removeTournLogoBtn');
+      if (lImg && lFb) {
+        if (logoUrl) { lImg.src = logoUrl; lImg.style.display = 'block'; lFb.style.display = 'none'; }
+        else { lImg.src = ''; lImg.style.display = 'none'; lFb.style.display = 'inline'; }
+      }
+      if (lRem) lRem.style.display = logoUrl ? 'inline-flex' : 'none';
+      document.title = currentTid !== 'main' ? `${tName} — CricForge Auction & Match Hub` : 'CricForge — Cricket Tournament Builder & Auction Console';
+      const nameInp = document.getElementById('orgTournNameEditInp');
+      if (nameInp && currentTenantMeta && document.activeElement !== nameInp) {
+        nameInp.value = currentTenantMeta.tournamentName || '';
+      }
+      const mc = document.getElementById('masterContextLabel');
+      const bm = document.getElementById('backToMainTenantBtn');
+      if (mc) {
+        mc.textContent = currentTid === 'main'
+          ? 'Managing Main Tournament (Default Workspace)'
+          : `Inspecting Client Tournament: ${tName} (${currentTid})`;
+      }
+      if (bm) bm.style.display = currentTid !== 'main' ? 'inline-flex' : 'none';
+      const msel = document.getElementById('masterTenantSelect');
+      if (msel && msel.value !== currentTid) msel.value = currentTid;
+
+      const isClient = currentTid !== 'main';
+      const plansSec = document.getElementById('saasPlansSection');
+      const rentHero = document.getElementById('rentHeroBtn');
+      const rentPortal = document.getElementById('portalRentBtn');
+      const hEye = document.getElementById('heroEyebrowTxt');
+      const hHead = document.getElementById('heroHeadingHtml');
+      const hSub = document.getElementById('heroSubTxt');
+      const hReg = document.getElementById('heroRegLink');
+      if (plansSec) plansSec.style.display = isClient ? 'none' : 'block';
+      if (rentHero) rentHero.style.display = isClient ? 'none' : 'inline-flex';
+      if (rentPortal) rentPortal.style.display = isClient ? 'none' : 'flex';
+      if (hReg) {
+        hReg.className = isClient ? 'btn btn-gold cf-arrow-btn' : 'btn';
+        hReg.textContent = isClient ? 'Claim Your Spot' : 'Register as Player';
+      }
+      if (hEye) hEye.textContent = isClient ? `${tName.toUpperCase()} · OFFICIAL AUCTION FLOOR` : 'TURNKEY CRICKET SAAS · BUILT TO RENT';
+      if (hHead) hHead.innerHTML = isClient ? `${escHtml(tName)}. <em>Command the Game.</em>` : 'Rent the Floor. <em>Own Your League.</em>';
+      if (hSub) {
+        hSub.innerHTML = isClient
+          ? 'From the first bid to the final ball. Every franchise, every player, every decision — <strong>under one tournament desk</strong>.'
+          : 'Launch your own isolated tournament portal in minutes. Dedicated player registration links, live franchise auction stage, and umpire-locked scoring — <strong>without sharing data</strong>.';
+      }
+    }
+
     function startListener() {
       const def = MALE_DEFAULTS;
       if (_unsubMale) _unsubMale();
+      const listenTid = currentTid;
       const safetyTimer = setTimeout(() => { if (!STATE.male.loaded) { showApp(); renderAll(); } }, 5000);
 
-      _unsubMale = onSnapshot(doc(db, 'auction', def.fsDoc), (snap) => {
+      _unsubMale = onSnapshot(doc(db, 'auction', auctionDocId(listenTid)), (snap) => {
+        if (listenTid !== currentTid) return;
         clearTimeout(safetyTimer);
         const wasLoaded = !!STATE.male.loaded;
         const oldState = STATE.male.auctionState;
@@ -1867,12 +2313,39 @@
 
         if (snap.exists()) {
           const d = snap.data();
-          if (Array.isArray(d.players)) STATE.male.players = d.players;
+          const rawPlayers = Array.isArray(d.players) ? d.players : [];
+          const hasInlinePii = isAdmin && rawPlayers.some(p => (p && (p.mobile || p.paymentRef)));
+          if (Array.isArray(d.players)) {
+            STATE.male.players = rawPlayers;
+            if (hasInlinePii) {
+              rawPlayers.forEach(p => {
+                if (p && p.id != null && (p.mobile || p.paymentRef)) {
+                  _privateContacts[String(p.id)] = { mobile: p.mobile || '', paymentRef: p.paymentRef || '' };
+                }
+              });
+            } else {
+              mergePrivateContacts();
+            }
+          }
+          STATE.male.tournamentLogo = d.tournamentLogo || '';
           if (Array.isArray(d.teams)) STATE.male.teams = d.teams;
           if (d.rules) STATE.male.rules = { ...def.rules, ...d.rules };
           if (d.auctionState) STATE.male.auctionState = d.auctionState;
+          if (hasInlinePii) saveToFirestore();
         } else {
-          if (isAdmin) saveToFirestore('male');
+          if (listenTid === 'main' && isAdmin) {
+            STATE.male.players = makeDefaultPlayers(def);
+            STATE.male.teams = JSON.parse(JSON.stringify(def.teams));
+            STATE.male.rules = { ...def.rules };
+            STATE.male.auctionState = { currentId: null, bid: 0, sel: null, drawn: [] };
+            saveToFirestore();
+          } else {
+            STATE.male.players = [];
+            STATE.male.teams = [];
+            STATE.male.rules = { ...def.rules };
+            STATE.male.auctionState = { currentId: null, bid: 0, sel: null, drawn: [] };
+            if (isAdmin) saveToFirestore();
+          }
         }
 
         const curStampKey = stampKeyOf(STATE.male.auctionState && STATE.male.auctionState.lastStamp);
@@ -1899,17 +2372,64 @@
     }
 
     async function cleanupLegacyWomensFromFirestore() {
-      if (!isAdmin || _legacyCleanupRan) return;
+      if (!isMaster || currentTid !== 'main' || _legacyCleanupRan) return;
       _legacyCleanupRan = true;
       try { await deleteDoc(doc(db, 'auction', 'females')); } catch (e) {}
       try { await deleteDoc(doc(db, 'tournaments', 'female')); } catch (e) {}
+    }
+
+    function mergePrivateContacts() {
+      if (!isAdmin) return;
+      STATE.male.players.forEach(p => {
+        if (!p || p.id == null) return;
+        const c = _privateContacts[String(p.id)];
+        if (c) {
+          if (c.mobile) p.mobile = c.mobile;
+          if (c.paymentRef) p.paymentRef = c.paymentRef;
+        }
+      });
+    }
+
+    function startPrivateContactsListener() {
+      if (_unsubPrivateContacts) { _unsubPrivateContacts(); _unsubPrivateContacts = null; }
+      if (!isAdmin) return;
+      const listenTid = currentTid;
+      _unsubPrivateContacts = onSnapshot(privateContactsDocRef(listenTid), (snap) => {
+        if (listenTid !== currentTid) return;
+        const data = snap.exists() ? snap.data() : {};
+        const byId = (data && data.byPlayerId && typeof data.byPlayerId === 'object') ? data.byPlayerId : {};
+        Object.keys(byId).forEach(k => { _privateContacts[k] = byId[k]; });
+        mergePrivateContacts();
+        renderPlayers();
+      }, () => {});
+    }
+
+    function stopPrivateContactsListener() {
+      if (_unsubPrivateContacts) { _unsubPrivateContacts(); _unsubPrivateContacts = null; }
+      _privateContacts = {};
     }
 
     async function saveToFirestore() {
       if (!isAdmin) return false;
       const st = STATE.male;
       try {
-        await setDoc(doc(db, 'auction', MALE_DEFAULTS.fsDoc), { players: st.players, teams: st.teams, rules: st.rules, auctionState: st.auctionState });
+        const contactsMap = {};
+        const sanitizedPlayers = st.players.map(p => {
+          if (p && p.id != null) {
+            const mob = p.mobile || (_privateContacts[String(p.id)] && _privateContacts[String(p.id)].mobile) || '';
+            const pref = p.paymentRef || (_privateContacts[String(p.id)] && _privateContacts[String(p.id)].paymentRef) || '';
+            if (mob || pref) {
+              contactsMap[String(p.id)] = { mobile: mob, paymentRef: pref };
+              _privateContacts[String(p.id)] = { mobile: mob, paymentRef: pref };
+            }
+          }
+          const copy = { ...p };
+          delete copy.mobile;
+          delete copy.paymentRef;
+          return copy;
+        });
+        await setDoc(doc(db, 'auction', auctionDocId()), { players: sanitizedPlayers, teams: st.teams, tournamentLogo: st.tournamentLogo || '', rules: st.rules, auctionState: st.auctionState });
+        await setDoc(privateContactsDocRef(), { byPlayerId: contactsMap, updatedAt: Date.now() }).catch(() => {});
         return true;
       } catch (e) {
         console.error('Save error', e);
@@ -1925,56 +2445,227 @@
     const UMPIRE_EMAILS = ['umpire@cricforge.app'];
     const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
+    function detachTournamentDataListeners() {
+      if (_unsubMale) { _unsubMale(); _unsubMale = null; }
+      if (_unsubRegs) { _unsubRegs(); _unsubRegs = null; }
+      if (_unsubQr) { _unsubQr(); _unsubQr = null; }
+      if (_unsubStats) { _unsubStats(); _unsubStats = null; }
+      stopPrivateContactsListener();
+      stopUmpiresListener();
+    }
+
+    function attachTenantListeners(forceReset = false) {
+      if (forceReset) {
+        STATE.male.players = [];
+        STATE.male.teams = [];
+        STATE.male.tournamentLogo = '';
+        STATE.male.rules = { ...MALE_DEFAULTS.rules };
+        STATE.male.auctionState = { currentId: null, bid: 0, sel: null, drawn: [] };
+        STATE.male.sqTab = 0;
+        STATE.male.loaded = false;
+        ALL_REGS.length = 0;
+        PENDING_REGS.male = [];
+        PAYMENT_QR = { dataUrl: '', note: '' };
+        TOURNAMENT_STATS.male = {};
+        _privateContacts = {};
+        // photo cache cleared per tenant
+      }
+      _subscribedTid = currentTid;
+      startTenantMetaListener();
+      if (canViewTournamentData()) {
+        startListener();
+        startTournamentStatsListener();
+        if (isAdmin) {
+          startPrivateContactsListener();
+          startRegistrationsListener();
+          startPaymentQrListener();
+          stopUmpiresListener();
+          startUmpiresListener();
+        } else {
+          if (_unsubRegs) { _unsubRegs(); _unsubRegs = null; }
+          if (_unsubQr) { _unsubQr(); _unsubQr = null; }
+          stopPrivateContactsListener();
+          stopUmpiresListener();
+        }
+      } else {
+        // Public SaaS Viewer or restricted unauthenticated ?t={tid} MUST NOT load tournament franchises/players
+        detachTournamentDataListeners();
+        STATE.male.players = [];
+        STATE.male.teams = [];
+        STATE.male.loaded = true;
+        showApp();
+        renderAll();
+      }
+      updateTenantScopedLinks();
+    }
+
+    function updateTenantScopedLinks() {
+      const regUrl = urlWithTenant('register.html');
+      const statUrl = urlWithTenant('register.html', { tab: 'status' });
+      const scUrl = urlWithTenant('scoring.html');
+      const deskLoginUrl = urlWithTenant('login.html', { role: 'admin' });
+      const umpLoginUrl = urlWithTenant('login.html', { role: 'umpire' });
+      const setHref = (id, href) => { const el = document.getElementById(id); if (el) el.href = href; };
+      setHref('registerLink', regUrl);
+      setHref('statusLink', statUrl);
+      setHref('heroRegLink', regUrl);
+      setHref('heroStatusLink', statUrl);
+      setHref('scoringLink', scUrl);
+      setHref('openScorerDashLink', scUrl);
+      setHref('openRegPortalLink', regUrl);
+      setHref('footerDeskBtn', deskLoginUrl);
+      setHref('footerUmpireBtn', umpLoginUrl);
+      const umpNoticeLink = document.querySelector('#umpireNotice a');
+      if (umpNoticeLink) umpNoticeLink.href = scUrl;
+    }
+
+    window.switchTenant = (tid) => {
+      if (!isMaster) return;
+      const clean = (tid || 'main').trim().toLowerCase() || 'main';
+      if (clean === currentTid) return;
+      _playerRemoveMode = false;
+      _teamRemoveMode = false;
+      _selPlayerIds.clear();
+      _selTeamIds.clear();
+      currentTid = clean;
+      attachTenantListeners(true);
+      try {
+        const u = new URL(window.location.href);
+        if (currentTid === 'main') u.searchParams.delete('t');
+        else u.searchParams.set('t', currentTid);
+        window.history.replaceState({}, '', u.href);
+      } catch {}
+      applyRole();
+      renderAll();
+      renderTournamentsList();
+    };
+
+    window.openClientTenantWorkspace = (tid) => {
+      if (!isMaster) return;
+      const clean = (tid || 'main').trim().toLowerCase() || 'main';
+      const switched = clean !== currentTid;
+      if (switched) window.switchTenant(clean);
+      closeModal('tournamentsModal');
+      showPage('dashboard', document.getElementById('navDashBtn'));
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch {}
+      const meta = TENANTS_LIST.find(x => x.id === clean);
+      const label = clean === 'main' ? 'Main Tournament' : ((meta && meta.tournamentName) || clean);
+      showMsg(`Opened workspace: ${label}`, 'ok');
+    };
+
+    syncEntryPortalVisibility();
     applyRole();
-    startListener();
-    startRegistrationsListener();
-    startPaymentQrListener();
-    startTournamentStatsListener();
+    if (isShareAuction) attachTenantListeners(false);
+    else if (currentTid === 'main') { STATE.male.loaded = true; queueMicrotask(() => { showApp(); renderAll(); }); }
+    else { STATE.male.loaded = true; queueMicrotask(() => { startTenantMetaListener(); showApp(); }); }
 
     onAuthStateChanged(auth, async (user) => {
       const email = user && user.email ? user.email.toLowerCase() : '';
-      isAdmin = ADMIN_EMAILS.includes(email);
-      isUmpireSession = UMPIRE_EMAILS.includes(email);
+      isMaster = ADMIN_EMAILS.includes(email);
+      isOrgAdmin = false;
+      orgTenantId = '';
+      isAdmin = isMaster;
+      isUmpireSession = (currentTid === 'main' && UMPIRE_EMAILS.includes(email));
+
+      if (user && !isMaster) {
+        try {
+          const orgSnap = await getDoc(doc(db, 'orgUsers', user.uid));
+          if (orgSnap.exists() && orgSnap.data().active === true) {
+            const tid = String(orgSnap.data().tenantId || '').trim();
+            const tSnap = tid ? await getDoc(doc(db, 'tenants', tid)) : null;
+            if (tSnap && tSnap.exists() && tSnap.data().active === true) {
+              isOrgAdmin = true;
+              orgTenantId = tid;
+              isAdmin = true;
+              if (currentTid !== tid) {
+                currentTid = tid;
+                attachTenantListeners(true);
+              }
+            }
+          }
+        } catch {}
+      }
       if (user && !isAdmin && !isUmpireSession) {
         try {
           const uSnap = await getDoc(doc(db, 'umpires', user.uid));
-          if (uSnap.exists() && uSnap.data().active === true) isUmpireSession = true;
+          if (uSnap.exists() && uSnap.data().active === true) {
+            const umpTid = String(uSnap.data().tenantId || 'main').trim();
+            if (umpTid === currentTid) isUmpireSession = true;
+          }
         } catch {}
+      }
+      if (isMaster) {
+        startTenantsListener();
+        startRentalRequestsListener();
+        cleanupLegacyWomensFromFirestore();
+      } else {
+        stopTenantsListener();
+        stopRentalRequestsListener();
       }
       if (isAdmin) {
         viewerEntered = true;
-        cleanupLegacyWomensFromFirestore();
+        stopUmpiresListener();
         startUmpiresListener();
       } else {
         stopUmpiresListener();
       }
+      attachTenantListeners(_subscribedTid !== currentTid);
       syncEntryPortalVisibility();
       applyRole();
       renderAll();
     });
 
     function updateShareUrls() {
-      const base = window.location.origin;
+      const regUrl = urlWithTenant('register.html');
+      const auUrl = urlWithTenant('index.html', { share: 'auction' });
+      const scUrl = urlWithTenant('scoring.html', { share: 'live' });
+      const regEl = document.getElementById('shareRegUrl');
       const auEl = document.getElementById('shareAuctionUrl');
       const scEl = document.getElementById('shareScoringUrl');
-      if (auEl) auEl.textContent = `${base}/index.html?share=auction`;
-      if (scEl) scEl.textContent = `${base}/scoring.html?share=live`;
+      if (regEl) regEl.textContent = regUrl;
+      if (auEl) auEl.textContent = auUrl;
+      if (scEl) scEl.textContent = scUrl;
     }
     window.copyShareLink = async (kind) => {
-      const base = window.location.origin;
-      const url = kind === 'scoring' ? `${base}/scoring.html?share=live` : `${base}/index.html?share=auction`;
+      const url = kind === 'register'
+        ? urlWithTenant('register.html')
+        : (kind === 'scoring' ? urlWithTenant('scoring.html', { share: 'live' }) : urlWithTenant('index.html', { share: 'auction' }));
       try { await navigator.clipboard.writeText(url); showMsg('Shareable link copied: ' + url, 'ok'); }
-      catch { showMsg(url, 'ok'); }
+      catch { window.prompt('Copy share link:', url); }
     };
 
     function applyRole() {
       const badge = document.getElementById('roleBadge');
       const showAdmin = isAdmin && !isShareAuction;
-      const adminIds = ['liveBtn','notifRegsBtn','scoringLink','exportBtn','pptBtn','squadsPdfTopBtn','squadsPdfBar','qrBtn','umpireCredsBtn','resetBtn','logoutBtn','adminOpsPanel','navAuctionBtn','navRegsBtn','navPlayersBtn','navSoldBtn'];
+      const allowTournamentTabs = (isAdmin || isUmpireSession) && !isShareAuction;
+      const adminIds = ['liveBtn','notifRegsBtn','footerAdminRow','scoringLink','exportBtn','pptBtn','qrBtn','umpireCredsBtn','resetBtn','logoutBtn','adminOpsPanel','navAuctionBtn','navRegsBtn','navPlayersBtn','navSoldBtn'];
       adminIds.forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.style.display = showAdmin ? (id === 'adminOpsPanel' ? 'block' : (id === 'squadsPdfBar' ? 'flex' : 'inline-flex')) : 'none';
+        if (el) el.style.display = showAdmin ? (id === 'adminOpsPanel' ? 'block' : (id === 'footerAdminRow' ? 'flex' : 'inline-flex')) : 'none';
       });
+      ['navTeamsBtn', 'navSquadsBtn', 'navRulesBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = allowTournamentTabs ? 'inline-flex' : 'none';
+      });
+      const dm = document.getElementById('dashMetrics');
+      const adg = document.getElementById('adminDashGrid');
+      if (dm) dm.style.display = allowTournamentTabs ? 'grid' : 'none';
+      if (adg) adg.style.display = allowTournamentTabs ? 'grid' : 'none';
+      const heroBrowse = document.getElementById('heroPreviewBrowseBtn');
+      const vcRulesBtn = document.getElementById('vcAllRulesBtn');
+      if (heroBrowse) heroBrowse.style.display = allowTournamentTabs ? 'inline-block' : 'none';
+      if (vcRulesBtn) vcRulesBtn.style.display = allowTournamentTabs ? 'inline-block' : 'none';
+      const mOps = document.getElementById('masterOpsBar');
+      const mBtn = document.getElementById('masterTournamentsBtn');
+      const orgCard = document.getElementById('orgTournamentNameCard');
+      const orgNameWrap = document.getElementById('orgNameEditWrap');
+      if (mOps) mOps.style.display = (showAdmin && isMaster) ? 'block' : 'none';
+      if (mBtn) mBtn.style.display = (showAdmin && isMaster) ? 'inline-flex' : 'none';
+      if (orgCard) orgCard.style.display = showAdmin ? 'block' : 'none';
+      if (orgNameWrap) orgNameWrap.style.display = (isOrgAdmin || currentTid !== 'main') ? 'block' : 'none';
+      updateTenantScopedLinks();
+      syncTenantBrandUI();
+      syncSquadsDownloadBar();
       const regL = document.getElementById('registerLink');
       const statL = document.getElementById('statusLink');
       if (regL) regL.style.display = (!showAdmin && !isShareAuction) ? 'inline-flex' : 'none';
@@ -2002,7 +2693,7 @@
       const tBulkBar = document.getElementById('teamsBulkBar');
       const budCard = document.getElementById('adminBudgetsCard');
       if (showAdmin) {
-        badge.textContent = 'Master Desk';
+        badge.textContent = isMaster ? 'Master Desk' : 'Organiser Desk';
         badge.className = `admin-badge ${gender}`;
         if (teamsAdminBtns) teamsAdminBtns.style.display = 'flex';
         if (editRulesCard) editRulesCard.style.display = 'block';
@@ -2087,19 +2778,45 @@
     function syncHeroPreviewData() {
       const tagEl = document.getElementById('previewTagText');
       if (!tagEl) return;
-      const total = S().players.length, soldN = getSold().length, teamsN = S().teams.length;
-      const pct = total > 0 ? Math.round((soldN / total) * 100) : 0;
+      const authorized = isAdmin || isUmpireSession;
+      const total = authorized ? S().players.length : 0;
+      const soldN = authorized ? getSold().length : 0;
+      const teamsN = authorized ? S().teams.length : 0;
+      const pct = authorized && total > 0 ? Math.round((soldN / total) * 100) : 100;
       const arc = document.getElementById('heroRingArc');
       const pctEl = document.getElementById('heroRingPct');
       if (arc) arc.style.strokeDashoffset = (119.38 * (1 - pct / 100)).toFixed(2);
-      if (pctEl) pctEl.textContent = pct + '%';
-      const r = S().rules || {};
+      if (pctEl) pctEl.textContent = authorized ? (pct + '%') : 'SAAS';
+
+      const vcHead = document.getElementById('vcHeading'), vcSub = document.getElementById('vcSub');
+      const vcK1 = document.getElementById('vcK1'), vcK2 = document.getElementById('vcK2'), vcK3 = document.getElementById('vcK3'), vcK4 = document.getElementById('vcK4');
       const vcP = document.getElementById('vcPurse'), vcB = document.getElementById('vcBases'), vcC = document.getElementById('vcCaps'), vcT = document.getElementById('vcTopup');
-      if (vcP) vcP.textContent = fmt(r.startBudget || 8000);
-      if (vcB) vcB.textContent = `${fmt(r.normalBase || 100)} / ${fmt(r.iconBase || 200)}`;
-      if (vcC) vcC.textContent = `${fmt(r.maxNormal || 1000)} / ${fmt(r.maxIcon || 2000)}`;
-      if (vcT) vcT.textContent = fmt(r.topupAmt || 1000);
-      const maxSale = getSold().reduce((mx, p) => Math.max(mx, Number(p.soldPrice || 0)), 0);
+      if (authorized) {
+        const r = S().rules || {};
+        if (vcHead) vcHead.textContent = 'Tournament Constitution';
+        if (vcSub) vcSub.textContent = 'House rules. Hard purses and strict bid ceilings enforced automatically on every draw.';
+        if (vcK1) vcK1.textContent = 'Franchise Purse';
+        if (vcK2) vcK2.textContent = 'Base Entry (Normal / Icon)';
+        if (vcK3) vcK3.textContent = 'Max Bid Cap (Normal / Icon)';
+        if (vcK4) vcK4.textContent = 'One-Time Budget Top-up';
+        if (vcP) vcP.textContent = fmt(r.startBudget || 8000);
+        if (vcB) vcB.textContent = `${fmt(r.normalBase || 100)} / ${fmt(r.iconBase || 200)}`;
+        if (vcC) vcC.textContent = `${fmt(r.maxNormal || 1000)} / ${fmt(r.maxIcon || 2000)}`;
+        if (vcT) vcT.textContent = fmt(r.topupAmt || 1000);
+      } else {
+        if (vcHead) vcHead.textContent = 'Tenant Isolation & Privacy';
+        if (vcSub) vcSub.textContent = 'Every league runs inside its own cloud partition. Zero shared teams, purses, or owner details.';
+        if (vcK1) vcK1.textContent = 'Workspace Scope';
+        if (vcK2) vcK2.textContent = 'Player Contact PII';
+        if (vcK3) vcK3.textContent = 'Organiser Console';
+        if (vcK4) vcK4.textContent = 'Scoring Officials';
+        if (vcP) vcP.textContent = 'Per-League Partition';
+        if (vcB) vcB.textContent = 'Desk-Only Access';
+        if (vcC) vcC.textContent = 'Credential Locked';
+        if (vcT) vcT.textContent = 'Scoped Umpire IDs';
+      }
+
+      const maxSale = authorized ? getSold().reduce((mx, p) => Math.max(mx, Number(p.soldPrice || 0)), 0) : 0;
       const mk1 = document.getElementById('previewMiniK1'), mv1 = document.getElementById('previewMiniV1');
       const mk2 = document.getElementById('previewMiniK2'), mv2 = document.getElementById('previewMiniV2');
       const mt = document.getElementById('previewMainTitle'), ms = document.getElementById('previewMainSub');
@@ -2110,8 +2827,8 @@
         ms.textContent = 'Zero-Margin Scoring · Instant NRR Sync';
         mval.textContent = '142 / 4';
         mlbl.textContent = '15.2 Overs · CRR 9.26';
-        mk1.textContent = 'Format'; mv1.textContent = 'Official Tournament';
-        mk2.textContent = 'Broadcast'; mv2.textContent = 'Public Live Feed';
+        mk1.textContent = 'Format'; mv1.textContent = 'Isolated League';
+        mk2.textContent = 'Broadcast'; mv2.textContent = 'Dedicated Live Link';
       } else if (_heroPreviewMode === 'mvp') {
         tagEl.textContent = 'IMPACT RANKINGS';
         mt.textContent = 'Pressure Is Part of the Game';
@@ -2120,6 +2837,14 @@
         mlbl.textContent = 'Peak Impact Score';
         mk1.textContent = 'Honours'; mv1.textContent = 'Orange / Purple Caps';
         mk2.textContent = 'Selection'; mv2.textContent = 'Earned on the Field';
+      } else if (!authorized) {
+        tagEl.textContent = 'SAAS AUCTION FLOOR';
+        mt.textContent = 'Isolated League Workspace';
+        ms.textContent = 'Private Organiser Console · Gavel Lock';
+        mval.textContent = '100%';
+        mlbl.textContent = 'Tenant Isolation';
+        mk1.textContent = 'Registration'; mv1.textContent = 'Unique Portal URL';
+        mk2.textContent = 'Officials'; mv2.textContent = 'Scoped Umpire IDs';
       } else {
         tagEl.textContent = 'AUCTION FLOOR';
         mt.textContent = 'Live Auction Room';
@@ -2133,6 +2858,8 @@
     }
 
     function renderDash() {
+      syncHeroPreviewData();
+      if (!isAdmin && !isUmpireSession) return;
       const sold = getSold(), unsold = getUnsold(), iconC = S().players.filter(p => p.icon).length;
       const dm = document.getElementById('dashMetrics'); if (!dm) return;
       const metrics = isAdmin
@@ -2350,6 +3077,22 @@
     };
     window.clearTeamSelection = () => { _selTeamIds.clear(); renderTeams(); };
 
+    function teamLogoHtml(t, size = 38) {
+
+      if (t && t.logo) {
+
+        return `<img src="${t.logo}" alt="${escHtml(t.name)}" style="width:${size}px;height:${size}px;border-radius:10px;object-fit:contain;background:#09090b;border:1px solid var(--border-gold);padding:2px;flex-shrink:0">`;
+
+      }
+
+      const init = String((t && t.name) || 'T').trim().split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase() || 'T';
+
+      return `<div style="width:${size}px;height:${size}px;border-radius:10px;background:rgba(214,184,122,0.1);border:1px solid var(--border-gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;font-size:${Math.round(size * 0.36)}px;color:var(--gold-hi);flex-shrink:0">${escHtml(init)}</div>`;
+
+    }
+
+
+
     function renderTeams() {
       const g = document.getElementById('teamsGrid'); if (!g) return;
       const tb = document.getElementById('teamsAdminBtns'); if (tb) tb.style.display = isAdmin ? 'flex' : 'none';
@@ -2366,8 +3109,9 @@
         const isSel = showRemove && _selTeamIds.has(String(t.id));
         return `<div class="tcard${isSel ? ' sel-team' : ''}" data-spotlight ${showRemove ? `onclick="toggleTeamSelect(${t.id}, !document.getElementById('tcb_${t.id}').checked)" style="cursor:pointer"` : ''}>
       <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:4px">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
           ${showRemove ? `<input id="tcb_${t.id}" type="checkbox" aria-label="Select team ${escHtml(t.name)}" ${isSel ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleTeamSelect(${t.id}, this.checked)" style="accent-color:var(--gold);cursor:pointer;width:15px;height:15px;flex-shrink:0">` : ''}
+          ${teamLogoHtml(t, 40)}
           <div style="font-family:'Playfair Display',serif;font-size:1.12rem;font-weight:600;color:var(--platinum)">${escHtml(t.name)}</div>
         </div>
         ${showRemove ? `<button class="btn btn-d" style="padding:2px 9px;font-size:11px;min-height:26px;flex-shrink:0" onclick="event.stopPropagation();deleteTeam(${t.id})">Remove</button>` : ''}
@@ -2388,17 +3132,43 @@
       if (window.CricForgeUI) window.CricForgeUI.bindSurfaces(g);
     }
 
+    function isAuctionCompleted() {
+      const players = S().players || [];
+      const teams = S().teams || [];
+      if (!players.length || !teams.length) return false;
+      const drawnCount = (S().auctionState && Array.isArray(S().auctionState.drawn)) ? S().auctionState.drawn.length : 0;
+      const allAssignedOrDrawn = players.every(p => p.team) || drawnCount >= players.length;
+      const allSquadsFull = teams.every(t => players.filter(p => p.team === t.id).length >= DEF().squadSize);
+      return allAssignedOrDrawn || allSquadsFull;
+    }
+
+    function syncSquadsDownloadBar() {
+      const bar = document.getElementById('squadsPdfBar');
+      if (!bar) return;
+      const done = isAuctionCompleted();
+      const showBar = !isShareAuction && (isAdmin || isUmpireSession) && S().teams.length > 0 && (isAdmin || done);
+      bar.style.display = showBar ? 'flex' : 'none';
+      const badge = document.getElementById('squadsPdfBadge');
+      const sub = document.getElementById('squadsPdfSubtitle');
+      if (badge) badge.textContent = done ? 'Auction Complete · Official Squads Ready' : 'Franchise Rosters';
+      if (sub) sub.textContent = done
+        ? 'The auction is finished. Download the official squads report for all franchises in one PDF.'
+        : 'Download all current franchise squads and budgets in one formatted PDF report.';
+    }
+
     window.renderSquads = () => {
+      syncSquadsDownloadBar();
       const tabs = document.getElementById('squadTabs'), content = document.getElementById('squadContent'); if (!tabs || !content) return;
       if (!S().teams.length) { tabs.innerHTML = ''; content.innerHTML = '<p style="font-size:13px;color:var(--muted)">No teams yet.</p>'; return }
       const idx = Math.min(S().sqTab || 0, S().teams.length - 1);
       tabs.innerHTML = S().teams.map((t, i) => `<div class="tt ${i === idx ? 'active' : ''}" onclick="S_sqTab(${i})">${t.name}</div>`).join('');
       if (window.CricForgeUI) { window.CricForgeUI.registerGlide(tabs, 'sub'); window.CricForgeUI.refreshGlides(); }
       const t = S().teams[idx], tp = S().players.filter(p => p.team === t.id), sp = teamSpent(t.id), rem = teamRem(t), icons = tp.filter(p => p.icon).length;
+      const sqHdr = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem">${teamLogoHtml(t, 44)}<div><div style="font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:600;color:var(--platinum)">${escHtml(t.name)}</div><div style="font-size:12px;color:var(--muted)">${escHtml(t.owner || 'Franchise Squad')}</div></div></div>`;
       if (!tp.length) {
-        content.innerHTML = `<div class="card"><p style="font-size:13px;color:var(--muted)">No players drafted in ${escHtml(t.name)} yet.</p></div>`; return
+        content.innerHTML = `<div class="card">${sqHdr}<p style="font-size:13px;color:var(--muted)">No players drafted in ${escHtml(t.name)} yet.</p></div>`; return
       }
-      content.innerHTML = `<div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">
+      content.innerHTML = sqHdr + `<div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">
     <div class="mc" style="flex:1"><div class="mc-l">Players</div><div class="mc-v">${tp.length}</div></div>
     <div class="mc" style="flex:1"><div class="mc-l">Icons</div><div class="mc-v">⭐ ${icons}</div></div>
     ${isAdmin ? `<div class="mc" style="flex:1"><div class="mc-l">Spent</div><div class="mc-v" style="font-size:16px;color:var(--red)">${fmt(sp)}</div></div><div class="mc" style="flex:1"><div class="mc-l">Remaining</div><div class="mc-v" style="font-size:16px">${fmt(rem)}</div></div>` : ''}
@@ -2987,7 +3757,7 @@
     };
     // ── Photo helpers ──
     // Compress image via canvas and return base64 data URL
-    function compressImage(file, maxW = 700, maxH = 1000, quality = 0.78) {
+    function compressImage(file, maxW = 700, maxH = 1000, quality = 0.78, preserveAlpha = false) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('File reading failed'));
@@ -3001,21 +3771,62 @@
             const canvas = document.createElement('canvas');
             canvas.width = w; canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+            const usePng = preserveAlpha && /png|webp|svg/i.test(file.type || '');
+            resolve(usePng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality));
           };
           img.src = e.target.result;
         };
         reader.readAsDataURL(file);
       });
     }
+
+    window.uploadTournamentLogo = async (input) => {
+      if (!isAdmin) return;
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      showMsg('Uploading tournament logo...', 'ok');
+      try {
+        const dataUrl = await compressImage(file, 400, 400, 0.85, true);
+        STATE.male.tournamentLogo = dataUrl;
+        await saveToFirestore();
+        if (currentTid !== 'main') {
+          await setDoc(doc(db, 'tenants', currentTid, 'public', 'info'), {
+            id: currentTid,
+            tournamentLogo: dataUrl,
+            updatedAt: Date.now()
+          }, { merge: true }).catch(() => {});
+        }
+        syncTenantBrandUI();
+        showMsg('Tournament logo updated!', 'ok');
+      } catch (e) {
+        showMsg('Failed to upload logo: ' + (e.message || 'Check file'), 'err');
+      } finally {
+        if (input) input.value = '';
+      }
+    };
+
+    window.removeTournamentLogo = async () => {
+      if (!isAdmin) return;
+      STATE.male.tournamentLogo = '';
+      await saveToFirestore();
+      if (currentTid !== 'main') {
+        await setDoc(doc(db, 'tenants', currentTid, 'public', 'info'), {
+          id: currentTid,
+          tournamentLogo: '',
+          updatedAt: Date.now()
+        }, { merge: true }).catch(() => {});
+      }
+      syncTenantBrandUI();
+      showMsg('Tournament logo removed.', 'ok');
+    };
     // Save compressed photo to Firestore separate collection
     async function savePhotoToFirestore(pid, g, dataUrl) {
-      await setDoc(doc(db, 'playerPhotos', `${g}_${pid}`), { dataUrl });
+      await setDoc(doc(db, 'playerPhotos', photoDocId(pid)), { dataUrl });
     }
     // Load photo from Firestore
     async function loadPhotoFromFirestore(pid, g) {
       try {
-        const snap = await getDoc(doc(db, 'playerPhotos', `${g}_${pid}`));
+        const snap = await getDoc(doc(db, 'playerPhotos', photoDocId(pid)));
         return snap.exists() ? snap.data().dataUrl : null;
       } catch { return null; }
     }
@@ -3075,6 +3886,7 @@
       if (photo === '__remove__') photo = '';
       const fileInput = document.getElementById('pPhotoFile');
       const file = fileInput && fileInput.files && fileInput.files[0];
+      if (!photo && !file) { showMsg('Player photo is compulsory. Please choose a portrait photo.', 'err'); return; }
       if (file) {
         showMsg('Compressing and saving photo...', 'ok');
         try {
@@ -3107,7 +3919,7 @@
 
       // 1. Write moved stored photos to their compacted IDs first
       shiftedStoredPhotos.forEach(({ newId, dataUrl }) => {
-        ops.push(setDoc(doc(db, 'playerPhotos', `${gender}_${newId}`), { dataUrl }));
+        ops.push(setDoc(doc(db, 'playerPhotos', photoDocId(newId)), { dataUrl }));
       });
       if (ops.length) {
         await Promise.allSettled(ops);
@@ -3120,20 +3932,20 @@
       playersToDelete.forEach(p => photoIdsToDelete.add(String(p.id)));
       shiftedStoredPhotos.forEach(sp => photoIdsToDelete.add(String(sp.oldId)));
       activeStoredIds.forEach(id => photoIdsToDelete.delete(id));
-      photoIdsToDelete.forEach(pid => ops.push(deleteDoc(doc(db, 'playerPhotos', `${gender}_${pid}`))));
+      photoIdsToDelete.forEach(pid => ops.push(deleteDoc(doc(db, 'playerPhotos', photoDocId(pid)))));
 
       // 3. Delete registrations linked to removed players
       const regIdsToDelete = new Set();
       playersToDelete.forEach(p => {
         findLinkedRegIdsForPlayer(p, p.id).forEach(rid => regIdsToDelete.add(rid));
       });
-      regIdsToDelete.forEach(rid => ops.push(deleteDoc(doc(db, 'registrations', rid))));
+      regIdsToDelete.forEach(rid => ops.push(deleteDoc(regDocRef(rid))));
 
       // 4. Update syncedPlayerId on registrations of renumbered surviving players
       idChanges.forEach(({ player, oldId, newId }) => {
         findLinkedRegIdsForPlayer(player, oldId).forEach(rid => {
           if (!regIdsToDelete.has(rid)) {
-            ops.push(updateDoc(doc(db, 'registrations', rid), { syncedPlayerId: newId }));
+            ops.push(updateDoc(regDocRef(rid), { syncedPlayerId: newId }));
           }
         });
       });
@@ -3295,11 +4107,46 @@
       S().teams[i].topupUsed = true;
       await saveToFirestore(); renderAll(); openTopup(); showMsg(S().teams[i].name + ' topped up!', 'ok');
     };
+    function syncTeamLogoModalPreview(logoUrl) {
+      const wrap = document.getElementById('tLogoPreviewWrap');
+      const img = document.getElementById('tLogoPreviewImg');
+      const lbl = document.getElementById('tLogoFileLabel');
+      const fi = document.getElementById('tLogoFile');
+      if (fi) fi.value = '';
+      if (wrap && img) {
+        if (logoUrl) {
+          img.src = logoUrl;
+          wrap.style.display = 'flex';
+          if (lbl) lbl.textContent = 'Change Team Logo';
+        } else {
+          img.src = '';
+          wrap.style.display = 'none';
+          if (lbl) lbl.textContent = 'Choose Team Logo';
+        }
+      }
+    }
+    window.previewTeamLogo = async (input) => {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImage(file, 360, 360, 0.85, true);
+        document.getElementById('tLogo').value = dataUrl;
+        syncTeamLogoModalPreview(dataUrl);
+      } catch (e) {
+        showMsg('Team logo failed: ' + e.message, 'err');
+      }
+    };
+    window.removeTeamLogoPreview = () => {
+      document.getElementById('tLogo').value = '';
+      syncTeamLogoModalPreview('');
+    };
     window.openAddTeam = () => {
       if (!isAdmin) return;
       document.getElementById('teamModalTitle').textContent = 'Add Team';
       ['tName', 'tOwner'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('tBudget').value = S().rules.startBudget; document.getElementById('tEditId').value = '';
+      document.getElementById('tLogo').value = '';
+      syncTeamLogoModalPreview('');
       const delBtn = document.getElementById('deleteTeamModalBtn');
       if (delBtn) delBtn.style.display = 'none';
       document.getElementById('addTeamModal').classList.add('open');
@@ -3313,6 +4160,8 @@
       document.getElementById('teamModalTitle').textContent = 'Edit — ' + t.name;
       document.getElementById('tName').value = t.name; document.getElementById('tOwner').value = t.owner || '';
       document.getElementById('tBudget').value = t.budget; document.getElementById('tEditId').value = t.id;
+      document.getElementById('tLogo').value = t.logo || '';
+      syncTeamLogoModalPreview(t.logo || '');
       document.getElementById('addTeamModal').classList.add('open');
     };
     window.saveTeam = async () => {
@@ -3320,9 +4169,10 @@
       const name = document.getElementById('tName').value.trim(), owner = document.getElementById('tOwner').value.trim();
       const budget = parseInt(document.getElementById('tBudget').value) || S().rules.startBudget;
       if (!name) { showMsg('Enter team name', 'err'); return }
+      const logo = document.getElementById('tLogo').value || '';
       const eid = parseInt(document.getElementById('tEditId').value) || 0;
-      if (eid) { const i = S().teams.findIndex(t => t.id === eid); S().teams[i] = { ...S().teams[i], name, owner, budget } }
-      else { const mx = S().teams.reduce((m, t) => Math.max(m, t.id), 0); S().teams.push({ id: mx + 1, name, owner, budget, topupUsed: false }) }
+      if (eid) { const i = S().teams.findIndex(t => t.id === eid); S().teams[i] = { ...S().teams[i], name, owner, budget, logo } }
+      else { const mx = S().teams.reduce((m, t) => Math.max(m, t.id), 0); S().teams.push({ id: mx + 1, name, owner, budget, topupUsed: false, logo }) }
       await saveToFirestore(); closeModal('addTeamModal'); showMsg('Team saved!', 'ok'); renderAll();
     };
 
@@ -3358,7 +4208,7 @@
       _teamRemoveMode = false;
       // Clean group assignments in tournaments/{gender} if present
       try {
-        const tRef = doc(db, 'tournaments', gender);
+        const tRef = doc(db, 'tournaments', tourneyDocId());
         const tSnap = await getDoc(tRef);
         if (tSnap.exists()) {
           const td = tSnap.data();
@@ -3440,11 +4290,7 @@
       renderAll();
       showMsg('Reset done! Auction state cleared, player photos & details preserved.', 'ok');
     };
-    window.exportData = () => {
-      const rows = [['ID', 'Name', 'Age', 'Icon', 'Role', 'Base', 'Sold Price', 'Team']];
-      S().players.forEach(p => { const t = S().teams.find(x => x.id === p.team); rows.push([p.id, p.name, p.age, p.icon ? 'Yes' : 'No', p.role, effBase(p), p.soldPrice || '', t ? t.name : 'Unsold']) });
-      const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(rows.map(r => r.join(',')).join('\n')); a.download = 'cricforge_auction.csv'; a.click();
-    };
+    window.exportData = () => window.downloadPlayersPDF();
 
     // ═══════════════════════════════════════════════════════
     // UTILS
@@ -3460,7 +4306,8 @@
       if (name !== 'players' && _playerRemoveMode) { _playerRemoveMode = false; _selPlayerIds.clear(); }
       if (name !== 'teams' && _teamRemoveMode) { _teamRemoveMode = false; _selTeamIds.clear(); }
       const adminPages = ['auction', 'registrations', 'players', 'sold'];
-      if (adminPages.includes(name) && !isAdmin) {
+      const staffOnlyPages = ['teams', 'squads', 'rules'];
+      if ((adminPages.includes(name) && !isAdmin) || (staffOnlyPages.includes(name) && !isAdmin && !isUmpireSession)) {
         name = 'dashboard';
         btn = document.getElementById('navDashBtn');
       }
@@ -3502,20 +4349,90 @@
         const pptx = new PptxGenJS();
         pptx.layout = 'LAYOUT_WIDE'; // 13.33" x 7.5"
         const players = S().players;
+        const teams = S().teams || [];
         const accentHex = 'd6b87a';
+        const tournName = (currentTid !== 'main' && currentTenantMeta && currentTenantMeta.tournamentName)
+          ? currentTenantMeta.tournamentName
+          : 'CricForge';
+        const tournLogo = (STATE.male && STATE.male.tournamentLogo) || (currentTenantMeta && currentTenantMeta.tournamentLogo) || '';
+        const safePptImage = (slideObj, dataUri, opts) => {
+          if (!dataUri || typeof dataUri !== 'string' || !dataUri.startsWith('data:image/')) return false;
+          try {
+            slideObj.addImage({ data: dataUri, ...opts });
+            return true;
+          } catch { return false; }
+        };
 
-        // ── Title slide ──
+        // ── Cover Slide (Tournament Logo + Name + Team Logo Strip) ──
         const ts = pptx.addSlide();
-        ts.background = { color: '0a0f1e' };
-        ts.addText('CricForge — Official Players', {
-          x: 0.5, y: 2.2, w: 12.33, h: 1.6,
-          fontSize: 48, bold: true, color: 'f1f5f9', fontFace: 'Arial', align: 'center'
+        ts.background = { color: '09090b' };
+        ts.addShape('rect', { x: 0, y: 0, w: 13.33, h: 0.08, fill: { color: accentHex } });
+        const hasCoverLogo = safePptImage(ts, tournLogo, { x: 5.86, y: 0.75, w: 1.6, h: 1.6, sizing: { type: 'contain', w: 1.6, h: 1.6 } }); // cover logo
+        function safeAddCoverLogo() {
+          return safePptImage(ts, tournLogo, {
+            x: 5.86, y: 0.75, w: 1.6, h: 1.6,
+            sizing: { type: 'contain', w: 1.6, h: 1.6 }
+          });
+        }
+        if (!hasCoverLogo) {
+          ts.addText('🏏', { x: 5.9, y: 0.9, w: 1.5, h: 1.1, fontSize: 52, align: 'center' });
+        }
+        ts.addText(`${tournName} — Official Roster`, {
+          x: 0.5, y: 2.55, w: 12.33, h: 1.2,
+          fontSize: 40, bold: true, color: 'f4f1ea', fontFace: 'Georgia', italic: true, align: 'center'
         });
-        ts.addText('Cricket Tournament Builder', {
-          x: 0.5, y: 3.9, w: 12.33, h: 0.7,
-          fontSize: 22, color: '64748b', fontFace: 'Arial', align: 'center'
+        ts.addText(`${teams.length} Participating Franchises  ·  ${players.length} Players`, {
+          x: 0.5, y: 3.75, w: 12.33, h: 0.55,
+          fontSize: 18, color: accentHex, fontFace: 'Arial', align: 'center'
         });
-        ts.addText('🏏', { x: 5.9, y: 1.2, w: 1.5, h: 1, fontSize: 52, align: 'center' });
+        if (teams.length) {
+          const stripTeams = teams.slice(0, 8);
+          const slotW = Math.min(1.5, 11.8 / stripTeams.length);
+          const startX = (13.33 - stripTeams.length * slotW) / 2;
+          stripTeams.forEach((tm, idx) => {
+            const cx = startX + idx * slotW + slotW / 2;
+            if (!safePptImage(ts, tm.logo, { x: cx - 0.36, y: 4.75, w: 0.72, h: 0.72, sizing: { type: 'contain', w: 0.72, h: 0.72 } })) {
+              ts.addShape('rect', { x: cx - 0.34, y: 4.77, w: 0.68, h: 0.68, fill: { color: '18181f' }, line: { color: accentHex, width: 1 } });
+              ts.addText(String(tm.name || 'T').slice(0, 2).toUpperCase(), { x: cx - 0.34, y: 4.82, w: 0.68, h: 0.58, fontSize: 16, bold: true, color: accentHex, align: 'center' });
+            }
+            ts.addText(String(tm.name || ''), {
+              x: startX + idx * slotW + 0.04, y: 5.55, w: slotW - 0.08, h: 0.5,
+              fontSize: 9.5, color: 'a1a1aa', fontFace: 'Arial', align: 'center'
+            });
+          });
+        }
+
+        // ── Franchises & Team Logos Overview Slide(s) ──
+        if (teams.length) {
+          for (let pageStart = 0; pageStart < teams.length; pageStart += 8) {
+            const batch = teams.slice(pageStart, pageStart + 8);
+            const fSlide = pptx.addSlide();
+            fSlide.background = { color: '09090b' };
+            fSlide.addShape('rect', { x: 0, y: 0, w: 13.33, h: 0.08, fill: { color: accentHex } });
+            safePptImage(fSlide, tournLogo, { x: 0.5, y: 0.28, w: 0.65, h: 0.65, sizing: { type: 'contain', w: 0.65, h: 0.65 } });
+            fSlide.addText(`${tournName} — Franchises (${pageStart + 1}–${pageStart + batch.length})`, {
+              x: tournLogo ? 1.3 : 0.5, y: 0.32, w: 11.2, h: 0.6,
+              fontSize: 24, bold: true, italic: true, color: 'f4f1ea', fontFace: 'Georgia'
+            });
+            batch.forEach((tm, idx) => {
+              const col = idx % 4;
+              const row = Math.floor(idx / 4);
+              const x = 0.55 + col * 3.12;
+              const y = 1.25 + row * 2.85;
+              fSlide.addShape('rect', { x, y, w: 2.92, h: 2.6, fill: { color: '141419' }, line: { color: '3e382c', width: 1.2 } });
+              if (!safePptImage(fSlide, tm.logo, { x: x + 0.91, y: y + 0.22, w: 1.1, h: 1.1, sizing: { type: 'contain', w: 1.1, h: 1.1 } })) {
+                fSlide.addShape('rect', { x: x + 0.96, y: y + 0.27, w: 1.0, h: 1.0, fill: { color: '1e1b16' }, line: { color: accentHex, width: 1 } });
+                fSlide.addText(String(tm.name || 'T').slice(0, 2).toUpperCase(), { x: x + 0.96, y: y + 0.35, w: 1.0, h: 0.85, fontSize: 24, bold: true, color: accentHex, align: 'center' });
+              }
+              fSlide.addText(String(tm.name || ''), { x: x + 0.14, y: y + 1.45, w: 2.64, h: 0.45, fontSize: 13.5, bold: true, italic: true, color: 'f4f1ea', fontFace: 'Georgia', align: 'center' });
+              fSlide.addText(String(tm.owner || 'Franchise Squad'), { x: x + 0.14, y: y + 1.9, w: 2.64, h: 0.3, fontSize: 10, color: 'a1a1aa', fontFace: 'Arial', align: 'center' });
+              const soldCnt = players.filter(pl => pl.team === tm.id).length;
+              fSlide.addText(`Purse ₹${Number(tm.budget || 0).toLocaleString('en-IN')} · ${soldCnt} Players`, {
+                x: x + 0.14, y: y + 2.2, w: 2.64, h: 0.28, fontSize: 9.5, bold: true, color: accentHex, fontFace: 'Arial', align: 'center'
+              });
+            });
+          }
+        }
 
         // ── One slide per player ──
         for (const p of players) {
@@ -3612,18 +4529,46 @@
             infoY += 0.9;
           }
 
+          // Top-right Tournament Logo badge
+          safePptImage(slide, tournLogo, {
+            x: 12.15, y: 0.28, w: 0.82, h: 0.82,
+            sizing: { type: 'contain', w: 0.82, h: 0.82 }
+          });
+
+          // Drafted Team Badge & Logo if sold
+          const soldTeam = p.team ? teams.find(tm => tm.id === p.team) : null;
+          if (soldTeam) {
+            slide.addShape('rect', {
+              x: rx, y: 5.95, w: 7.3, h: 0.92,
+              fill: { color: '18181f' }, line: { color: accentHex, width: 1 }
+            });
+            safePptImage(slide, soldTeam.logo, {
+              x: rx + 0.14, y: 6.06, w: 0.7, h: 0.7,
+              sizing: { type: 'contain', w: 0.7, h: 0.7 }
+            });
+            slide.addText(`DRAFTED · ${String(soldTeam.name || '').toUpperCase()}`, {
+              x: rx + (soldTeam.logo ? 0.98 : 0.2), y: 6.06, w: 5.9, h: 0.32,
+              fontSize: 11, bold: true, color: accentHex, fontFace: 'Arial'
+            });
+            slide.addText(`Sold Price: ₹${Number(p.soldPrice || 0).toLocaleString('en-IN')}`, {
+              x: rx + (soldTeam.logo ? 0.98 : 0.2), y: 6.4, w: 5.9, h: 0.35,
+              fontSize: 13.5, bold: true, color: 'f4f1ea', fontFace: 'Arial'
+            });
+          }
+
           // Bottom accent bar
           slide.addShape('rect', {
             x: 0, y: 7.2, w: 13.33, h: 0.3,
             fill: { color: accentHex }
           });
-          slide.addText(`CricForge Cricket Tournament Builder — ${gLabel} Auction`, {
+          slide.addText(`${tournName} — Official Auction Roster`, {
             x: 0.3, y: 7.2, w: 12.7, h: 0.3,
-            fontSize: 9, color: 'ffffff', fontFace: 'Arial', align: 'right'
+            fontSize: 9, bold: true, color: '09090b', fontFace: 'Arial', align: 'right'
           });
         }
 
-        await pptx.writeFile({ fileName: 'CricForge_Players.pptx' });
+        const safeFileBase = tournName.replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'CricForge';
+        await pptx.writeFile({ fileName: `${safeFileBase}_Players.pptx` });
         showMsg('✅ PPT downloaded!', 'ok');
 
       } catch (err) {
@@ -3634,93 +4579,272 @@
       }
     };
 
-    window.downloadSquadsPDF = async () => {
-      if (!isAdmin) return;
-      const teams = S().teams || [];
-      if (!teams.length) { showMsg('No teams available to export.', 'err'); return; }
-      const btns = [document.getElementById('squadsPdfBtn'), document.getElementById('squadsPdfTopBtn')].filter(Boolean);
-      const prevLabels = btns.map(b => b.innerHTML);
-      btns.forEach(b => { b.disabled = true; b.textContent = 'Generating PDF...'; });
+    const _loadPdfScript = (src) => new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Failed to load ' + src));
+      document.head.appendChild(s);
+    });
 
-      const loadScript = (src) => new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = src;
-        s.onload = resolve;
-        s.onerror = () => reject(new Error('Failed to load ' + src));
-        document.head.appendChild(s);
-      });
+    async function ensurePdfLibs() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        await _loadPdfScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+      }
+      const JsPdfCtor = window.jspdf.jsPDF;
+      if (!JsPdfCtor.API || !JsPdfCtor.API.autoTable) {
+        await _loadPdfScript('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.3/dist/jspdf.plugin.autotable.min.js');
+      }
+      return JsPdfCtor;
+    }
+
+    function paintCricForgePdfPage(docPdf) {
+      const w = docPdf.internal.pageSize.getWidth();
+      const h = docPdf.internal.pageSize.getHeight();
+      docPdf.setFillColor(9, 9, 11);
+      docPdf.rect(0, 0, w, h, 'F');
+      docPdf.setFillColor(17, 17, 22);
+      docPdf.rect(14, 14, w - 28, h - 28, 'F');
+      docPdf.setDrawColor(46, 46, 56);
+      docPdf.setLineWidth(0.75);
+      docPdf.rect(14, 14, w - 28, h - 28, 'S');
+      docPdf.setFillColor(214, 184, 122);
+      docPdf.rect(14, 14, w - 28, 3, 'F');
+      docPdf.setDrawColor(214, 184, 122);
+      docPdf.setLineWidth(1.2);
+      docPdf.line(14, 24, 34, 24);
+      docPdf.line(w - 34, 24, w - 14, 24);
+    }
+
+    function createThemedPdf(JsPdfCtor, eyebrow, italicHeading, subtitle, orientation = 'portrait') {
+      const docPdf = new JsPdfCtor({ orientation, unit: 'pt', format: 'a4' });
+      const origAddPage = docPdf.addPage.bind(docPdf);
+      docPdf.addPage = (...args) => {
+        origAddPage(...args);
+        paintCricForgePdfPage(docPdf);
+        return docPdf;
+      };
+      paintCricForgePdfPage(docPdf);
+      const pageW = docPdf.internal.pageSize.getWidth();
+      docPdf.setFillColor(24, 24, 30);
+      docPdf.roundedRect(32, 32, pageW - 64, 74, 6, 6, 'F');
+      docPdf.setDrawColor(92, 76, 44);
+      docPdf.setLineWidth(0.8);
+      docPdf.roundedRect(32, 32, pageW - 64, 74, 6, 6, 'S');
+      docPdf.setFillColor(214, 184, 122);
+      docPdf.rect(32, 32, 4.5, 74, 'F');
+
+      docPdf.setFont('helvetica', 'bold');
+      docPdf.setFontSize(8.5);
+      docPdf.setTextColor(214, 184, 122);
+      docPdf.text(eyebrow, 48, 50);
+
+      docPdf.setFont('times', 'bolditalic');
+      docPdf.setFontSize(22);
+      docPdf.setTextColor(244, 241, 234);
+      docPdf.text(italicHeading, 48, 76);
+
+      docPdf.setFont('times', 'italic');
+      docPdf.setFontSize(10);
+      docPdf.setTextColor(180, 178, 172);
+      docPdf.text(subtitle, 48, 94);
+      return docPdf;
+    }
+
+    function stampThemedFooters(docPdf, labelText) {
+      const pageW = docPdf.internal.pageSize.getWidth();
+      const pageH = docPdf.internal.pageSize.getHeight();
+      const totalPages = docPdf.getNumberOfPages();
+      for (let pg = 1; pg <= totalPages; pg++) {
+        docPdf.setPage(pg);
+        docPdf.setDrawColor(46, 46, 56);
+        docPdf.setLineWidth(0.6);
+        docPdf.line(32, pageH - 36, pageW - 32, pageH - 36);
+        docPdf.setFont('times', 'italic');
+        docPdf.setFontSize(9);
+        docPdf.setTextColor(180, 165, 130);
+        docPdf.text(labelText, 32, pageH - 22);
+        docPdf.setFont('helvetica', 'normal');
+        docPdf.setFontSize(8.5);
+        docPdf.setTextColor(161, 161, 170);
+        docPdf.text(`Page ${pg} of ${totalPages}`, pageW - 32, pageH - 22, { align: 'right' });
+      }
+    }
+
+    window.downloadPlayersPDF = async () => {
+      if (!isAdmin) return;
+      const players = (S().players || []).slice().sort((a, b) => (a.id - b.id));
+      if (!players.length) { showMsg('No players available to export.', 'err'); return; }
+      const btn = document.getElementById('exportBtn');
+      const prevHtml = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Generating PDF...'; }
       const fmtPdf = (n) => 'Rs. ' + Number(n || 0).toLocaleString('en-IN');
 
       try {
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-          await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
-        }
-        const JsPdfCtor = window.jspdf.jsPDF;
-        if (!JsPdfCtor.API || !JsPdfCtor.API.autoTable) {
-          await loadScript('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.3/dist/jspdf.plugin.autotable.min.js');
-        }
-
-        const docPdf = new JsPdfCtor({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-        const pageW = docPdf.internal.pageSize.getWidth();
-        const pageH = docPdf.internal.pageSize.getHeight();
-        const players = S().players || [];
-        const totalDrafted = players.filter(p => p.team).length;
+        const JsPdfCtor = await ensurePdfLibs();
         const stamp = new Date().toLocaleString();
+        const drafted = players.filter(p => p.team).length;
+        const iconsCnt = players.filter(p => p.icon).length;
+        const docPdf = createThemedPdf(
+          JsPdfCtor,
+          'CRICFORGE TOURNAMENT REGISTRY · OFFICIAL PLAYER LEDGER',
+          'All Players Directory & Auction Status',
+          `${players.length} Registered Players  |  ${iconsCnt} Icon Stars  |  ${drafted} Sold  |  Exported ${stamp}`,
+          'landscape'
+        );
 
-        // Header banner
-        docPdf.setFillColor(9, 13, 22);
-        docPdf.rect(0, 0, pageW, 78, 'F');
-        docPdf.setFillColor(214, 184, 122);
-        docPdf.rect(0, 76, pageW, 3, 'F');
-        docPdf.setTextColor(214, 184, 122);
-        docPdf.setFont('helvetica', 'bold');
-        docPdf.setFontSize(9.5);
-        docPdf.text('CRICFORGE TOURNAMENT DESK · OFFICIAL AUCTION SQUADS', 36, 26);
-        docPdf.setTextColor(255, 255, 255);
-        docPdf.setFontSize(20);
-        docPdf.text('All Franchise Squads Report', 36, 50);
-        docPdf.setFont('helvetica', 'normal');
-        docPdf.setFontSize(9.5);
-        docPdf.setTextColor(203, 213, 225);
-        docPdf.text(`${teams.length} Teams · ${totalDrafted}/${players.length} Players Drafted · Exported ${stamp}`, 36, 66);
+        const pageW = docPdf.internal.pageSize.getWidth();
+        const kpis = [
+          ['Total Players', String(players.length)],
+          ['Icon Stars', String(iconsCnt)],
+          ['Drafted / Sold', String(drafted)],
+          ['Unsold Pool', String(players.length - drafted)]
+        ];
+        const cardW = (pageW - 64 - 27) / 4;
+        kpis.forEach(([k, v], idx) => {
+          const x = 32 + idx * (cardW + 9);
+          docPdf.setFillColor(22, 22, 28);
+          docPdf.roundedRect(x, 118, cardW, 40, 4, 4, 'F');
+          docPdf.setDrawColor(62, 56, 44);
+          docPdf.roundedRect(x, 118, cardW, 40, 4, 4, 'S');
+          docPdf.setFont('helvetica', 'bold');
+          docPdf.setFontSize(7.5);
+          docPdf.setTextColor(161, 161, 170);
+          docPdf.text(k.toUpperCase(), x + 10, 132);
+          docPdf.setFont('times', 'bolditalic');
+          docPdf.setFontSize(14);
+          docPdf.setTextColor(235, 207, 148);
+          docPdf.text(v, x + 10, 150);
+        });
 
-        // Purse & squad overview table
-        docPdf.setTextColor(15, 23, 42);
-        docPdf.setFont('helvetica', 'bold');
-        docPdf.setFontSize(12);
-        docPdf.text('Franchise Purse & Roster Summary', 36, 102);
-
-        const overviewRows = teams.map((t, idx) => {
-          const tp = players.filter(p => p.team === t.id);
-          const icons = tp.filter(p => p.icon).length;
-          const sp = teamSpent(t.id);
-          const rem = teamRem(t);
+        const rows = players.map(p => {
+          const t = S().teams.find(x => x.id === p.team);
+          const jersey = (p.jerseyNumber !== undefined && p.jerseyNumber !== '' ? '#' + p.jerseyNumber : '-') + (p.jerseySize ? ` (${p.jerseySize})` : '');
           return [
-            String(idx + 1),
-            String(t.name || 'Team'),
-            String(t.owner || '-'),
-            `${tp.length} / ${DEF().squadSize}`,
-            `${icons} / ${DEF().maxIcons}`,
-            fmtPdf(t.budget),
-            fmtPdf(sp),
-            fmtPdf(rem)
+            `#${p.id}`,
+            String(p.name || 'Player'),
+            p.age ? String(p.age) : '-',
+            String(p.mobile || '-'),
+            jersey,
+            String(p.role || 'All-rounder'),
+            p.icon ? 'ICON' : 'Regular',
+            fmtPdf(effBase(p)),
+            p.soldPrice ? fmtPdf(p.soldPrice) : '-',
+            t ? String(t.name) : 'Unsold'
           ];
         });
 
         docPdf.autoTable({
-          startY: 110,
-          margin: { left: 36, right: 36 },
-          head: [['#', 'Franchise', 'Owner', 'Squad', 'Icons', 'Budget', 'Spent', 'Remaining']],
-          body: overviewRows,
+          startY: 170,
+          margin: { left: 32, right: 32, bottom: 48 },
+          head: [['ID', 'Player Name', 'Age', 'Mobile', 'Jersey', 'Role', 'Tier', 'Base', 'Sold Price', 'Franchise']],
+          body: rows,
           theme: 'grid',
-          styles: { fontSize: 8.5, cellPadding: 5, textColor: [15, 23, 42] },
-          headStyles: { fillColor: [15, 23, 42], textColor: [214, 184, 122], fontStyle: 'bold' },
-          alternateRowStyles: { fillColor: [248, 250, 252] }
+          styles: {
+            fontSize: 8.5,
+            cellPadding: 5,
+            fillColor: [17, 17, 22],
+            textColor: [244, 241, 234],
+            lineColor: [44, 44, 54],
+            lineWidth: 0.5
+          },
+          headStyles: {
+            fillColor: [30, 26, 20],
+            textColor: [235, 207, 148],
+            fontStyle: 'bold'
+          },
+          alternateRowStyles: { fillColor: [24, 24, 30] },
+          columnStyles: {
+            0: { cellWidth: 34, halign: 'center', textColor: [214, 184, 122], fontStyle: 'bold' },
+            1: { fontStyle: 'bolditalic' },
+            2: { cellWidth: 32, halign: 'center' },
+            6: { cellWidth: 52, halign: 'center' },
+            7: { cellWidth: 64, halign: 'right' },
+            8: { cellWidth: 68, halign: 'right', textColor: [235, 207, 148], fontStyle: 'bold' }
+          }
         });
 
-        let curY = (docPdf.lastAutoTable && docPdf.lastAutoTable.finalY ? docPdf.lastAutoTable.finalY : 130) + 22;
+        stampThemedFooters(docPdf, 'CricForge Cricket Tournament Platform · Official Player Registry');
+        docPdf.save('CricForge_Players_Directory.pdf');
+        showMsg(`✅ Exported ${players.length} players to CricForge_Players_Directory.pdf!`, 'ok');
+      } catch (err) {
+        console.error('Players PDF export failed:', err);
+        showMsg('❌ Players PDF failed: ' + (err.message || 'Check connection'), 'err');
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = prevHtml; }
+      }
+    };
 
-        // Every franchise squad section in sequence
+    window.downloadSquadsPDF = async () => {
+      const done = isAuctionCompleted();
+      if (!isAdmin && !isUmpireSession) { showMsg('Sign in required to download squads PDF.', 'err'); return; }
+      if (!isAdmin && !done) { showMsg('Squads PDF unlocks once the auction completes.', 'err'); return; }
+      const teams = S().teams || [];
+      if (!teams.length) { showMsg('No teams available to export.', 'err'); return; }
+      const btn = document.getElementById('squadsPdfBtn');
+      const prevHtml = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Crafting PDF...'; }
+      const fmtPdf = (n) => 'Rs. ' + Number(n || 0).toLocaleString('en-IN');
+
+      try {
+        const JsPdfCtor = await ensurePdfLibs();
+        const players = S().players || [];
+        const totalDrafted = players.filter(p => p.team).length;
+        const stamp = new Date().toLocaleString();
+        const docPdf = createThemedPdf(
+          JsPdfCtor,
+          done ? 'CRICFORGE OFFICIAL RELEASE · AUCTION COMPLETE' : 'CRICFORGE TOURNAMENT DESK · LIVE ROSTERS',
+          'Official Franchise Squads',
+          `${teams.length} Franchises  |  ${totalDrafted}/${players.length} Players Drafted  |  Generated ${stamp}`,
+          'portrait'
+        );
+
+        const pageW = docPdf.internal.pageSize.getWidth();
+        const pageH = docPdf.internal.pageSize.getHeight();
+        let curY = 122;
+
+        // Overview Table
+        docPdf.setFont('times', 'bolditalic');
+        docPdf.setFontSize(13);
+        docPdf.setTextColor(235, 207, 148);
+        docPdf.text('Franchise Standings & Squad Overview', 32, curY);
+        curY += 10;
+
+        const ovHead = isAdmin
+          ? [['#', 'Franchise', 'Owner', 'Squad', 'Icons', 'Budget', 'Spent', 'Left']]
+          : [['#', 'Franchise', 'Owner', 'Squad Size', 'Icon Stars']];
+        const ovRows = teams.map((t, idx) => {
+          const tp = players.filter(p => p.team === t.id);
+          const icons = tp.filter(p => p.icon).length;
+          return isAdmin
+            ? [String(idx + 1), String(t.name || 'Team'), String(t.owner || '-'), `${tp.length}/${DEF().squadSize}`, String(icons), fmtPdf(t.budget), fmtPdf(teamSpent(t.id)), fmtPdf(teamRem(t))]
+            : [String(idx + 1), String(t.name || 'Team'), String(t.owner || '-'), `${tp.length}/${DEF().squadSize}`, String(icons)];
+        });
+
+        docPdf.autoTable({
+          startY: curY,
+          margin: { left: 32, right: 32, bottom: 48 },
+          head: ovHead,
+          body: ovRows,
+          theme: 'grid',
+          styles: {
+            fontSize: 8.5,
+            cellPadding: 5,
+            fillColor: [17, 17, 22],
+            textColor: [244, 241, 234],
+            lineColor: [44, 44, 54],
+            lineWidth: 0.5
+          },
+          headStyles: { fillColor: [30, 26, 20], textColor: [235, 207, 148], fontStyle: 'bold' },
+          alternateRowStyles: { fillColor: [24, 24, 30] },
+          columnStyles: {
+            1: { font: 'times', fontStyle: 'bolditalic', textColor: [235, 207, 148] }
+          }
+        });
+
+        curY = (docPdf.lastAutoTable && docPdf.lastAutoTable.finalY ? docPdf.lastAutoTable.finalY : 150) + 22;
+
+        // Every Franchise Squad with rich editorial italic Team Name banner
         teams.forEach((t, tIdx) => {
           const tp = players
             .filter(p => p.team === t.id)
@@ -3730,94 +4854,94 @@
           const sp = teamSpent(t.id);
           const rem = teamRem(t);
 
-          if (curY > pageH - 135) {
+          if (curY > pageH - 145) {
             docPdf.addPage();
-            curY = 40;
+            curY = 38;
           }
 
-          // Team section header card
-          docPdf.setFillColor(17, 24, 39);
-          docPdf.roundedRect(36, curY, pageW - 72, 42, 4, 4, 'F');
+          docPdf.setFillColor(24, 24, 30);
+          docPdf.roundedRect(32, curY, pageW - 64, 48, 5, 5, 'F');
+          docPdf.setDrawColor(92, 76, 44);
+          docPdf.setLineWidth(0.75);
+          docPdf.roundedRect(32, curY, pageW - 64, 48, 5, 5, 'S');
           docPdf.setFillColor(214, 184, 122);
-          docPdf.rect(36, curY, 4, 42, 'F');
-          docPdf.setTextColor(255, 255, 255);
-          docPdf.setFont('helvetica', 'bold');
-          docPdf.setFontSize(12);
-          docPdf.text(`${tIdx + 1}. ${String(t.name || 'Franchise')}`, 48, curY + 17);
-          docPdf.setFont('helvetica', 'normal');
-          docPdf.setFontSize(8.5);
-          docPdf.setTextColor(214, 184, 122);
-          docPdf.text(
-            `Owner: ${String(t.owner || '-')}   |   Players: ${tp.length}/${DEF().squadSize}   |   Icons: ${icons}/${DEF().maxIcons}   |   Spent: ${fmtPdf(sp)}   |   Left: ${fmtPdf(rem)}`,
-            48,
-            curY + 32
-          );
+          docPdf.rect(32, curY, 4, 48, 'F');
 
-          curY += 48;
+          docPdf.setFont('times', 'bolditalic');
+          docPdf.setFontSize(14.5);
+          docPdf.setTextColor(235, 207, 148);
+          docPdf.text(`${tIdx + 1}.  ${String(t.name || 'Franchise')}`, 46, curY + 20);
+
+          docPdf.setFont('times', 'italic');
+          docPdf.setFontSize(9.5);
+          docPdf.setTextColor(186, 184, 180);
+          const metaLine = isAdmin
+            ? `Owner: ${String(t.owner || '-')}   ·   Squad: ${tp.length}/${DEF().squadSize}   ·   Icons: ${icons}   ·   Spent: ${fmtPdf(sp)}   ·   Purse Left: ${fmtPdf(rem)}`
+            : `Owner: ${String(t.owner || '-')}   ·   Confirmed Squad: ${tp.length}/${DEF().squadSize}   ·   Icon Stars: ${icons}`;
+          docPdf.text(metaLine, 46, curY + 37);
+
+          curY += 54;
 
           if (!tp.length) {
-            docPdf.setTextColor(100, 116, 139);
-            docPdf.setFont('helvetica', 'italic');
+            docPdf.setFont('times', 'italic');
             docPdf.setFontSize(9.5);
-            docPdf.text('No players drafted into this franchise yet.', 44, curY + 10);
-            curY += 26;
+            docPdf.setTextColor(161, 161, 170);
+            docPdf.text('No players drafted into this franchise yet.', 44, curY + 12);
+            curY += 28;
           } else {
+            const headCols = isAdmin
+              ? [['#', 'ID', 'Player Name', 'Role', 'Jersey', 'Tier', 'Base', 'Final Price']]
+              : [['#', 'ID', 'Player Name', 'Role', 'Jersey', 'Tier']];
             const rows = tp.map((p, idx) => {
               const jInfo = (p.jerseyNumber !== undefined && p.jerseyNumber !== '' ? '#' + p.jerseyNumber : '-') + (p.jerseySize ? ` (${p.jerseySize})` : '');
               const baseVal = p.basePrice || (p.icon ? S().rules.iconBase : S().rules.normalBase);
-              return [
-                String(idx + 1),
-                `#${p.id}`,
-                String(p.name || 'Player'),
-                String(p.role || 'All-rounder'),
-                jInfo,
-                p.icon ? 'ICON' : 'Regular',
-                fmtPdf(baseVal),
-                fmtPdf(p.soldPrice || 0)
-              ];
+              return isAdmin
+                ? [String(idx + 1), `#${p.id}`, String(p.name || 'Player'), String(p.role || 'All-rounder'), jInfo, p.icon ? 'ICON' : 'Regular', fmtPdf(baseVal), fmtPdf(p.soldPrice || 0)]
+                : [String(idx + 1), `#${p.id}`, String(p.name || 'Player'), String(p.role || 'All-rounder'), jInfo, p.icon ? 'ICON' : 'Regular'];
             });
 
             docPdf.autoTable({
               startY: curY,
-              margin: { left: 36, right: 36 },
-              head: [['#', 'ID', 'Player Name', 'Role', 'Jersey', 'Tier', 'Base', 'Final Price']],
+              margin: { left: 32, right: 32, bottom: 48 },
+              head: headCols,
               body: rows,
               theme: 'grid',
-              styles: { fontSize: 8.5, cellPadding: 4.5, textColor: [15, 23, 42] },
-              headStyles: { fillColor: [30, 41, 59], textColor: [248, 250, 252], fontStyle: 'bold' },
-              alternateRowStyles: { fillColor: [248, 250, 252] },
-              columnStyles: {
+              styles: {
+                fontSize: 8.5,
+                cellPadding: 4.5,
+                fillColor: [17, 17, 22],
+                textColor: [244, 241, 234],
+                lineColor: [44, 44, 54],
+                lineWidth: 0.5
+              },
+              headStyles: { fillColor: [30, 26, 20], textColor: [235, 207, 148], fontStyle: 'bold' },
+              alternateRowStyles: { fillColor: [24, 24, 30] },
+              columnStyles: isAdmin ? {
                 0: { cellWidth: 24, halign: 'center' },
-                1: { cellWidth: 32, halign: 'center' },
+                1: { cellWidth: 32, halign: 'center', textColor: [214, 184, 122] },
+                2: { font: 'times', fontStyle: 'bolditalic' },
                 5: { cellWidth: 52, halign: 'center' },
                 6: { cellWidth: 64, halign: 'right' },
-                7: { cellWidth: 72, halign: 'right', fontStyle: 'bold' }
+                7: { cellWidth: 72, halign: 'right', textColor: [235, 207, 148], fontStyle: 'bold' }
+              } : {
+                0: { cellWidth: 28, halign: 'center' },
+                1: { cellWidth: 36, halign: 'center', textColor: [214, 184, 122] },
+                2: { font: 'times', fontStyle: 'bolditalic' },
+                5: { cellWidth: 60, halign: 'center' }
               }
             });
-            curY = (docPdf.lastAutoTable && docPdf.lastAutoTable.finalY ? docPdf.lastAutoTable.finalY : curY + 40) + 18;
+            curY = (docPdf.lastAutoTable && docPdf.lastAutoTable.finalY ? docPdf.lastAutoTable.finalY : curY + 40) + 20;
           }
         });
 
-        // Page footers across all pages
-        const totalPages = docPdf.getNumberOfPages();
-        for (let pg = 1; pg <= totalPages; pg++) {
-          docPdf.setPage(pg);
-          docPdf.setDrawColor(226, 232, 240);
-          docPdf.line(36, pageH - 28, pageW - 36, pageH - 28);
-          docPdf.setFont('helvetica', 'normal');
-          docPdf.setFontSize(8);
-          docPdf.setTextColor(100, 116, 139);
-          docPdf.text('CricForge Cricket Tournament Platform — Consolidated Franchise Squads', 36, pageH - 16);
-          docPdf.text(`Page ${pg} of ${totalPages}`, pageW - 36, pageH - 16, { align: 'right' });
-        }
-
+        stampThemedFooters(docPdf, 'CricForge Cricket Tournament Platform · Official Franchise Squads');
         docPdf.save('CricForge_All_Squads.pdf');
-        showMsg(`✅ All ${teams.length} squads exported to CricForge_All_Squads.pdf!`, 'ok');
+        showMsg(`✅ All ${teams.length} squads downloaded as CricForge_All_Squads.pdf!`, 'ok');
       } catch (err) {
         console.error('Squads PDF export failed:', err);
         showMsg('❌ Squads PDF failed: ' + (err.message || 'Check connection'), 'err');
       } finally {
-        btns.forEach((b, i) => { b.disabled = false; b.innerHTML = prevLabels[i]; });
+        if (btn) { btn.disabled = false; btn.innerHTML = prevHtml; }
       }
     };
 
@@ -3825,7 +4949,10 @@
     // REGISTRATION SYNC & ADMIN PAYMENT QR
     // ═══════════════════════════════════════════════════════
     function startRegistrationsListener() {
-      onSnapshot(collection(db, 'registrations'), (snap) => {
+      if (_unsubRegs) { _unsubRegs(); _unsubRegs = null; }
+      const listenTid = currentTid;
+      _unsubRegs = onSnapshot(regCollectionRef(listenTid), (snap) => {
+        if (listenTid !== currentTid) return;
         ALL_REGS.length = 0;
         PENDING_REGS.male = [];
         snap.forEach((docSnap) => {
@@ -3938,7 +5065,7 @@
           icon: false, photo: photoVal, basePrice: 0, soldPrice: null, team: null, regId: r.id
         });
         await saveToFirestore(g);
-        await updateDoc(doc(db, 'registrations', r.id), { status: 'approved', allowEdit: false, syncedPlayerId: mx, reviewedAt: Date.now(), rejectionReason: '', photoDataUrl: '' });
+        await updateDoc(regDocRef(r.id), { status: 'approved', allowEdit: false, syncedPlayerId: mx, reviewedAt: Date.now(), rejectionReason: '', photoDataUrl: '' });
         showMsg(`${r.name} approved and added as Player #${mx}!`, 'ok');
       } catch (e) {
         console.error('Approve failed:', e);
@@ -3952,6 +5079,10 @@
       document.getElementById('rejectRegId').value = r.id;
       document.getElementById('rejectApplicantLabel').textContent = `Applicant: ${r.name} (${r.mobile || r.id})`;
       document.getElementById('rejectReasonInput').value = '';
+      const actions = document.getElementById('rejectFormActions');
+      const ready = document.getElementById('rejectLinkReadyWrap');
+      if (actions) actions.style.display = 'flex';
+      if (ready) ready.style.display = 'none';
       document.getElementById('rejectModal').classList.add('open');
     };
     window.setRejectPreset = (txt) => { document.getElementById('rejectReasonInput').value = txt; };
@@ -3960,19 +5091,35 @@
       const r = ALL_REGS.find(x => x.id === regId);
       if (!confirm(`Delete registration record for "${r ? r.name : regId}" from Firebase?`)) return;
       try {
-        await deleteDoc(doc(db, 'registrations', regId));
+        await deleteDoc(regDocRef(regId));
         showMsg('Registration removed from Firebase.', 'ok');
       } catch (e) {
         showMsg('Failed to remove registration: ' + (e.message || 'Check connection'), 'err');
       }
     };
-    function buildRegEditUrl(mob) {
-      return new URL('register.html?tab=edit&phone=' + encodeURIComponent(mob), window.location.href).href;
+    function buildRegEditUrl(mob, regId = '') {
+      return urlWithTenant('register.html', {
+        tab: 'edit',
+        phone: mob || '',
+        regId: (regId && regId !== mob) ? regId : ''
+      });
     }
+    window.copyCurrentRejectEditLink = async () => {
+      const inp = document.getElementById('rejectEditUrlOut');
+      const url = inp ? inp.value : '';
+      if (!url) return;
+      try {
+        await navigator.clipboard.writeText(url);
+        showMsg('Editable application link copied: ' + url, 'ok');
+      } catch {
+        if (inp) { inp.focus(); inp.select(); }
+        window.prompt('Copy editable application link:', url);
+      }
+    };
     window.copyRegEditLink = async (regId) => {
       const r = ALL_REGS.find(x => x.id === regId);
       const mob = normalizePhone((r && r.mobile) || regId);
-      const url = buildRegEditUrl(mob);
+      const url = buildRegEditUrl(mob, regId);
       try {
         await navigator.clipboard.writeText(url);
         showMsg('Editable application link copied: ' + url, 'ok');
@@ -3984,7 +5131,7 @@
     window.toggleRegEditable = async (regId, makeEditable) => {
       if (!isAdmin) return;
       try {
-        await updateDoc(doc(db, 'registrations', regId), { allowEdit: !!makeEditable, reviewedAt: Date.now() });
+        await updateDoc(regDocRef(regId), { allowEdit: !!makeEditable, reviewedAt: Date.now() });
         showMsg(makeEditable ? 'Edit & Reapply enabled for applicant.' : 'Application permanently locked as completely rejected.', 'ok');
       } catch (e) {
         showMsg('Failed to update: ' + (e.message || 'Check connection'), 'err');
@@ -3996,17 +5143,29 @@
       const reason = document.getElementById('rejectReasonInput').value.trim();
       if (!reason) { showMsg('Please enter feedback or a rejection reason.', 'err'); return; }
       try {
-        await updateDoc(doc(db, 'registrations', regId), {
+        await updateDoc(regDocRef(regId), {
           status: 'rejected',
           allowEdit: !!allowEdit,
           rejectionReason: reason,
           reviewedAt: Date.now(),
           syncedPlayerId: null
         });
-        closeModal('rejectModal');
         if (allowEdit) {
-          showMsg('Editable request sent! Player can now edit & reapply with their phone number.', 'ok');
+          const r = ALL_REGS.find(x => x.id === regId);
+          const mob = normalizePhone((r && r.mobile) || regId);
+          const editUrl = buildRegEditUrl(mob, regId);
+          const inp = document.getElementById('rejectEditUrlOut');
+          const openL = document.getElementById('openRejectEditUrlLink');
+          const actions = document.getElementById('rejectFormActions');
+          const ready = document.getElementById('rejectLinkReadyWrap');
+          if (inp) inp.value = editUrl;
+          if (openL) openL.href = editUrl;
+          if (actions) actions.style.display = 'none';
+          if (ready) ready.style.display = 'block';
+          try { await navigator.clipboard.writeText(editUrl); } catch {}
+          showMsg('Editable request enabled! Link ready & copied: ' + editUrl, 'ok');
         } else {
+          closeModal('rejectModal');
           showMsg('Application completely rejected with reason saved.', 'ok');
         }
       } catch (e) {
@@ -4020,7 +5179,10 @@
 
     function startUmpiresListener() {
       if (_unsubUmpires) return;
-      _unsubUmpires = onSnapshot(collection(db, 'umpires'), (snap) => {
+      const umpQ = isMaster
+        ? collection(db, 'umpires')
+        : query(collection(db, 'umpires'), where('tenantId', '==', currentTid));
+      _unsubUmpires = onSnapshot(umpQ, (snap) => {
         UMPIRES_LIST.length = 0;
         snap.forEach(d => UMPIRES_LIST.push({ id: d.id, ...d.data() }));
         UMPIRES_LIST.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -4033,8 +5195,12 @@
       UMPIRES_LIST.length = 0;
     }
 
+    function scopedUmpires() {
+      return UMPIRES_LIST.filter(u => (u.tenantId || 'main') === currentTid);
+    }
+
     function buildUmpireLoginUrl(username) {
-      return new URL('login.html?role=umpire&u=' + encodeURIComponent(username || ''), window.location.href).href;
+      return urlWithTenant('login.html', { role: 'umpire', u: username || '' });
     }
 
     function genUmpireIdSlug() {
@@ -4067,14 +5233,15 @@
     function renderUmpiresList() {
       const wrap = document.getElementById('umpireListWrap');
       if (!wrap) return;
-      if (!UMPIRES_LIST.length) {
-        wrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:0.75rem;text-align:center;border:1px dashed var(--border);border-radius:10px">No generated umpire logins yet. Create one above.</div>`;
+      const scoped = scopedUmpires();
+      if (!scoped.length) {
+        wrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:0.75rem;text-align:center;border:1px dashed var(--border);border-radius:10px">No generated umpire logins for this tournament yet. Create one above.</div>`;
         return;
       }
-      wrap.innerHTML = UMPIRES_LIST.map((u, idx) => {
+      wrap.innerHTML = scoped.map((u, idx) => {
         const isOn = u.active !== false;
         const dt = u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '';
-        const credNum = u.credNumber || (UMPIRES_LIST.length - idx);
+        const credNum = u.credNumber || (scoped.length - idx);
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border)">
           <div style="min-width:0;flex:1">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -4186,9 +5353,11 @@
 
       try {
         const { uid } = await createFirebaseAuthUserRest(email, pwd);
-        const credNum = UMPIRES_LIST.reduce((mx, u) => Math.max(mx, Number(u.credNumber) || 0), UMPIRES_LIST.length) + 1;
+        const scoped = scopedUmpires();
+        const credNum = scoped.reduce((mx, u) => Math.max(mx, Number(u.credNumber) || 0), scoped.length) + 1;
         await setDoc(doc(db, 'umpires', uid), {
           uid,
+          tenantId: currentTid,
           username: rawUser,
           email,
           label: label || `Umpire ${credNum}`,
@@ -4253,8 +5422,440 @@
       }
     };
 
+    const TENANTS_LIST = [];
+    const RENTAL_REQS_LIST = [];
+    let _unsubTenants = null;
+    let _unsubRentals = null;
+    let _pendingRentalReqId = null;
+    let _lastTournSlip = null;
+
+    function startRentalRequestsListener() {
+      if (_unsubRentals || !isMaster) return;
+      _unsubRentals = onSnapshot(collection(db, 'rentalRequests'), (snap) => {
+        RENTAL_REQS_LIST.length = 0;
+        snap.forEach(d => RENTAL_REQS_LIST.push({ id: d.id, ...d.data() }));
+        RENTAL_REQS_LIST.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderRentalRequestsList();
+      }, () => {});
+    }
+
+    function stopRentalRequestsListener() {
+      if (_unsubRentals) { _unsubRentals(); _unsubRentals = null; }
+      RENTAL_REQS_LIST.length = 0;
+      renderRentalRequestsList();
+    }
+
+    function renderRentalRequestsList() {
+      const wrap = document.getElementById('rentalRequestsWrap');
+      const badge = document.getElementById('rentalReqBadge');
+      const pend = RENTAL_REQS_LIST.filter(r => r.status !== 'provisioned');
+      if (badge) badge.textContent = pend.length;
+      if (!wrap) return;
+      if (!RENTAL_REQS_LIST.length) {
+        wrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:0.65rem;text-align:center;border:1px dashed var(--border);border-radius:10px">No rental inquiries yet. Clients can submit from the SaaS landing page.</div>`;
+        return;
+      }
+      wrap.innerHTML = RENTAL_REQS_LIST.map(r => {
+        const isProv = r.status === 'provisioned';
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid ${isProv ? 'rgba(52,211,153,0.35)' : 'var(--border)'}">
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <strong style="font-size:12.5px;color:#fff">${escHtml(r.tournamentName)}</strong>
+              <span class="badge ${isProv ? 'b-green' : 'b-amber'}" style="font-size:10px">${isProv ? 'Provisioned' : escHtml(r.plan || 'Booking')}</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${escHtml(r.organizerName)} · 📱 ${escHtml(r.phone)}${r.teamsCount ? ` · ${r.teamsCount} Teams` : ''}${r.notes ? ` · ${escHtml(r.notes)}` : ''}</div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            ${!isProv ? `<button type="button" class="btn btn-gold" style="padding:3px 9px;font-size:11px;min-height:28px" onclick="provisionRentalRequest('${escHtml(r.id)}')">Provision</button>` : ''}
+            <button type="button" class="btn btn-d" style="padding:3px 8px;font-size:11px;min-height:28px" onclick="deleteRentalRequest('${escHtml(r.id)}')">Delete</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.provisionRentalRequest = (reqId) => {
+      if (!isMaster) return;
+      const r = RENTAL_REQS_LIST.find(x => x.id === reqId);
+      if (!r) return;
+      _pendingRentalReqId = reqId;
+      document.getElementById('tournOwnerInp').value = r.organizerName || '';
+      document.getElementById('tournNameInp').value = r.tournamentName || '';
+      window.randomizeTournCreds();
+      setTournModalStatus(`Ready to provision "${r.tournamentName}". Click Generate Tournament & Credentials above.`, 'ok');
+    };
+
+    window.deleteRentalRequest = async (reqId) => {
+      if (!isMaster || !reqId) return;
+      try {
+        await deleteDoc(doc(db, 'rentalRequests', reqId));
+        showMsg('Rental inquiry removed.', 'ok');
+      } catch (e) {
+        showMsg('Failed to remove inquiry: ' + (e.message || 'Check connection'), 'err');
+      }
+    };
+
+    window.openRentModal = (plan = 'Championship Suite') => {
+      document.getElementById('rentFormWrap').style.display = 'block';
+      document.getElementById('rentDoneWrap').style.display = 'none';
+      const pSel = document.getElementById('rentPlanInp');
+      if (pSel && plan) pSel.value = plan;
+      const st = document.getElementById('rentModalStatus');
+      if (st) { st.style.display = 'none'; st.textContent = ''; }
+      document.getElementById('rentModal').classList.add('open');
+    };
+
+    window.submitRentalRequest = async () => {
+      const plan = document.getElementById('rentPlanInp').value;
+      const organizerName = document.getElementById('rentOrgNameInp').value.trim();
+      const rawPhone = document.getElementById('rentPhoneInp').value;
+      const phone = typeof normalizePhone === 'function' ? normalizePhone(rawPhone) : String(rawPhone || '').replace(/\D/g, '').slice(-10);
+      const tournamentName = document.getElementById('rentTournNameInp').value.trim();
+      const teamsCount = parseInt(document.getElementById('rentTeamsInp').value, 10) || 8;
+      const eventDate = document.getElementById('rentDateInp').value || '';
+      const notes = document.getElementById('rentNotesInp').value.trim();
+
+      const setRentErr = (msg) => {
+        const box = document.getElementById('rentModalStatus');
+        if (box) { box.className = 'msg msg-err'; box.textContent = msg; box.style.display = 'block'; }
+        showMsg(msg, 'err');
+      };
+
+      if (!organizerName) { setRentErr('Please enter organiser name.'); return; }
+      if (!/^[6-9]\d{9}$/.test(phone)) { setRentErr('Enter a valid 10-digit WhatsApp / mobile number.'); return; }
+      if (!tournamentName || tournamentName.length > 100) { setRentErr('Please enter your tournament name.'); return; }
+
+      const btn = document.getElementById('submitRentBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Submitting...'; }
+      try {
+        const refCode = `CF-RENT-${Math.floor(1000 + Math.random() * 9000)}`;
+        const docId = `rent_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`;
+        await setDoc(doc(db, 'rentalRequests', docId), {
+          refCode,
+          plan,
+          organizerName,
+          phone,
+          tournamentName,
+          teamsCount,
+          eventDate,
+          notes,
+          status: 'pending',
+          createdAt: Date.now()
+        });
+        document.getElementById('rentRefBadge').textContent = refCode;
+        document.getElementById('rentFormWrap').style.display = 'none';
+        document.getElementById('rentDoneWrap').style.display = 'block';
+        ['rentOrgNameInp', 'rentPhoneInp', 'rentTournNameInp', 'rentNotesInp'].forEach(id => {
+          const el = document.getElementById(id); if (el) el.value = '';
+        });
+        showMsg('Rental booking logged! Desk will share your credentials shortly.', 'ok');
+      } catch (e) {
+        setRentErr('Could not submit request: ' + (e && e.message ? e.message : 'Check connection'));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Submit Rental Request'; }
+      }
+    };
+
+    function startTenantsListener() {
+      if (_unsubTenants || !isMaster) return;
+      _unsubTenants = onSnapshot(collection(db, 'tenants'), (snap) => {
+        TENANTS_LIST.length = 0;
+        snap.forEach(d => {
+          const td = { id: d.id, ...d.data() };
+          TENANTS_LIST.push(td);
+          // Backfill non-PII public/info projection cleanly for existing tenants
+          setDoc(doc(db, 'tenants', d.id, 'public', 'info'), {
+            id: d.id,
+            tournamentName: td.tournamentName || 'Tournament',
+            active: td.active !== false,
+            updatedAt: td.updatedAt || Date.now()
+          }, { merge: true }).catch(() => {});
+        });
+        TENANTS_LIST.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderMasterTenantDropdown();
+        renderTournamentsList();
+      }, () => {});
+    }
+
+    function stopTenantsListener() {
+      if (_unsubTenants) { _unsubTenants(); _unsubTenants = null; }
+      TENANTS_LIST.length = 0;
+      renderMasterTenantDropdown();
+    }
+
+    function renderMasterTenantDropdown() {
+      const sel = document.getElementById('masterTenantSelect');
+      if (!sel) return;
+      sel.innerHTML = `<option value="main">Main Tournament (Master Default)</option>` +
+        TENANTS_LIST.map(t => `<option value="${escHtml(t.id)}">${escHtml(t.tournamentName || t.id)} — ${escHtml(t.ownerName || t.username)}${t.active === false ? ' [Paused]' : ''}</option>`).join('');
+      sel.value = currentTid;
+    }
+
+    function setTournModalStatus(text, type = 'ok') {
+      const box = document.getElementById('tournModalStatus');
+      if (!box) return;
+      if (!text) { box.style.display = 'none'; box.textContent = ''; return; }
+      box.className = 'msg ' + (type === 'err' ? 'msg-err' : 'msg-ok');
+      box.textContent = text;
+      box.style.display = 'block';
+    }
+
+    function genOrgSlug() {
+      const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return 'org-' + code;
+    }
+
+    function genOrgPwd() {
+      const up = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+      const nums = '23456789';
+      const pick = (pool, len) => Array.from({ length: len }, () => pool[Math.floor(Math.random() * pool.length)]).join('');
+      return `ORG-${pick(nums, 4)}-${pick(up, 2)}${pick(nums, 2)}`;
+    }
+
+    window.randomizeTournId = () => { const el = document.getElementById('tournUserInp'); if (el) el.value = genOrgSlug(); };
+    window.randomizeTournPwd = () => { const el = document.getElementById('tournPwdInp'); if (el) el.value = genOrgPwd(); };
+    window.randomizeTournCreds = () => { window.randomizeTournId(); window.randomizeTournPwd(); };
+
+    window.openTournamentsModal = () => {
+      if (!isMaster) return;
+      _pendingRentalReqId = null;
+      document.getElementById('tournOwnerInp').value = '';
+      document.getElementById('tournNameInp').value = '';
+      setTournModalStatus('');
+      window.randomizeTournCreds();
+      renderRentalRequestsList();
+      renderTournamentsList();
+      document.getElementById('tournamentsModal').classList.add('open');
+    };
+
+    function renderTournamentsList() {
+      const wrap = document.getElementById('tournamentsListWrap');
+      if (!wrap) return;
+      if (!TENANTS_LIST.length) {
+        wrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:0.75rem;text-align:center;border:1px dashed var(--border);border-radius:10px">No client tournaments yet. Generate one above.</div>`;
+        return;
+      }
+      wrap.innerHTML = TENANTS_LIST.map((t, idx) => {
+        const isOn = t.active !== false;
+        const isCur = currentTid === t.id;
+        const credNum = t.credNumber || (TENANTS_LIST.length - idx);
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid ${isCur ? 'var(--border-gold)' : 'var(--border)'}">
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="badge b-blue" style="font-family:'JetBrains Mono',monospace;font-size:10px">#${credNum}</span>
+              <strong style="font-size:12.5px;color:#fff">${escHtml(t.tournamentName || t.id)}</strong>
+              <span class="badge ${isOn ? 'b-green' : 'b-amber'}" style="${isOn ? '' : 'background:rgba(248,113,113,0.14);color:#fecaca;border-color:rgba(248,113,113,0.4)'}">${isOn ? 'Active' : 'Paused'}</span>
+              ${isCur ? '<span class="badge b-gold" style="font-size:10px">Inspecting</span>' : ''}
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px">Client: <strong style="color:var(--platinum)">${escHtml(t.ownerName || '-')}</strong> · User ID: <span style="font-family:'JetBrains Mono',monospace;color:var(--gold-hi)">${escHtml(t.username)}</span></div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button type="button" class="btn btn-gold" style="padding:3px 9px;font-size:11px;min-height:28px" onclick="openClientTenantWorkspace('${escHtml(t.id)}')">Open</button>
+            <a href="${escHtml(urlWithTenant('login.html', { role: 'admin', u: t.username || '' }, 'main'))}" target="_blank" rel="noopener noreferrer" class="btn" style="padding:3px 8px;font-size:11px;min-height:28px">Owner Login</a>
+            <button type="button" class="btn" style="padding:3px 8px;font-size:11px;min-height:28px" onclick="copyTenantRegLink('${escHtml(t.id)}')">Reg Link</button>
+            <button type="button" class="btn" style="padding:3px 8px;font-size:11px;min-height:28px" onclick="toggleTenantActive('${escHtml(t.id)}', ${!isOn})">${isOn ? 'Pause' : 'Activate'}</button>
+            <button type="button" class="btn btn-d" style="padding:3px 8px;font-size:11px;min-height:28px" onclick="deleteTenantRecord('${escHtml(t.id)}')">Delete</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.copyTenantRegLink = async (tid) => {
+      const url = urlWithTenant('register.html', {}, tid);
+      try { await navigator.clipboard.writeText(url); showMsg('Client tournament registration link copied: ' + url, 'ok'); }
+      catch { window.prompt('Copy registration link:', url); }
+    };
+
+    window.copyTournLoginUrl = async () => {
+      if (!_lastTournSlip || !_lastTournSlip.loginUrl) return;
+      try { await navigator.clipboard.writeText(_lastTournSlip.loginUrl); showMsg('Organiser login URL copied: ' + _lastTournSlip.loginUrl, 'ok'); }
+      catch { window.prompt('Copy organiser login URL:', _lastTournSlip.loginUrl); }
+    };
+
+    window.copyTournSlip = async () => {
+      if (!_lastTournSlip) return;
+      const s = _lastTournSlip;
+      const text = `CricForge Tournament Desk Access\nTournament: ${s.tournamentName}\nOrganiser: ${s.ownerName}\nLogin URL: ${s.loginUrl}\nUser ID: ${s.username}\nPassword: ${s.password}\n\nPlayer Registration Link: ${s.regUrl}\nLive Auction Broadcast: ${s.auctionUrl}\nLive Scoring Link: ${s.scoringUrl}`;
+      try { await navigator.clipboard.writeText(text); showMsg('Organiser tournament kit copied!', 'ok'); }
+      catch { window.prompt('Copy organiser kit:', text); }
+    };
+
+    window.createOrganizerTournament = async () => {
+      if (!isMaster) return;
+      setTournModalStatus('');
+      const ownerName = document.getElementById('tournOwnerInp').value.trim();
+      const tournName = document.getElementById('tournNameInp').value.trim();
+      const rawUser = document.getElementById('tournUserInp').value.trim().toLowerCase().replace(/@cricforge\.app$/i, '');
+      const pwd = document.getElementById('tournPwdInp').value.trim();
+
+      if (!ownerName) { const m = 'Enter the client / organiser name.'; setTournModalStatus(m, 'err'); showMsg(m, 'err'); return; }
+      if (!tournName || tournName.length > 80) { const m = 'Enter an initial tournament name (1–80 chars).'; setTournModalStatus(m, 'err'); showMsg(m, 'err'); return; }
+      if (!/^[a-z0-9][a-z0-9._-]{1,35}$/.test(rawUser)) {
+        const m = 'User ID must be 2–36 lowercase letters, numbers, dots, underscores or hyphens.';
+        setTournModalStatus(m, 'err'); showMsg(m, 'err'); return;
+      }
+      if (['khush', 'khushjain8419@gmail.com', 'umpire'].includes(rawUser)) {
+        const m = 'That User ID is reserved. Click Auto to generate one.';
+        setTournModalStatus(m, 'err'); showMsg(m, 'err'); return;
+      }
+      if (!pwd || pwd.length < 6) {
+        const m = 'Password must be at least 6 characters.';
+        setTournModalStatus(m, 'err'); showMsg(m, 'err'); return;
+      }
+
+      const email = `${rawUser}@cricforge.app`;
+      const tidChars = 'abcdefghjkmnpqrstuvwxyz23456789';
+      let tidCode = '';
+      for (let i = 0; i < 6; i++) tidCode += tidChars[Math.floor(Math.random() * tidChars.length)];
+      const tid = `t-${tidCode}`;
+      const btn = document.getElementById('createTournBtn');
+      const prevTxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Creating Tournament...'; }
+
+      try {
+        const { uid } = await createFirebaseAuthUserRest(email, pwd);
+        const credNum = TENANTS_LIST.reduce((mx, t) => Math.max(mx, Number(t.credNumber) || 0), TENANTS_LIST.length) + 1;
+        const nowTs = Date.now();
+
+        await setDoc(doc(db, 'tenants', tid), {
+          id: tid,
+          tournamentName: tournName,
+          ownerName,
+          ownerUid: uid,
+          username: rawUser,
+          email,
+          active: true,
+          credNumber: credNum,
+          createdAt: nowTs,
+          createdBy: (auth.currentUser && auth.currentUser.email) || 'master'
+        });
+
+        await setDoc(doc(db, 'tenants', tid, 'public', 'info'), {
+          id: tid,
+          tournamentName: tournName,
+          active: true,
+          updatedAt: nowTs
+        });
+
+        await setDoc(doc(db, 'orgUsers', uid), {
+          uid,
+          tenantId: tid,
+          username: rawUser,
+          email,
+          active: true,
+          createdAt: nowTs
+        });
+
+        await setDoc(doc(db, 'auction', tid), {
+          players: [],
+          teams: [],
+          rules: { ...MALE_DEFAULTS.rules },
+          auctionState: { currentId: null, bid: 0, sel: null, drawn: [] }
+        });
+
+        await setDoc(doc(db, 'tournaments', tid), {
+          matches: [],
+          groups: {},
+          groupMode: 'single',
+          mvpByPlayer: {},
+          updatedAt: nowTs
+        });
+
+        const loginUrl = urlWithTenant('login.html', { role: 'admin', u: rawUser }, 'main');
+        const regUrl = urlWithTenant('register.html', {}, tid);
+        const auctionUrl = urlWithTenant('index.html', { share: 'auction' }, tid);
+        const scoringUrl = urlWithTenant('scoring.html', { share: 'live' }, tid);
+
+        _lastTournSlip = { credNum, ownerName, tournamentName: tournName, username: rawUser, password: pwd, loginUrl, regUrl, auctionUrl, scoringUrl, tid };
+        const slipTitle = document.getElementById('tournSlipTitle');
+        const slipContent = document.getElementById('tournSlipContent');
+        const slipBox = document.getElementById('tournSlipBox');
+        const slipLogin = document.getElementById('tournSlipLoginLink');
+        if (slipLogin) slipLogin.href = loginUrl;
+        if (slipTitle) slipTitle.textContent = `Client Tournament #${credNum} Provisioned`;
+        if (slipContent) {
+          slipContent.innerHTML =
+            `<div><strong>Tournament:</strong> ${escHtml(tournName)} (${escHtml(tid)})</div>` +
+            `<div><strong>Organiser Login URL:</strong> ${escHtml(loginUrl)}</div>` +
+            `<div><strong>User ID:</strong> ${escHtml(rawUser)} &nbsp;|&nbsp; <strong>Password:</strong> ${escHtml(pwd)}</div>` +
+            `<div><strong>Registration Link:</strong> ${escHtml(regUrl)}</div>` +
+            `<div><strong>Live Scoring Link:</strong> ${escHtml(scoringUrl)}</div>`;
+        }
+        if (slipBox) slipBox.style.display = 'block';
+
+        if (_pendingRentalReqId) {
+          await updateDoc(doc(db, 'rentalRequests', _pendingRentalReqId), { status: 'provisioned', tenantId: tid, provisionedAt: Date.now() }).catch(() => {});
+          _pendingRentalReqId = null;
+        }
+        document.getElementById('tournOwnerInp').value = '';
+        document.getElementById('tournNameInp').value = '';
+        window.randomizeTournCreds();
+        const okMsg = `✅ Client tournament #${credNum} (${tournName}) created cleanly!`;
+        setTournModalStatus(okMsg, 'ok');
+        showMsg(okMsg, 'ok');
+      } catch (e) {
+        const msg = (e && e.message) ? e.message : 'Failed to create client tournament';
+        setTournModalStatus(msg, 'err');
+        showMsg(msg, 'err');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = prevTxt || 'Generate Tournament & Credentials'; }
+      }
+    };
+
+    window.toggleTenantActive = async (tid, nextActive) => {
+      if (!isMaster || !tid) return;
+      try {
+        const ts = Date.now();
+        await updateDoc(doc(db, 'tenants', tid), { active: !!nextActive, updatedAt: ts });
+        await setDoc(doc(db, 'tenants', tid, 'public', 'info'), { id: tid, active: !!nextActive, updatedAt: ts }, { merge: true }).catch(() => {});
+        showMsg(nextActive ? 'Client tournament activated.' : 'Client tournament paused.', 'ok');
+      } catch (e) {
+        showMsg('Failed to update tournament status: ' + (e.message || 'Check connection'), 'err');
+      }
+    };
+
+    window.deleteTenantRecord = async (tid) => {
+      if (!isMaster || !tid || tid === 'main') return;
+      const t = TENANTS_LIST.find(x => x.id === tid);
+      if (!confirm(`Delete client tournament "${t ? t.tournamentName : tid}" and lock out organiser access?`)) return;
+      try {
+        if (t && t.ownerUid) {
+          await deleteDoc(doc(db, 'orgUsers', t.ownerUid)).catch(() => {});
+        }
+        await deleteDoc(doc(db, 'tenants', tid, 'public', 'info')).catch(() => {});
+        await deleteDoc(doc(db, 'tenants', tid));
+        if (currentTid === tid) window.switchTenant('main');
+        showMsg('Client tournament removed.', 'ok');
+      } catch (e) {
+        showMsg('Failed to remove tournament: ' + (e.message || 'Check connection'), 'err');
+      }
+    };
+
+    window.saveTournamentName = async () => {
+      if (!isAdmin || currentTid === 'main') return;
+      const inp = document.getElementById('orgTournNameEditInp');
+      const name = inp ? inp.value.trim() : '';
+      if (!name || name.length > 80) { showMsg('Tournament name must be 1–80 characters.', 'err'); return; }
+      const btn = document.getElementById('saveTournNameBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+      try {
+        const ts = Date.now();
+        await updateDoc(doc(db, 'tenants', currentTid), { tournamentName: name, updatedAt: ts });
+        await setDoc(doc(db, 'tenants', currentTid, 'public', 'info'), { id: currentTid, tournamentName: name, active: true, updatedAt: ts }, { merge: true });
+        showMsg('✅ Tournament name updated!', 'ok');
+      } catch (e) {
+        showMsg('Could not save tournament name: ' + (e.message || 'Check permissions'), 'err');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Save Name'; }
+      }
+    };
+
     function startPaymentQrListener() {
-      onSnapshot(doc(db, 'auction', 'paymentQr'), (snap) => {
+      if (_unsubQr) { _unsubQr(); _unsubQr = null; }
+      const listenTid = currentTid;
+      _unsubQr = onSnapshot(qrDocRef(listenTid), (snap) => {
+        if (listenTid !== currentTid) return;
         PAYMENT_QR = snap.exists() ? snap.data() : { dataUrl: '', note: '' };
       }, () => {});
     }
@@ -4301,7 +5902,7 @@
       if (!isAdmin) return;
       const note = document.getElementById('qrNoteInput').value.trim();
       try {
-        await setDoc(doc(db, 'auction', 'paymentQr'), {
+        await setDoc(qrDocRef(), {
           dataUrl: _qrPendingDataUrl || '',
           note,
           updatedAt: Date.now()
@@ -4315,8 +5916,11 @@
     };
 
     function startTournamentStatsListener() {
+      if (_unsubStats) { _unsubStats(); _unsubStats = null; }
+      const listenTid = currentTid;
       ['male'].forEach((g) => {
-        onSnapshot(doc(db, 'tournaments', g), (snap) => {
+        _unsubStats = onSnapshot(doc(db, 'tournaments', tourneyDocId(listenTid)), (snap) => {
+          if (listenTid !== currentTid) return;
           const map = {};
           const ensure = (id) => {
             const k = String(id);
@@ -4368,14 +5972,22 @@
     if (window.CricForgeUI) {
       window.CricForgeUI.mountCmd((query) => {
         const items = [
-          { group: 'Navigation', label: 'Overview & Analytics', sub: 'Dashboard', run: () => showPage('dashboard', document.getElementById('navDashBtn')) },
-          { group: 'Navigation', label: 'Franchise Directory', sub: 'Teams', run: () => showPage('teams', document.getElementById('navTeamsBtn')) },
-          { group: 'Navigation', label: 'Team Squads & Budgets', sub: 'Squads', run: () => showPage('squads', document.getElementById('navSquadsBtn')) },
-          { group: 'Navigation', label: 'Tournament Constitution', sub: 'Rules', run: () => showPage('rules', document.getElementById('navRulesBtn')) },
-
-          { group: 'Portals', label: 'Player Registration Portal', sub: 'Apply', run: () => { window.location.href = 'register.html'; } },
-          { group: 'Portals', label: 'Live Match Center & Scorer', sub: 'Scores', run: () => { window.location.href = 'scoring.html'; } }
+          { group: 'Navigation', label: 'Platform Showcase & Overview', sub: 'Overview', run: () => showPage('dashboard', document.getElementById('navDashBtn')) }
         ];
+        if (isAdmin || isUmpireSession) {
+          items.push(
+            { group: 'Navigation', label: 'Franchise Directory', sub: 'Teams', run: () => showPage('teams', document.getElementById('navTeamsBtn')) },
+            { group: 'Navigation', label: 'Team Squads & Budgets', sub: 'Squads', run: () => showPage('squads', document.getElementById('navSquadsBtn')) },
+            { group: 'Navigation', label: 'Tournament Constitution', sub: 'Rules', run: () => showPage('rules', document.getElementById('navRulesBtn')) },
+            { group: 'Portals', label: 'Live Match Center & Scorer', sub: 'Scores', run: () => { window.location.href = urlWithTenant('scoring.html'); } }
+          );
+        } else {
+          items.push(
+            { group: 'SaaS Rentals', label: 'Rent CricForge for Your Tournament', sub: 'Plans', run: () => openRentModal('Championship Suite') },
+            { group: 'Portals', label: 'Organiser & Umpire Login', sub: 'Staff', run: () => { window.location.href = urlWithTenant('login.html'); } }
+          );
+        }
+        items.push({ group: 'Portals', label: 'Player Registration Portal', sub: 'Apply', run: () => { window.location.href = urlWithTenant('register.html'); } });
         if (isAdmin) {
           items.splice(1, 0,
             { group: 'Master Desk', label: 'Live Auction Console', sub: 'Admin', run: () => showPage('auction', document.getElementById('navAuctionBtn')) },
@@ -4384,7 +5996,7 @@
             { group: 'Master Desk', label: 'Open Live Stage Broadcast', sub: 'Stage', run: () => openLiveView() }
           );
         }
-        if (query) {
+        if (query && (isAdmin || isUmpireSession)) {
           S().players.slice(0, 80).forEach((p) => {
             if (p.name.toLowerCase().includes(query) || String(p.id) === query) {
               items.push({

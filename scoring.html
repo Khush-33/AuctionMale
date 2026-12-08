@@ -698,9 +698,14 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const MASTER_EMAILS = ['khushjain8419@gmail.com'];
-    const ADMIN_EMAILS = ['khushjain8419@gmail.com', 'umpire@cricforge.app'];
     const _urlP = new URLSearchParams(window.location.search);
+    let tenantId = (_urlP.get('t') || 'main').trim().toLowerCase() || 'main';
+    if (!/^[a-z0-9-]+$/.test(tenantId)) tenantId = 'main';
+    const fsAuctionDoc = tenantId === 'main' ? 'main' : tenantId;
+    const fsTourneyDoc = tenantId === 'main' ? 'male' : tenantId;
+    const fsPhotoPrefix = tenantId === 'main' ? 'male' : tenantId;
     let isMaster = false;
+    let isOrgAdmin = false;
 
     const DEFAULT_DATA = {
       male: {
@@ -761,8 +766,27 @@
     }
     window.closeModal = (id) => document.getElementById(id).classList.remove('open');
 
+    if (tenantId !== 'main') {
+      const mb = document.getElementById('masterAuctionBtn');
+      if (mb) mb.href = `index.html?t=${encodeURIComponent(tenantId)}`;
+      document.querySelectorAll('.footer-desk-btn').forEach(a => {
+        const href = a.getAttribute('href') || '';
+        if (href.startsWith('login.html')) a.href = href + (href.includes('?') ? '&' : '?') + 't=' + encodeURIComponent(tenantId);
+      });
+      onSnapshot(doc(db, 'tenants', tenantId, 'public', 'info'), (snap) => {
+        if (!snap.exists()) return;
+        const tn = (snap.data().tournamentName || 'Tournament').trim();
+        document.title = `${tn} — Live Match Center`;
+        const bw = document.querySelector('#topbarBrand .brand-word');
+        if (bw) bw.textContent = tn; const bm = document.querySelector('#genderBar .brand-mark-sm'); if (bm && snap.data().tournamentLogo) bm.innerHTML = `<img src="${snap.data().tournamentLogo}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:7px">`;
+      }, () => {});
+    }
+
     window.copyShareScoring = async () => {
-      const url = `${window.location.origin}/scoring.html?share=live`;
+      const u = new URL('scoring.html', window.location.href);
+      if (tenantId !== 'main') u.searchParams.set('t', tenantId);
+      u.searchParams.set('share', 'live');
+      const url = u.href;
       try { await navigator.clipboard.writeText(url); showMsg('Live Scoring link copied: ' + url, 'ok'); }
       catch { showMsg(url, 'ok'); }
     };
@@ -770,15 +794,32 @@
     onAuthStateChanged(auth, async (user) => {
       const email = user && user.email ? user.email.toLowerCase() : '';
       isMaster = MASTER_EMAILS.includes(email);
-      isAdmin = ADMIN_EMAILS.includes(email);
+      isOrgAdmin = false;
+      isAdmin = isMaster || (tenantId === 'main' && email === 'umpire@cricforge.app');
       umpireLabel = 'Umpire Scorer';
+      if (user && !isAdmin) {
+        try {
+          const orgSnap = await getDoc(doc(db, 'orgUsers', user.uid));
+          if (orgSnap.exists() && orgSnap.data().active === true && orgSnap.data().tenantId === tenantId) {
+            const tSnap = await getDoc(doc(db, 'tenants', tenantId));
+            if (tSnap.exists() && tSnap.data().active === true) {
+              isOrgAdmin = true;
+              isAdmin = true;
+              umpireLabel = 'Tournament Organiser';
+            }
+          }
+        } catch {}
+      }
       if (user && !isAdmin) {
         try {
           const uSnap = await getDoc(doc(db, 'umpires', user.uid));
           if (uSnap.exists() && uSnap.data().active === true) {
-            isAdmin = true;
-            const lbl = String(uSnap.data().label || '').trim();
-            umpireLabel = lbl ? `Umpire · ${lbl}` : 'Umpire Scorer';
+            const umpTid = String(uSnap.data().tenantId || 'main').trim();
+            if (umpTid === tenantId) {
+              isAdmin = true;
+              const lbl = String(uSnap.data().label || '').trim();
+              umpireLabel = lbl ? `Umpire · ${lbl}` : 'Umpire Scorer';
+            }
           }
         } catch {}
       }
@@ -802,9 +843,10 @@
         if (addBtn) addBtn.style.display = 'inline-flex';
         if (grpBtn) grpBtn.style.display = 'inline-flex';
         if (shareBtn) shareBtn.style.display = 'inline-flex';
-        if (masterBtn) masterBtn.style.display = isMaster ? 'inline-flex' : 'none';
+        if (masterBtn) masterBtn.style.display = (isMaster || isOrgAdmin) ? 'inline-flex' : 'none';
+        if (masterBtn && isOrgAdmin && !isMaster) masterBtn.textContent = 'Organiser Desk';
         if (logoutBtn) logoutBtn.style.display = 'inline-flex';
-        st.textContent = isMaster ? 'Master Admin active — full match & tournament authority' : 'Umpire scoring active (Auction controls locked)';
+        st.textContent = isMaster ? 'Master Admin active — full match & tournament authority' : (isOrgAdmin ? 'Tournament Organiser active — full match control' : 'Umpire scoring active (Auction controls locked)');
       } else {
         rb.textContent = 'Live Viewer';
         rb.className = 'viewer-badge';
@@ -821,7 +863,7 @@
 
     // Firestore listeners for auction teams/players + tournaments matches
     function listenAll() {
-      [['male', 'main']].forEach(([g, fsDoc]) => {
+      [['male', fsAuctionDoc]].forEach(([g, fsDoc]) => {
         onSnapshot(doc(db, 'auction', fsDoc), (snap) => {
           if (snap.exists()) {
             const d = snap.data();
@@ -831,7 +873,7 @@
           if (g === gender) renderAll();
         });
 
-        onSnapshot(doc(db, 'tournaments', g), (snap) => {
+        onSnapshot(doc(db, 'tournaments', fsTourneyDoc), (snap) => {
           if (_pendingSaves[g] > 0) return; // keep local optimistic state until queued saves finish
           if (snap.exists()) {
             const d = snap.data();
@@ -871,7 +913,7 @@
               }
             });
           }
-          await setDoc(doc(db, 'tournaments', tgt), {
+          await setDoc(doc(db, 'tournaments', fsTourneyDoc), {
             matches: STATE[tgt].matches,
             groups: STATE[tgt].groups || {},
             groupMode: STATE[tgt].groupMode || 'single',
@@ -2050,7 +2092,7 @@
         const pid = img.getAttribute('data-player-pid') || img.getAttribute('data-potm-pid');
         const g = img.getAttribute('data-player-gender') || img.getAttribute('data-potm-gender') || gender;
         if (!pid) return;
-        const cacheKey = `${g}_${pid}`;
+        const cacheKey = `${fsPhotoPrefix}_${pid}`;
         if (PHOTO_CACHE[cacheKey]) {
           img.src = PHOTO_CACHE[cacheKey];
           img.style.display = 'block';

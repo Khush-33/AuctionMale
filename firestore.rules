@@ -1,5 +1,5 @@
 // firestore.rules
-// Paste this into Firebase Console -> Firestore -> Rules
+// Multi-tenant isolated rules for CricForge (Main + Client Tournaments)
 
 rules_version = '2';
 service cloud.firestore {
@@ -10,64 +10,154 @@ service cloud.firestore {
              && request.auth.token.email == 'khushjain8419@gmail.com';
     }
 
-    function isUmpireOrMaster() {
+    function isOrgFor(tid) {
+      return request.auth != null
+             && tid != 'main'
+             && exists(/databases/$(database)/documents/orgUsers/$(request.auth.uid))
+             && get(/databases/$(database)/documents/orgUsers/$(request.auth.uid)).data.active == true
+             && get(/databases/$(database)/documents/orgUsers/$(request.auth.uid)).data.tenantId == tid
+             && exists(/databases/$(database)/documents/tenants/$(tid))
+             && get(/databases/$(database)/documents/tenants/$(tid)).data.active == true;
+    }
+
+    function isUmpireFor(tid) {
       return request.auth != null && (
-        request.auth.token.email in ['khushjain8419@gmail.com', 'umpire@cricforge.app']
+        (tid == 'main' && request.auth.token.email == 'umpire@cricforge.app')
         || (exists(/databases/$(database)/documents/umpires/$(request.auth.uid))
-            && get(/databases/$(database)/documents/umpires/$(request.auth.uid)).data.active == true)
+            && get(/databases/$(database)/documents/umpires/$(request.auth.uid)).data.active == true
+            && ((!('tenantId' in get(/databases/$(database)/documents/umpires/$(request.auth.uid)).data) && tid == 'main')
+                || get(/databases/$(database)/documents/umpires/$(request.auth.uid)).data.tenantId == tid))
       );
     }
 
-    // Auction data (includes main, paymentQr): public read, ONLY Master Admin can write
-    match /auction/{document=**} {
-      allow read: if true;
-      allow write: if isMaster();
+    function validRegCreate(regId, regPathExists) {
+      return !regPathExists
+             && regId.matches('^[6-9][0-9]{9}$')
+             && request.resource.data.name is string
+             && request.resource.data.name.size() > 0
+             && request.resource.data.name.size() <= 100
+             && request.resource.data.gender == 'male'
+             && request.resource.data.status == 'pending';
     }
 
-    // Player Photos: public read, ONLY Master Admin can write
-    match /playerPhotos/{document=**} {
-      allow read: if true;
-      allow write: if isMaster();
+    function validRegSelfResubmit() {
+      return resource.data.status == 'rejected'
+             && resource.data.allowEdit == true
+             && request.resource.data.status == 'pending'
+             && request.resource.data.allowEdit == false
+             && (!('mobile' in resource.data) || request.resource.data.mobile == resource.data.mobile)
+             && (!('refNumber' in resource.data) || request.resource.data.refNumber == resource.data.refNumber)
+             && request.resource.data.name is string
+             && request.resource.data.name.size() > 0
+             && request.resource.data.name.size() <= 100
+             && request.resource.data.gender == 'male';
     }
 
-    // Player Self-Registrations:
-    // - Anyone can read/check status
-    // - Create requires unique valid 10-digit Indian mobile as doc ID + status == 'pending'
-    // - Master Admin can approve, reject/request edit, or delete
-    // - Rejected applicant can update & reapply ONLY once when Master Admin sets allowEdit == true
-    match /registrations/{regId} {
-      allow read: if true;
-      allow create: if !exists(/databases/$(database)/documents/registrations/$(regId))
-                    && regId.matches('^[6-9][0-9]{9}$')
-                    && request.resource.data.name is string
-                    && request.resource.data.name.size() > 0
-                    && request.resource.data.name.size() <= 100
-                    && request.resource.data.gender == 'male'
-                    && request.resource.data.status == 'pending';
+    // Tenant Directory (PRIVATE: ownerName/username/email/uid — Master & owning Organiser ONLY)
+    match /tenants/{tid} {
+      allow get, list: if isMaster() || isOrgFor(tid);
+      allow create, delete: if isMaster();
       allow update: if isMaster()
-                    || (resource.data.status == 'rejected'
-                        && resource.data.allowEdit == true
-                        && request.resource.data.status == 'pending'
-                        && request.resource.data.allowEdit == false
-                        && (!('mobile' in resource.data) || request.resource.data.mobile == resource.data.mobile)
-                        && (!('refNumber' in resource.data) || request.resource.data.refNumber == resource.data.refNumber)
-                        && request.resource.data.name is string
-                        && request.resource.data.name.size() > 0
-                        && request.resource.data.name.size() <= 100
-                        && request.resource.data.gender == 'male');
+                    || (isOrgFor(tid)
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tournamentName', 'updatedAt'])
+                        && request.resource.data.tournamentName is string
+                        && request.resource.data.tournamentName.size() > 0
+                        && request.resource.data.tournamentName.size() <= 80);
+
+      // Non-PII public tournament metadata ('info': tournamentName/active, 'paymentQr')
+      match /public/{docId} {
+        allow get: if true;
+        allow list: if isMaster() || isOrgFor(tid);
+        allow write: if isMaster() || isOrgFor(tid);
+      }
+
+      // Private Organiser/Master data (e.g. 'contacts' player phone/paymentRef index)
+      match /private/{docId} {
+        allow read, write: if isMaster() || isOrgFor(tid);
+      }
+
+      match /registrations/{regId} {
+        allow get: if true;
+        allow list: if isMaster() || isOrgFor(tid);
+        allow create: if validRegCreate(regId, exists(/databases/$(database)/documents/tenants/$(tid)/registrations/$(regId)));
+        allow update: if isMaster() || isOrgFor(tid) || validRegSelfResubmit();
+        allow delete: if isMaster() || isOrgFor(tid);
+      }
+    }
+
+    // Organiser Auth UID -> Tenant Mapping (Master manages, own user gets own doc only)
+    match /orgUsers/{uid} {
+      allow get: if isMaster() || (request.auth != null && request.auth.uid == uid);
+      allow list: if isMaster();
+      allow write: if isMaster();
+    }
+
+    // Auction public showcase/live/scoring state (no PII fields stored; listing blocked for non-Master)
+    match /auction/{docId} {
+      allow get: if true;
+      allow list: if isMaster();
+      allow write: if isMaster()
+                   || (docId != 'main' && docId != 'paymentQr' && docId != 'female' && docId != 'females' && isOrgFor(docId));
+    }
+
+    // Private player contacts ('main') — Master Admin ONLY
+    match /auctionPrivate/{docId} {
+      allow read, write: if isMaster();
+    }
+
+    // Player Photos ('male_{pid}' or '{tid}_{pid}') — exact doc fetch only
+    match /playerPhotos/{photoId} {
+      allow get: if true;
+      allow list: if isMaster();
+      allow write: if isMaster()
+                   || (photoId.split('_').size() >= 2 && photoId.split('_')[0] != 'male' && isOrgFor(photoId.split('_')[0]));
+    }
+
+    // Main Player Self-Registrations — direct mobile lookup only; list strictly Master Admin
+    match /registrations/{regId} {
+      allow get: if true;
+      allow list: if isMaster();
+      allow create: if validRegCreate(regId, exists(/databases/$(database)/documents/registrations/$(regId)));
+      allow update: if isMaster() || validRegSelfResubmit();
       allow delete: if isMaster();
     }
 
-    // Generated Umpire Accounts: Master Admin manages, individual umpire reads own status
+    // Generated Umpire Accounts (scoped by tenantId)
     match /umpires/{uid} {
-      allow read: if isMaster() || (request.auth != null && request.auth.uid == uid);
-      allow write: if isMaster();
+      allow get, list: if isMaster()
+                       || (request.auth != null && request.auth.uid == uid)
+                       || (resource.data.tenantId != null && isOrgFor(resource.data.tenantId));
+      allow create, update: if isMaster()
+                            || (request.resource.data.tenantId != null
+                                && request.resource.data.tenantId != 'main'
+                                && isOrgFor(request.resource.data.tenantId)
+                                && (!exists(/databases/$(database)/documents/umpires/$(uid))
+                                    || resource.data.tenantId == request.resource.data.tenantId));
+      allow delete: if isMaster()
+                    || (resource.data.tenantId != null && isOrgFor(resource.data.tenantId));
     }
 
-    // Tournament Matches, Live Scoring & Stats: public read, Master Admin OR Umpire can write
-    match /tournaments/{genderDoc} {
-      allow read: if true;
-      allow write: if isUmpireOrMaster();
+    // Tournament Matches, Live Scoring & Stats — exact doc fetch only; listing blocked
+    match /tournaments/{docId} {
+      allow get: if true;
+      allow list: if isMaster();
+      allow write: if isMaster()
+                   || (docId == 'male' && isUmpireFor('main'))
+                   || (docId != 'male' && docId != 'female' && (isOrgFor(docId) || isUmpireFor(docId)));
+    }
+
+    // SaaS Rental Inquiries / Bookings: public submit, strictly Master Admin read/manage
+    match /rentalRequests/{reqId} {
+      allow create: if request.resource.data.organizerName is string
+                    && request.resource.data.organizerName.size() > 0
+                    && request.resource.data.organizerName.size() <= 100
+                    && request.resource.data.tournamentName is string
+                    && request.resource.data.tournamentName.size() > 0
+                    && request.resource.data.tournamentName.size() <= 100
+                    && request.resource.data.phone is string
+                    && request.resource.data.phone.matches('^[6-9][0-9]{9}$')
+                    && request.resource.data.status == 'pending';
+      allow read, update, delete: if isMaster();
     }
   }
 }

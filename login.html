@@ -176,7 +176,7 @@
     <div class="role-tabs">
       <button type="button" class="role-tab active" id="tabMaster" onclick="setLoginRole('admin')">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-        Tournament Desk
+        Master / Owner Desk
       </button>
       <button type="button" class="role-tab" id="tabUmpire" onclick="setLoginRole('umpire')">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -185,7 +185,7 @@
     </div>
 
     <div class="role-hint" id="roleHint">
-      <strong>Master Desk:</strong> Full command. Approve entries, drive the auction floor, issue live feeds, and run the board.
+      <strong>Master &amp; Owner Desk:</strong> Sign in with your Master or Organiser credentials to manage teams, logos, auction floor, and private links.
     </div>
 
     <div class="error" id="errMsg"></div>
@@ -266,6 +266,7 @@
   const UMPIRE_EMAIL = 'umpire@cricforge.app';
   const params = new URLSearchParams(window.location.search);
   const _nextParam = params.get('next');
+  const _tenantParam = (params.get('t') || '').trim();
   let activeRole = params.get('role') === 'umpire' ? 'umpire' : 'admin';
   const _preU = (params.get('u') || '').trim();
 
@@ -280,11 +281,11 @@
     document.getElementById('errMsg').style.display = 'none';
     if (activeRole === 'umpire') {
       hint.innerHTML = '<strong>Match Officials Only:</strong> Direct access to Live Scoring &amp; Match Center. Auction controls stay locked.';
-      uname.placeholder = 'Enter umpire ID (e.g. umpire)';
+      uname.placeholder = 'Enter umpire ID (e.g. umpire or umpire-...)';
       btn.textContent = 'Enter Match Center';
     } else {
-      hint.innerHTML = '<strong>Master Desk:</strong> Full command. Approve entries, drive the auction floor, issue live feeds, and run the board.';
-      uname.placeholder = 'Enter username (e.g. khush)';
+      hint.innerHTML = '<strong>Master &amp; Owner Desk:</strong> Sign in with your Master or Organiser credentials (e.g. org-xxxx) to manage players, logos, and your tournament auction.';
+      uname.placeholder = 'Enter user ID (e.g. khush or org-...)';
       btn.textContent = 'Enter Tournament Desk';
     }
   };
@@ -313,8 +314,8 @@
     if (!uname || !pwd) { showErr('Please enter your username and password.'); return; }
 
     const email = resolveLoginEmail(uname);
-    if (!email) { showErr('Unrecognized official username or email.'); return; }
-    if (activeRole === 'admin' && email !== MASTER_EMAIL) {
+    if (!email) { showErr('Unrecognized user ID or email.'); return; }
+    if (activeRole === 'admin' && email === UMPIRE_EMAIL) {
       showErr('Please switch to the Umpire Login tab for umpire credentials.'); return;
     }
 
@@ -325,28 +326,57 @@
       await auth.signOut();
       const cred = await signInWithEmailAndPassword(auth, email, pwd);
       if (email === MASTER_EMAIL) {
-        window.location.href = _nextParam === 'scoring.html' ? 'scoring.html' : 'index.html?admin=1';
-      } else if (email === UMPIRE_EMAIL) {
-        window.location.href = 'scoring.html';
-      } else {
-        let uSnap = null;
-        try {
-          uSnap = await getDoc(doc(db, 'umpires', cred.user.uid));
-        } catch (fsErr) {
+        const dest = _nextParam === 'scoring.html'
+          ? (_tenantParam ? `scoring.html?t=${encodeURIComponent(_tenantParam)}` : 'scoring.html')
+          : (_tenantParam ? `index.html?t=${encodeURIComponent(_tenantParam)}&admin=1` : 'index.html?admin=1');
+        window.location.href = dest;
+        return;
+      }
+      if (activeRole === 'admin') {
+        const orgSnap = await getDoc(doc(db, 'orgUsers', cred.user.uid));
+        if (orgSnap.exists() && orgSnap.data().active === true) {
+          const tid = String(orgSnap.data().tenantId || '').trim();
+          const tSnap = tid ? await getDoc(doc(db, 'tenants', tid)) : null;
+          if (tSnap && tSnap.exists() && tSnap.data().active === true) {
+            window.location.href = _nextParam === 'scoring.html'
+              ? `scoring.html?t=${encodeURIComponent(tid)}`
+              : `index.html?t=${encodeURIComponent(tid)}&admin=1`;
+            return;
+          }
           await auth.signOut().catch(() => {});
-          showErr('Could not verify umpire authorization: ' + (fsErr && fsErr.message ? fsErr.message : 'Check connection'));
+          showErr('This client tournament is currently paused by Master Admin.');
           btn.disabled = false;
-          btn.textContent = activeRole === 'umpire' ? 'Enter Match Center' : 'Enter Tournament Desk';
+          btn.textContent = 'Enter Tournament Desk';
           return;
         }
-        if (uSnap && uSnap.exists() && uSnap.data().active === true) {
-          window.location.href = 'scoring.html';
-        } else {
-          await auth.signOut().catch(() => {});
-          showErr('This umpire account is not active or has been revoked by Master Desk.');
-          btn.disabled = false;
-          btn.textContent = activeRole === 'umpire' ? 'Enter Match Center' : 'Enter Tournament Desk';
-        }
+        await auth.signOut().catch(() => {});
+        showErr('No active organiser tournament found for this ID. Use Umpire Login for scorer accounts.');
+        btn.disabled = false;
+        btn.textContent = 'Enter Tournament Desk';
+        return;
+      }
+      if (email === UMPIRE_EMAIL) {
+        window.location.href = 'scoring.html';
+        return;
+      }
+      let uSnap = null;
+      try {
+        uSnap = await getDoc(doc(db, 'umpires', cred.user.uid));
+      } catch (fsErr) {
+        await auth.signOut().catch(() => {});
+        showErr('Could not verify umpire authorization: ' + (fsErr && fsErr.message ? fsErr.message : 'Check connection'));
+        btn.disabled = false;
+        btn.textContent = 'Enter Match Center';
+        return;
+      }
+      if (uSnap && uSnap.exists() && uSnap.data().active === true) {
+        const uTid = String(uSnap.data().tenantId || 'main').trim();
+        window.location.href = (uTid && uTid !== 'main') ? `scoring.html?t=${encodeURIComponent(uTid)}` : 'scoring.html';
+      } else {
+        await auth.signOut().catch(() => {});
+        showErr('This umpire account is not active or has been revoked.');
+        btn.disabled = false;
+        btn.textContent = 'Enter Match Center';
       }
     } catch(e) {
       let msg = 'Invalid credentials. Please verify your username and password.';
