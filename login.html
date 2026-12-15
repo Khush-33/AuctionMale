@@ -4,26 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CricForge — Official Desk &amp; Umpire Sign In</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="cricforge-ui.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Syne:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cricforge-ui.css">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #09090b;
-    --surface: #111114;
-    --surface2: #18181c;
-    --gold: #d6b87a;
-    --gold-hi: #ebcf94;
-    --platinum: #f4f1ea;
-    --text: #f4f1ea;
-    --muted: #a1a1aa;
-    --border: rgba(255, 255, 255, 0.09);
-    --border-gold: rgba(214, 184, 122, 0.34);
+    --bg: #082436;
+    --surface: #082436;
+    --surface2: #082436;
+    --gold: #FFFFFF;
+    --gold-hi: #10B981;
+    --lime: #FF7A2F;
+    --platinum: #FFFFFF;
+    --text: #FFFFFF;
+    --muted: rgba(255, 255, 255, 0.70);
+    --border: rgba(255, 255, 255, 0.22);
+    --border-gold: rgba(255, 255, 255, 0.34);
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   }
-  ::selection { background: rgba(214, 184, 122, 0.3); color: #fff; }
-  input, textarea, select { caret-color: var(--gold-hi); }
-  :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+  ::selection { background: #082436; color: #FFFFFF; }
+  input, textarea, select { caret-color: #10B981; }
+  :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
   body {
     background: var(--bg);
     font-family: 'Plus Jakarta Sans', sans-serif;
@@ -36,9 +41,7 @@
   }
   .bg-ambient {
     position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background:
-      radial-gradient(ellipse 65% 45% at 50% -10%, rgba(214, 184, 122, 0.11), transparent 70%),
-      radial-gradient(ellipse 50% 40% at 90% 95%, rgba(255, 255, 255, 0.03), transparent 70%);
+    background: #082436;
   }
   .wrap {
     position: relative; z-index: 2; width: 100%; max-width: 440px; margin: auto 0;
@@ -55,36 +58,36 @@
     display: flex; align-items: center; justify-content: center; color: var(--gold-hi);
   }
   .brand h1 {
-    font-family: 'Playfair Display', serif; font-weight: 600; font-size: 1.85rem;
-    letter-spacing: -0.02em; color: var(--platinum); line-height: 1.1;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.85rem;
+    letter-spacing: -0.025em; color: var(--platinum); line-height: 1.1;
   }
   .brand p {
     margin-top: 0.35rem; font-size: 0.74rem; color: var(--muted);
     letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;
   }
   .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    background: #082436; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 16px;
     padding: 1.55rem 1.65rem;
-    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+    box-shadow: none;
   }
   .public-row {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px;
+    display: flex; flex-wrap: wrap; gap: 8px;
   }
   .public-tile {
-    min-height: 44px; padding: 0.6rem 0.45rem;
-    background: rgba(255, 255, 255, 0.03); color: var(--platinum);
-    border: 1px solid var(--border); border-radius: 10px; font-family: inherit;
-    font-size: 0.74rem; font-weight: 600; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    flex: 1 1 120px; min-height: 44px; padding: 0.6rem 0.65rem;
+    background: #082436; color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 10px; font-family: inherit;
+    font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
     text-decoration: none; text-align: center;
     transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
   }
-  .public-tile:hover { background: rgba(255, 255, 255, 0.06); border-color: var(--border-gold); color: var(--gold-hi); }
+  .public-tile:hover { background: #082436; border-color: #10B981; color: #10B981; }
   .public-tile:active { transform: scale(0.97); }
-  @media(max-width:420px) { .public-row { grid-template-columns: 1fr; } .public-tile { flex-direction: row; gap: 8px; font-size: 0.82rem; } }
+  @media(max-width:420px) { .public-row { flex-direction: column; } .public-tile { font-size: 0.82rem; } }
   .role-tabs {
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
-    background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 1.35rem;
+    background: #082436; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 1.35rem;
   }
   .role-tab {
     padding: 0.65rem 0.5rem; border-radius: 8px; border: 1px solid transparent;
@@ -94,12 +97,12 @@
     transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
   }
   .role-tab.active {
-    background: var(--surface2); border-color: var(--border-gold); color: var(--gold-hi);
+    background: #082436; border-color: #10B981; color: #10B981;
   }
   .role-hint {
     font-size: 0.8rem; color: var(--muted); line-height: 1.55; margin-bottom: 1.25rem;
     padding: 0.75rem 0.9rem; border-radius: 10px;
-    background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border);
+    background: #082436; border: 1px solid var(--border);
   }
   .role-hint strong { color: var(--platinum); font-weight: 600; }
   .field { margin-bottom: 1rem; }
@@ -113,42 +116,43 @@
     font-family: inherit; color: var(--platinum); outline: none;
     transition: border-color 160ms ease, box-shadow 160ms ease;
   }
-  .field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(214, 184, 122, 0.12); }
+  .field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12); }
   .btn-primary {
     width: 100%; min-height: 46px; padding: 0.85rem 1rem;
-    background: linear-gradient(135deg, #e7cb8f 0%, #c8a661 100%);
-    border: none; border-radius: 11px; font-family: inherit; font-size: 0.9rem;
-    font-weight: 700; color: #09090b; cursor: pointer; margin-top: 0.35rem;
-    transition: transform 140ms var(--ease-out), filter 160ms ease;
+    background: #10B981;
+    border: 1px solid #10B981; border-radius: 11px; font-family: inherit; font-size: 0.9rem;
+    font-weight: 700; color: #042419; cursor: pointer; margin-top: 0.35rem;
+    transition: transform 140ms var(--ease-out), filter 160ms ease, border-color 160ms ease;
   }
-  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-primary:hover { background: #FFFFFF; border-color: #10B981; box-shadow: none; }
   .btn-primary:active:not(:disabled) { transform: scale(0.975); }
   .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-ghost {
     width: 100%; min-height: 44px; padding: 0.75rem 1rem;
-    background: rgba(255, 255, 255, 0.03); color: var(--platinum);
-    border: 1px solid var(--border); border-radius: 11px; font-family: inherit;
+    background: #082436; color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 11px; font-family: inherit;
     font-size: 0.84rem; font-weight: 600; cursor: pointer; margin-top: 0.65rem;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     text-decoration: none;
     transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
   }
-  .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); border-color: var(--border-gold); color: var(--gold-hi); }
+  .btn-ghost:hover { background: #082436; border-color: #10B981; color: #10B981; }
   .btn-ghost:active { transform: scale(0.98); }
   .error {
-    display: none; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(248, 113, 113, 0.36);
-    color: #fecaca; border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.8rem; font-weight: 500;
+    display: none; background: #082436; border: 1px solid #FFFFFF;
+    color: #FFFFFF; border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.8rem; font-weight: 500;
     margin-bottom: 1rem; line-height: 1.45;
   }
   .divider { display: flex; align-items: center; gap: 0.9rem; margin: 1.35rem 0 0.9rem; }
   .divider span { font-size: 0.7rem; color: var(--muted); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; }
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
   .spinner {
-    display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(9, 9, 11, 0.25);
-    border-top-color: #09090b; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px;
+    display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(8, 36, 54, 0.25);
+    border-top-color: #082436; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   .site-footer {
+    width: 100%; max-width: 540px; border-top: 1px solid var(--border); padding-top: 0.9rem;
     position: relative; z-index: 2; margin-top: 2rem; text-align: center; font-size: 0.78rem; color: var(--muted);
     display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 18px;
   }
@@ -161,9 +165,10 @@
 </style>
 </head>
 <body>
+<a href="#mainContent" class="cf-skip-link">Skip to content</a>
 <div class="bg-ambient"></div>
 
-<div class="wrap">
+<div class="wrap" id="mainContent" role="main" tabindex="-1">
   <div class="brand cf-reveal-lead">
     <div class="brand-mark">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
@@ -172,7 +177,7 @@
     <p>Step Into Control · Official Access</p>
   </div>
 
-  <div class="card cf-reveal-stage" data-spotlight>
+  <div class="card cf-reveal-stage">
     <div class="role-tabs">
       <button type="button" class="role-tab active" id="tabMaster" onclick="setLoginRole('admin')">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
@@ -213,19 +218,19 @@
       </button>
     </div>
 
-    <div class="divider" style="margin:1.1rem 0 0.75rem"><span>Player &amp; Public Access</span></div>
-    <div class="public-row">
-      <a href="register.html" class="public-tile">
+    <div class="divider" id="publicRowDiv" style="margin:1.1rem 0 0.75rem"><span>Platform Navigation</span></div>
+    <div class="public-row" id="publicRowLinks">
+      <a href="register.html" id="publicRegTile" class="public-tile" style="display:none">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
         Register
       </a>
-      <a href="register.html?tab=status" class="public-tile">
+      <a href="register.html?tab=status" id="publicStatusTile" class="public-tile" style="display:none">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6.5 16c.5-1.5 1.8-2 2.5-2s2 .5 2.5 2"/><line x1="14.5" y1="9" x2="18.5" y2="9"/></svg>
         Check Status
       </a>
-      <a href="index.html?viewer=1" class="public-tile">
+      <a href="index.html?viewer=1" id="publicViewerTile" class="public-tile">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-        Viewer Mode
+        Platform Home
       </a>
     </div>
   </div>
@@ -269,6 +274,17 @@
   const _tenantParam = (params.get('t') || '').trim();
   let activeRole = params.get('role') === 'umpire' ? 'umpire' : 'admin';
   const _preU = (params.get('u') || '').trim();
+
+  if (_tenantParam && _tenantParam !== 'main') {
+    const regT = document.getElementById('publicRegTile');
+    const stT = document.getElementById('publicStatusTile');
+    const vwT = document.getElementById('publicViewerTile');
+    const divT = document.getElementById('publicRowDiv');
+    if (regT) { regT.style.display = 'flex'; regT.href = `register.html?t=${encodeURIComponent(_tenantParam)}`; }
+    if (stT) { stT.style.display = 'flex'; stT.href = `register.html?t=${encodeURIComponent(_tenantParam)}&tab=status`; }
+    if (vwT) vwT.style.display = 'none';
+    if (divT) divT.innerHTML = '<span>Tournament Player Links</span>';
+  }
 
   window.setLoginRole = (role) => {
     activeRole = role === 'umpire' ? 'umpire' : 'admin';

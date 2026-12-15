@@ -4,29 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CricForge — Player Registration &amp; Status Portal</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="cricforge-ui.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Syne:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cricforge-ui.css">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #09090b;
-    --surface: #111114;
-    --surface2: #18181c;
-    --gold: #d6b87a;
-    --gold-hi: #ebcf94;
-    --platinum: #f4f1ea;
-    --text: #f4f1ea;
-    --muted: #a1a1aa;
-    --border: rgba(255, 255, 255, 0.09);
-    --border-gold: rgba(214, 184, 122, 0.34);
-    --emerald: #34d399;
-    --amber: #fbbf24;
-    --rose: #f87171;
+    --bg: #082436;
+    --surface: #082436;
+    --surface2: #082436;
+    --gold: #FFFFFF;
+    --gold-hi: #10B981;
+    --lime: #FF7A2F;
+    --platinum: #FFFFFF;
+    --text: #FFFFFF;
+    --muted: rgba(255, 255, 255, 0.72);
+    --border: rgba(255, 255, 255, 0.18);
+    --border-gold: rgba(255, 255, 255, 0.34);
+    --emerald: #10B981;
+    --amber: #FF7A2F;
+    --rose: #FF7A2F;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   }
-  ::selection { background: rgba(214, 184, 122, 0.3); color: #fff; }
-  input, textarea, select { caret-color: var(--gold-hi); }
-  :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+  ::selection { background: #082436; color: #FFFFFF; }
+  input, textarea, select { caret-color: #10B981; }
+  :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
   html, body { max-width: 100%; overflow-x: hidden; }
   body {
     background: var(--bg);
@@ -39,9 +44,7 @@
   }
   .bg-ambient {
     position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: background 350ms ease;
-    background:
-      radial-gradient(ellipse 65% 45% at 50% -10%, rgba(214, 184, 122, 0.11), transparent 70%),
-      radial-gradient(ellipse 45% 40% at 10% 95%, rgba(255, 255, 255, 0.03), transparent 70%);
+    background: #082436;
   }
 
   .wrap {
@@ -64,15 +67,15 @@
 
   .header { text-align: center; margin-bottom: 1.35rem; }
   .header h1 {
-    font-family: 'Playfair Display', serif; font-weight: 600; font-size: 2rem;
-    letter-spacing: -0.02em; color: var(--platinum); line-height: 1.15;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 2.05rem;
+    letter-spacing: -0.025em; color: var(--platinum); line-height: 1.1;
   }
-  .header h1 em { font-style: italic; color: var(--gold-hi); font-weight: 500; }
+  .header h1 em { font-family: 'Cormorant Garamond', serif; font-style: italic; color: #10B981; font-weight: 700; font-size: 1.12em; }
   .sub-tag { font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 0.35rem; }
 
   .mode-switch {
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 1rem;
+    background: #082436; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 12px; margin-bottom: 1rem;
   }
   .mode-btn {
     min-height: 42px; padding: 0.6rem 0.5rem; border-radius: 8px; border: 1px solid transparent;
@@ -90,12 +93,12 @@
     transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
   }
   @media(max-width:420px) { .step-pill { font-size: 10px; padding: 6px 2px; } }
-  .step-pill.active { background: var(--gold); color: #09090b; border-color: var(--gold); font-weight: 700; }
-  .step-pill.done { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.38); color: var(--emerald); }
+  .step-pill.active { background: #FFFFFF; color: #082436; border-color: #FFFFFF; font-weight: 700; }
+  .step-pill.done { background: #082436; border-color: #10B981; color: #10B981; }
 
   .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
-    padding: 1.75rem 1.65rem; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+    background: #082436; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 20px;
+    padding: 1.75rem 1.65rem; box-shadow: none;
   }
   .step-panel { display: none; animation: stepFwd 220ms var(--ease-out) both; }
   .step-panel.back { animation: stepBack 220ms var(--ease-out) both; }
@@ -106,11 +109,11 @@
     height: 2px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 1rem;
   }
   .wiz-progress-fill {
-    height: 100%; width: 25%; background: linear-gradient(90deg, var(--gold), var(--gold-hi));
+    height: 100%; width: 25%; background: linear-gradient(90deg, #FFFFFF 0%, #10B981 100%);
     transition: width 320ms var(--ease-out);
   }
 
-  .step-title { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 600; color: var(--platinum); margin-bottom: 0.35rem; }
+  .step-title { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--platinum); margin-bottom: 0.35rem; letter-spacing: -0.02em; }
   .step-desc { font-size: 13px; color: var(--muted); margin-bottom: 1.25rem; line-height: 1.55; }
 
   .field { margin-bottom: 1rem; }
@@ -120,7 +123,7 @@
     border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit;
     color: var(--platinum); outline: none; transition: border-color 160ms ease, box-shadow 160ms ease;
   }
-  .field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(214, 184, 122, 0.12); }
+  .field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
   .seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -132,7 +135,7 @@
   }
   .choice-card:active { transform: scale(0.98); }
   .choice-card.sel-male {
-    border-color: var(--gold); background: rgba(214, 184, 122, 0.12); color: var(--gold-hi);
+    border-color: var(--gold); background: #082436; color: var(--gold-hi);
   }
 
   .role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -143,7 +146,7 @@
     transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
   }
   .role-card span { display: flex; justify-content: center; margin-bottom: 6px; }
-  .role-card.sel { border-color: var(--gold); background: rgba(214, 184, 122, 0.12); color: var(--gold-hi); }
+  .role-card.sel { border-color: var(--gold); background: #082436; color: var(--gold-hi); }
 
   .size-row { display: flex; flex-wrap: wrap; gap: 6px; }
   .size-chip {
@@ -152,14 +155,14 @@
     font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; cursor: pointer;
     transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
   }
-  .size-chip.sel { border-color: var(--gold); background: var(--gold); color: #09090b; font-weight: 700; }
+  .size-chip.sel { border-color: var(--gold); background: var(--gold); color: #082436; font-weight: 700; }
 
   .photo-drop {
     border: 1px dashed var(--border-gold); border-radius: 14px;
-    background: rgba(214, 184, 122, 0.03); padding: 1.4rem 1rem; text-align: center;
+    background: #082436; padding: 1.4rem 1rem; text-align: center;
     cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease;
   }
-  .photo-drop:hover { background: rgba(214, 184, 122, 0.07); border-color: var(--gold-hi); }
+  .photo-drop:hover { background: #082436; border-color: var(--gold-hi); }
   .preview-box {
     display: none; margin-top: 0.9rem; align-items: center; gap: 12px; padding: 11px;
     border-radius: 12px; border: 1px solid var(--border); background: var(--bg);
@@ -170,10 +173,10 @@
     border: 1px solid var(--border); border-radius: 14px;
     background: var(--bg); padding: 1rem; text-align: center; margin-bottom: 1rem;
   }
-  .qr-box img { max-width: 205px; max-height: 205px; border-radius: 10px; border: 1.5px solid var(--gold); background: #fff; padding: 6px; margin: 0.6rem auto 0.45rem; display: block; }
+  .qr-box img { max-width: 205px; max-height: 205px; border-radius: 10px; border: 1.5px solid var(--gold); background: #FFFFFF; padding: 6px; margin: 0.6rem auto 0.45rem; display: block; }
 
   .summary-chip {
-    background: rgba(255, 255, 255, 0.025); border: 1px solid var(--border);
+    background: #082436; border: 1px solid var(--border);
     border-radius: 12px; padding: 0.85rem 1rem; font-size: 13px; line-height: 1.7;
     margin-bottom: 1rem; color: var(--platinum);
   }
@@ -181,48 +184,49 @@
 
   .nav-btns { display: flex; gap: 8px; margin-top: 1.2rem; }
   .btn {
-    min-height: 44px; padding: 0.78rem 1rem; border-radius: 11px; border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.03); font-family: inherit; font-size: 13px; font-weight: 600;
-    color: var(--platinum); cursor: pointer; text-decoration: none;
+    min-height: 44px; padding: 0.78rem 1rem; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.34);
+    background: #082436; font-family: inherit; font-size: 13px; font-weight: 600;
+    color: #FFFFFF; cursor: pointer; text-decoration: none;
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     transition: transform 140ms var(--ease-out), border-color 150ms ease, color 150ms ease, background-color 150ms ease;
   }
-  .btn:hover { border-color: var(--border-gold); color: var(--gold-hi); background: rgba(255,255,255,0.05); }
+  .btn:hover { border-color: #10B981; color: #10B981; background: #082436; }
   .btn:active:not(:disabled) { transform: scale(0.975); }
   .btn-next, .btn-submit {
-    flex: 1; background: linear-gradient(135deg, #e7cb8f 0%, #c8a661 100%);
-    border: none; color: #09090b; font-weight: 700;
+    flex: 1; background: #10B981;
+    border: 1px solid #10B981; color: #042419; font-weight: 700;
   }
-  .btn-next:hover, .btn-submit:hover { filter: brightness(1.06); color: #09090b; }
+  .btn-next:hover, .btn-submit:hover { background: #34D399; border-color: #10B981; box-shadow: none; color: #042419; }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .err {
-    display: none; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(248, 113, 113, 0.36);
-    color: #fecaca; border-radius: 10px; padding: 0.75rem 0.9rem; font-size: 12.5px; font-weight: 500;
+    display: none; background: #082436; border: 1px solid #FFFFFF;
+    color: #FFFFFF; border-radius: 10px; padding: 0.75rem 0.9rem; font-size: 12.5px; font-weight: 500;
     margin-bottom: 1rem; line-height: 1.5;
   }
   .ref-box {
     display: inline-block; margin: 0.7rem 0 0.95rem; padding: 8px 18px;
-    border-radius: 999px; background: rgba(214, 184, 122, 0.1); border: 1px solid var(--border-gold);
-    font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; color: var(--gold-hi);
+    border-radius: 999px; background: #082436; border: 1px solid #10B981;
+    font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; color: #10B981;
     letter-spacing: 0.08em;
   }
   .pending-wrap { display: none; text-align: center; padding: 0.5rem 0.25rem; }
   .pending-wrap.active { display: block; animation: stepIn 240ms var(--ease-out) both; }
   .status-card { margin-top: 1rem; border-radius: 14px; padding: 1.15rem; text-align: left; line-height: 1.6; }
-  .status-card.pending { background: rgba(251, 191, 36, 0.07); border: 1px solid rgba(251, 191, 36, 0.35); }
-  .status-card.approved { background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.38); }
-  .status-card.rejected { background: rgba(248, 113, 113, 0.08); border: 1px solid rgba(248, 113, 113, 0.38); }
+  .status-card.pending { background: #082436; border: 1px solid rgba(255, 255, 255, 0.35); }
+  .status-card.approved { background: #082436; border: 1px solid #10B981; }
+  .status-card.rejected { background: #082436; border: 1.5px solid #FFFFFF; }
   .reason-box {
     margin-top: 0.7rem; padding: 0.75rem 0.9rem; border-radius: 10px;
-    background: var(--bg); border: 1px solid rgba(248, 113, 113, 0.3); color: #fecaca; font-size: 12.5px;
+    background: #082436; border: 1px solid rgba(255, 255, 255, 0.35); color: #FFFFFF; font-size: 12.5px;
   }
   .spinner {
-    display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(9, 9, 11, 0.25);
-    border-top-color: #09090b; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px;
+    display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(8, 36, 54, 0.25);
+    border-top-color: #082436; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   .site-footer {
+    width: 100%; max-width: 540px; border-top: 1px solid var(--border); padding-top: 0.9rem;
     position: relative; z-index: 2; margin-top: 1.85rem; padding-top: 0.75rem;
     text-align: center; font-size: 0.76rem; color: var(--muted);
     display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 16px;
@@ -242,9 +246,10 @@
 </style>
 </head>
 <body>
+<a href="#mainContent" class="cf-skip-link">Skip to content</a>
 <div class="bg-ambient" id="bgGlow"></div>
 
-<div class="wrap">
+<div class="wrap" id="mainContent" role="main" tabindex="-1">
   <div class="top-links">
     <a href="index.html?viewer=1" id="topShowcaseLink" class="top-pill">← Tournament Showcase</a>
     <span id="portalTopBrand" style="font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:0.08em;text-transform:uppercase">CricForge Portal</span>
@@ -275,8 +280,19 @@
   <div class="wiz-progress-rail" id="wizardRail"><div class="wiz-progress-fill" id="wizardTrackFill"></div></div>
 
   <div class="card cf-reveal-stage" data-spotlight>
+    <div id="missingTenantGate" style="display:none;text-align:center;padding:1.25rem 0.5rem">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#10B981;margin-bottom:0.5rem">Private Tournament Portal</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:1.55rem;color:var(--platinum);margin-bottom:0.55rem">Tournament Link Required</h2>
+      <p style="font-size:13px;color:var(--muted);line-height:1.65;max-width:44ch;margin:0 auto 1.2rem">Player registration and application status checks are isolated per league. Please use the private link sent by your tournament owner, or enter your Tournament ID below.</p>
+      <div style="display:flex;gap:8px;max-width:340px;margin:0 auto 1rem">
+        <input type="text" id="manualTidInp" placeholder="Tournament ID (e.g. t-abc123)" style="flex:1;padding:0.68rem 0.85rem;border-radius:10px;border:1px solid var(--border);background: #082436;color:var(--platinum);font-size:13px" onkeydown="if(event.key==='Enter')openManualTenantPortal()">
+        <button type="button" class="btn btn-next" style="flex:0 0 auto;padding:0.68rem 1.05rem;font-size:13px" onclick="openManualTenantPortal()">Open</button>
+      </div>
+      <div id="manualTidErr" style="display:none;color:#FFFFFF;font-size:12px;margin-bottom:0.8rem"></div>
+      <a href="index.html?viewer=1" class="top-pill" style="display:inline-flex">← Back to CricForge</a>
+    </div>
     <div class="err" id="errBox"></div>
-    <div id="editFeedbackBanner" style="display:none;margin-bottom:1rem;padding:0.85rem 1rem;border-radius:12px;background:rgba(214,184,122,0.1);border:1px solid var(--border-gold);font-size:12.5px;line-height:1.55">
+    <div id="editFeedbackBanner" style="display:none;margin-bottom:1rem;padding:0.85rem 1rem;border-radius:12px;background: #082436;border:1px solid var(--border-gold);font-size:12.5px;line-height:1.55">
       <div style="font-weight:700;color:var(--gold-hi);margin-bottom:3px" id="editBannerTitle">Editing Rejected Application</div>
       <div style="color:var(--platinum)" id="editBannerReason"></div>
     </div>
@@ -298,8 +314,8 @@
             <input type="number" id="rAge" min="10" max="80" placeholder="e.g. 24" onkeydown="handleEnter(event, 1)">
           </div>
           <div class="field">
-            <label for="rMobile">Mobile Number *</label>
-            <input type="tel" id="rMobile" maxlength="14" placeholder="10-digit mobile" autocomplete="tel" onkeydown="handleEnter(event, 1)">
+            <label for="rMobile">Mobile Number * <span class="cf-live-hint" id="regMobHint" aria-live="polite"></span></label>
+            <input type="tel" id="rMobile" maxlength="14" placeholder="10-digit mobile" autocomplete="tel" oninput="liveRegPhoneCheck(this.value)" onkeydown="handleEnter(event, 1)">
           </div>
         </div>
 
@@ -361,7 +377,7 @@
       </div>
 
       <div class="step-panel" id="step-3">
-        <div class="step-title">Official Matchday Portrait <span style="color:#f87171">*</span></div>
+        <div class="step-title">Official Matchday Portrait <span style="color:#10B981">*</span></div>
         <p class="step-desc">Required for live broadcast cards and the auction floor.</p>
 
         <label for="rPhotoFile" id="photoDropZone" class="photo-drop" style="display:block">
@@ -378,7 +394,7 @@
           <div style="flex:1;min-width:0">
             <div style="font-weight:600;font-size:14px" id="previewName">Player</div>
             <div style="font-size:12px;color:var(--muted)" id="previewMeta">All-rounder</div>
-            <button type="button" class="btn" style="min-height:32px;margin-top:6px;padding:4px 10px;font-size:11px;border-color:rgba(248,113,113,0.4);color:#fecaca" onclick="clearPhoto()">Remove Photo</button>
+            <button type="button" class="btn" style="min-height:32px;margin-top:6px;padding:4px 10px;font-size:11px;border-color:rgba(242,240,233,0.45);color:#FFFFFF" onclick="clearPhoto()">Remove Photo</button>
           </div>
         </div>
 
@@ -396,7 +412,12 @@
 
         <div class="qr-box">
           <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold-hi)">Official Payment QR</div>
-          <div id="qrContent" style="font-size:12px;color:var(--muted);padding:0.7rem 0">Loading payment QR...</div>
+          <div id="qrContent" style="font-size:12px;color:var(--muted);padding:0.7rem 0">
+            <div class="cf-skel cf-skel-box" aria-label="Loading payment QR"></div>
+            <div class="cf-skel-stack" style="margin-top:0.65rem">
+              <div class="cf-skel cf-skel-line" style="width:70%;margin:0 auto"></div>
+            </div>
+          </div>
         </div>
 
         <div class="field">
@@ -507,18 +528,66 @@
   }
 
   const _rawParams = new URLSearchParams(window.location.search);
-  let tenantId = (_rawParams.get('t') || 'main').trim().toLowerCase() || 'main';
-  if (!/^[a-z0-9-]+$/.test(tenantId)) tenantId = 'main';
+  const _rawTenantCode = (_rawParams.get('t') || '').trim().toLowerCase();
+  const _hasTenantParam = Boolean(_rawTenantCode && /^[a-z0-9-]+$/.test(_rawTenantCode));
+  const _hasEditParams = Boolean(
+    _rawParams.get('tab') === 'edit' ||
+    _rawParams.get('edit') ||
+    _rawParams.get('phone') ||
+    _rawParams.get('regId') ||
+    _rawParams.get('id')
+  );
+  let tenantId = _hasTenantParam ? _rawTenantCode : 'main';
+  const isPortalScoped = _hasTenantParam || _hasEditParams;
+
+  window.openManualTenantPortal = () => {
+    const raw = (document.getElementById('manualTidInp')?.value || '').trim();
+    const errEl = document.getElementById('manualTidErr');
+    let code = raw.toLowerCase();
+    try {
+      if (/^https?:\/\//i.test(raw)) {
+        const parsed = new URL(raw);
+        code = (parsed.searchParams.get('t') || '').trim().toLowerCase();
+      }
+    } catch {}
+    if (!code || !/^[a-z0-9-]+$/.test(code)) {
+      if (errEl) { errEl.textContent = 'Enter a valid Tournament ID (e.g. t-abc123) or paste the full link sent by your organiser.'; errEl.style.display = 'block'; }
+      return;
+    }
+    const u = new URL('register.html', window.location.href);
+    u.searchParams.set('t', code);
+    window.location.href = u.href;
+  };
+
+  if (!isPortalScoped) {
+    const mtg = document.getElementById('missingTenantGate');
+    if (mtg) mtg.style.display = 'block';
+    const ms = document.querySelector('.mode-switch');
+    const st = document.getElementById('stepper');
+    const wr = document.getElementById('wizardRail');
+    const rw = document.getElementById('regWizardWrap');
+    const sw = document.getElementById('statusWrap');
+    if (ms) ms.style.display = 'none';
+    if (st) st.style.display = 'none';
+    if (wr) wr.style.display = 'none';
+    if (rw) rw.style.display = 'none';
+    if (sw) sw.style.display = 'none';
+    const tsl = document.getElementById('topShowcaseLink');
+    if (tsl) tsl.style.display = 'none';
+    document.querySelectorAll('.footer-desk').forEach(a => { a.style.display = 'none'; });
+  }
 
   const regDocRef = (id) => tenantId === 'main' ? doc(db, 'registrations', String(id)) : doc(db, 'tenants', tenantId, 'registrations', String(id));
   const qrDocRef = () => tenantId === 'main' ? doc(db, 'auction', 'paymentQr') : doc(db, 'tenants', tenantId, 'public', 'paymentQr');
 
-  if (tenantId !== 'main') {
+  if (isPortalScoped) {
     ['topShowcaseLink', 'pendingShowcaseLink', 'statusShowcaseLink'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
     document.querySelectorAll('.footer-desk').forEach(a => { a.style.display = 'none'; });
+  }
+  if (tenantId !== 'main') {
     onSnapshot(doc(db, 'tenants', tenantId, 'public', 'info'), (snap) => {
       if (!snap.exists() || snap.data().active === false) {
         const card = document.querySelector('.card');
@@ -535,7 +604,7 @@
       const heroS = document.getElementById('portalHeroSub');
       if (topB) {
         if (td.tournamentLogo) {
-          topB.innerHTML = `<img src="${td.tournamentLogo}" alt="" style="width:22px;height:22px;border-radius:6px;object-fit:contain;vertical-align:middle;margin-right:6px;background:rgba(255,255,255,0.04)">${escapeHtml(tName)}`;
+          topB.innerHTML = `<img src="${td.tournamentLogo}" alt="" style="width:22px;height:22px;border-radius:6px;object-fit:contain;vertical-align:middle;margin-right:6px;background: #082436">${escapeHtml(tName)}`;
         } else {
           topB.textContent = tName;
         }
@@ -556,10 +625,12 @@
     return null;
   }
 
-  onSnapshot(qrDocRef(), (snap) => {
-    qrData = snap.exists() ? snap.data() : null;
-    renderQrBox();
-  }, () => renderQrBox());
+  if (isPortalScoped) {
+    onSnapshot(qrDocRef(), (snap) => {
+      qrData = snap.exists() ? snap.data() : null;
+      renderQrBox();
+    }, () => renderQrBox());
+  }
 
   function renderQrBox() {
     const el = document.getElementById('qrContent');
@@ -615,7 +686,7 @@
     window.switchMode('status');
     if (_editParamPhone) document.getElementById('statusMobile').value = _editParamPhone;
     const statusBox = document.getElementById('statusResultBox');
-    if (statusBox) statusBox.innerHTML = '<div class="status-card pending"><div style="font-weight:700;color:var(--gold-hi)">Loading Editable Application...</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">Verifying your registration record from Tournament Desk.</div></div>';
+    if (statusBox) statusBox.innerHTML = '<div class="status-card pending"><div style="font-weight:700;color:var(--gold-hi)">Loading Editable Application...</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">Verifying your registration record from Tournament Desk.</div><div class="cf-skel cf-skel-line" style="margin-top:10px;width:85%"></div></div>';
     setTimeout(() => window.openEditFromPhone(_editParamPhone, _editParamRegId), 50);
   } else if (urlParams.get('tab') === 'edit') {
     window.switchMode('status');
@@ -699,6 +770,15 @@
     document.getElementById('photoLabel').textContent = 'Select Portrait Photograph *';
   };
 
+  window.liveRegPhoneCheck = (val) => {
+    const el = document.getElementById('regMobHint');
+    if (!el) return;
+    const d = normalizePhone(val);
+    if (!d.length) { el.textContent = ''; el.className = 'cf-live-hint'; return; }
+    if (isValidPhone(d)) { el.textContent = '✓ Valid'; el.className = 'cf-live-hint valid'; }
+    else { el.textContent = `${d.length}/10`; el.className = 'cf-live-hint'; }
+  };
+
   window.goStep = (n) => {
     clearErr();
     const isBack = n < currentStep;
@@ -716,6 +796,7 @@
       else if (s < n) pill.classList.add('done');
     });
     if (n === 4) renderSummary();
+    requestAnimationFrame(() => tgt.querySelector('input:not([type="hidden"]):not([type="file"])')?.focus());
   };
 
   function validateStepSync(step) {
@@ -744,7 +825,7 @@
       }
       if (!regPhotoDataUrl || !String(regPhotoDataUrl).startsWith('data:image/')) {
         const dz = document.getElementById('photoDropZone');
-        if (dz) dz.style.borderColor = '#f87171';
+        if (dz) dz.style.borderColor = '#10B981';
         showErr('Portrait photograph is required. Please upload a clear player photo.'); return false;
       }
     }
@@ -766,7 +847,7 @@
             lastSubmittedMobile = mobile10;
             showErr(
               `This mobile number is already registered (${escapeHtml(existing.refNumber || 'Existing entry')}). Each phone number can only register once. ` +
-              `<button type="button" onclick="switchMode('status', true)" style="margin-top:6px;display:inline-block;padding:4px 10px;border-radius:8px;border:1px solid var(--border-gold);background:rgba(214,184,122,0.16);color:var(--gold-hi);font-weight:600;cursor:pointer">Check Status →</button>`,
+              `<button type="button" onclick="switchMode('status', true)" style="margin-top:6px;display:inline-block;padding:4px 10px;border-radius:8px;border:1px solid var(--border-gold);background: #082436;color:var(--gold-hi);font-weight:600;cursor:pointer">Check Status →</button>`,
               true
             );
             btn.disabled = false;
@@ -1009,7 +1090,7 @@
       _lastCheckedRec = rec;
       if (!rec) {
         out.innerHTML = `
-          <div class="status-card pending" style="border-color:var(--border);background:rgba(255,255,255,0.03)">
+          <div class="status-card pending" style="border-color:var(--border);background: #082436">
             <div style="font-weight:700;color:var(--platinum)">No Registration Found</div>
             <div style="font-size:12.5px;color:var(--muted);margin-top:4px">No application was found for <strong>${escapeHtml(mobile10)}</strong>. Register as a player first.</div>
           </div>`;
@@ -1029,7 +1110,7 @@
           if (rec.allowEdit === true || rec.allowEdit === 'true') {
             const editUrl = getRegEditUrl(mobile10, rec.id);
             out.innerHTML = `
-              <div class="status-card pending" style="border-color:var(--border-gold);background:rgba(214,184,122,0.08)">
+              <div class="status-card pending" style="border-color:var(--border-gold);background: #082436">
                 ${refTag}
                 <div style="font-size:15px;font-weight:700;color:var(--gold-hi)">Action Required · Edit &amp; Reapply</div>
                 <div style="font-size:12.5px;color:var(--text);margin-top:4px">Hi <strong>${escapeHtml(rec.name)}</strong>, the Tournament Desk returned your application with an editable request. Update your details and reapply below.</div>
