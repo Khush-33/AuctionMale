@@ -2,6 +2,8 @@
  * GPU-composited sliding indicators, fine-pointer spotlights, subtle 3D tilt,
  * cubic count-up numbers, scroll reveals, and Ctrl+K command palette.
  */
+
+//cricforge-motion.js
 (function (global) {
   'use strict';
 
@@ -15,27 +17,6 @@
       g.setAttribute('aria-hidden', 'true');
       document.body.prepend(g);
     }
-  }
-
-  function ensureClouds() {
-    if (document.querySelector('.cf-clouds')) return;
-    const layer = document.createElement('div');
-    layer.className = 'cf-clouds';
-    layer.setAttribute('aria-hidden', 'true');
-    const cloudSvg = '<svg viewBox="0 0 260 92" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M44 76h174c18.8 0 34-13.9 34-31 0-15.6-12.5-28.5-28.9-30.7C216.2 6.1 200.6 0 183 0c-19.7 0-36.7 10.6-44.8 25.8-5.1-3.1-11.2-4.8-17.8-4.8-17.6 0-32.1 12.6-34.5 28.9C81.2 47.4 75.5 46 69.4 46 53.2 46 40 57.6 40 72c0 1.4.1 2.7.4 4H44z" fill="currentColor"/></svg>';
-    const specs = [
-      'cf-cloud cf-c1',
-      'cf-cloud cf-c2',
-      'cf-cloud cf-c3',
-      'cf-cloud cf-c4'
-    ];
-    specs.forEach((cls) => {
-      const d = document.createElement('div');
-      d.className = cls;
-      d.innerHTML = cloudSvg;
-      layer.appendChild(d);
-    });
-    document.body.prepend(layer);
   }
 
   // Sliding pill / underline synced with `.active` child
@@ -58,10 +39,7 @@
     pill.style.top = top + 'px';
     pill.style.transform = `translate3d(${left}px, 0, 0)`;
     pill.style.opacity = '1';
-
-    if (host.dataset.glideStyle === 'pill') {
-      pill.style.background = 'var(--gold, #FFFFFF)';
-    }
+    pill.style.background = '#B4431F';
   }
 
   function registerGlide(host, styleKind) {
@@ -98,72 +76,8 @@
     _glideRegistry.forEach(syncGlide);
   }
 
-  // Fine-pointer radial spotlight + 3D perspective tilt
-  function bindInteractiveSurfaces(root) {
-    if (!FINE_POINTER() || REDUCED()) return;
-    const scope = root || document;
-
-    scope.querySelectorAll('[data-spotlight]').forEach((el) => {
-      if (el._cfSpotBound) return;
-      el._cfSpotBound = true;
-      let raf = 0;
-      el.addEventListener('mousemove', (e) => {
-        if (raf) return;
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          const r = el.getBoundingClientRect();
-          el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-          el.style.setProperty('--my', (e.clientY - r.top) + 'px');
-          el.style.setProperty('--spot-op', '1');
-        });
-      });
-      el.addEventListener('mouseleave', () => {
-        el.style.setProperty('--spot-op', '0');
-      });
-    });
-
-    scope.querySelectorAll('[data-tilt]').forEach((el) => {
-      if (el._cfTiltBound) return;
-      el._cfTiltBound = true;
-      let raf = 0;
-      const maxDeg = parseFloat(el.dataset.tilt || '2.4');
-      el.addEventListener('mousemove', (e) => {
-        if (raf) return;
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          const r = el.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width - 0.5;
-          const py = (e.clientY - r.top) / r.height - 0.5;
-          const rx = (-py * maxDeg * 2).toFixed(2);
-          const ry = (px * maxDeg * 2).toFixed(2);
-          el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
-        });
-      });
-      el.addEventListener('mouseleave', () => {
-        el.style.transform = '';
-      });
-    });
-
-    scope.querySelectorAll('[data-magnetic]').forEach((el) => {
-      if (el._cfMagBound) return;
-      el._cfMagBound = true;
-      let raf = 0;
-      const pull = parseFloat(el.dataset.magnetic || '5');
-      el.addEventListener('mousemove', (e) => {
-        if (raf) return;
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          const r = el.getBoundingClientRect();
-          const dx = ((e.clientX - r.left) / r.width - 0.5) * 2 * pull;
-          const dy = ((e.clientY - r.top) / r.height - 0.5) * 2 * (pull * 0.65);
-          el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-        });
-      });
-      el.addEventListener('mouseleave', () => {
-        el.style.transform = '';
-      });
-    });
-  }
+  // No-op surface hook (Matchday Broadcast forbids tilt, magnetic pull & pointer glows)
+  function bindInteractiveSurfaces() { }
 
   function ensureCursorOrb() {
     return;
@@ -234,33 +148,19 @@
     el._cfAnimId = requestAnimationFrame(step);
   }
 
-  // IntersectionObserver scroll reveal (supports .cf-scroll-reveal and .cf-seam-bridge)
-  let _scrollObs = null;
+  // Immediate visibility without entrance animations (Matchday Broadcast renders at once)
   function initScrollReveals(root) {
     const els = (root || document).querySelectorAll('.cf-scroll-reveal, .cf-seam-bridge');
-    if (!els.length) return;
-    if (REDUCED() || !('IntersectionObserver' in global)) {
-      els.forEach((el) => el.classList.add('in-view'));
-      return;
-    }
-    if (!_scrollObs) {
-      _scrollObs = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            en.target.classList.add('in-view');
-            _scrollObs.unobserve(en.target);
-          }
-        });
-      }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
-    }
-    els.forEach((el) => _scrollObs.observe(el));
+    els.forEach((el) => el.classList.add('in-view'));
   }
 
   // Scroll Progress Rail, Dynamic Background Transformation & Parallax
   let _scrollBound = false;
   let _scrollProgress = 0;
   function ensureScrollChoreography() {
-    if (!document.querySelector('.cf-scroll-rail')) {
+    const rootEl = document.documentElement;
+    const isScrollable = rootEl && rootEl.scrollHeight > global.innerHeight * 1.15;
+    if (isScrollable && !document.querySelector('.cf-scroll-rail')) {
       const rail = document.createElement('div');
       rail.className = 'cf-scroll-rail';
       rail.setAttribute('aria-hidden', 'true');
@@ -299,72 +199,14 @@
     syncScrollVars();
   }
 
-  // GSAP + ScrollTrigger Seamless Experience Layer (graceful if offline)
-  let _gsapReady = false;
-  function initGsapChoreography() {
-    if (_gsapReady || REDUCED()) return;
-    const g = global.gsap;
-    const ST = global.ScrollTrigger;
-    if (!g) return;
-    _gsapReady = true;
-    try {
-      if (ST) g.registerPlugin(ST);
-      const heroTargets = document.querySelectorAll('#viewerShowcase .hero-kicker, #viewerShowcase .hero-h1, #viewerShowcase .hero-p, #viewerShowcase .hero-cta');
-      if (heroTargets.length) {
-        g.from(heroTargets, {
-          y: 16,
-          duration: 0.72,
-          stagger: 0.08,
-          ease: 'power3.out',
-          clearProps: 'transform'
-        });
-      }
-      if (ST) {
-        const caps = document.querySelectorAll('#viewerShowcase .cap-row');
-        if (caps.length) {
-          g.from(caps, {
-            y: 22,
-            duration: 0.65,
-            stagger: 0.1,
-            ease: 'power2.out',
-            clearProps: 'transform',
-            scrollTrigger: { trigger: '#viewerShowcase .cap-list', start: 'top 86%', once: true }
-          });
-        }
-        const plans = document.querySelectorAll('#saasPlansSection .plan-card');
-        if (plans.length) {
-          g.from(plans, {
-            y: 20,
-            duration: 0.6,
-            stagger: 0.1,
-            ease: 'power2.out',
-            clearProps: 'transform',
-            scrollTrigger: { trigger: '#saasPlansSection', start: 'top 86%', once: true }
-          });
-        }
-        document.querySelectorAll('.cf-story-step').forEach((step, idx) => {
-          ST.create({
-            trigger: step,
-            start: 'top 62%',
-            end: 'bottom 42%',
-            onEnter: () => setStoryPhase(idx),
-            onEnterBack: () => setStoryPhase(idx)
-          });
-        });
-      }
-    } catch {}
-  }
+  // No-op entrance choreography (Matchday Broadcast avoids entrance stagger animations)
+  function initGsapChoreography() { }
 
   // Environment-Reactive Stadium Lighting & Surge Control
   function setMatchdayEnv(env) {
     const valid = ['powerplay', 'auction', 'death', 'mvp'];
     const targetEnv = valid.includes(env) ? env : 'powerplay';
     document.body.dataset.cfEnv = targetEnv;
-    document.querySelectorAll('.cf-env-chip[data-env]').forEach((c) => {
-      const on = c.dataset.env === targetEnv;
-      c.classList.toggle('active', on);
-      c.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
   }
 
   function flashArenaSurge() {
@@ -376,55 +218,8 @@
     g.classList.add('surge');
   }
 
-  // Interactive 3D Cricket Ball + Live Data Orbital Telemetry Engine
-  const STORY_PHASES = [
-    { label: 'Powerplay Swing', env: 'powerplay', rpm: '1,850 RPM', swing: '14.2° In', seam: '22° Upright', speedX: 0.011, speedY: 0.016, tilt: 0.36, bars: [0.46, 0.72, 0.88, 0.58, 0.76, 0.64, 0.82, 0.54, 0.69, 0.91, 0.62, 0.74] },
-    { label: 'Auction Floor Spin', env: 'auction', rpm: '2,420 RPM', swing: '08.5° Drift', seam: '38° Scramble', speedX: 0.018, speedY: 0.025, tilt: 0.68, bars: [0.68, 0.85, 0.95, 0.78, 0.61, 0.92, 0.74, 0.88, 0.53, 0.79, 0.94, 0.71] },
-    { label: 'Death Yorker Pace', env: 'death', rpm: '2,890 RPM', swing: '04.1° Reverse', seam: '12° Skiddy', speedX: 0.026, speedY: 0.036, tilt: 0.21, bars: [0.92, 0.84, 0.98, 0.76, 0.95, 0.89, 0.67, 0.96, 0.88, 0.99, 0.78, 0.91] }
-  ];
-  let _activePhase = 0;
-  let _customTelemetryBars = null;
-  let _ball3dState = { targetRx: 0.4, targetRy: 0.6, rx: 0.4, ry: 0.6, rz: 0.25, hoverBoost: 1 };
-
-  function setLiveBallTelemetry(opts) {
-    if (!opts) return;
-    const rpmEl = document.getElementById('cf3dRpmVal');
-    const swgEl = document.getElementById('cf3dSwingVal');
-    const seamEl = document.getElementById('cf3dSeamVal');
-    const modeEl = document.getElementById('cf3dPhaseBadge');
-    if (opts.rpm && rpmEl) { rpmEl.textContent = opts.rpm; pulseValue(rpmEl); }
-    if (opts.swing && swgEl) { swgEl.textContent = opts.swing; }
-    if (opts.seam && seamEl) { seamEl.textContent = opts.seam; }
-    if (opts.label && modeEl) { modeEl.textContent = opts.label; }
-    if (Array.isArray(opts.bars) && opts.bars.length) {
-      _customTelemetryBars = opts.bars.slice(0, 12);
-    }
-  }
-
-  function setStoryPhase(idx) {
-    const safeIdx = Math.max(0, Math.min(STORY_PHASES.length - 1, Number(idx) || 0));
-    _activePhase = safeIdx;
-    _customTelemetryBars = null;
-    const ph = STORY_PHASES[safeIdx];
-    const storyWrap = document.getElementById('cfStorySection');
-    if (storyWrap) storyWrap.dataset.phase = String(safeIdx);
-    const steps = document.querySelectorAll('.cf-story-step');
-    steps.forEach((s, i) => {
-      const active = i === safeIdx;
-      s.classList.toggle('active', active);
-      s.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-    const rpmEl = document.getElementById('cf3dRpmVal');
-    const swgEl = document.getElementById('cf3dSwingVal');
-    const seamEl = document.getElementById('cf3dSeamVal');
-    const modeEl = document.getElementById('cf3dPhaseBadge');
-    if (rpmEl) rpmEl.textContent = ph.rpm;
-    if (swgEl) swgEl.textContent = ph.swing;
-    if (seamEl) seamEl.textContent = ph.seam;
-    if (modeEl) modeEl.textContent = ph.label;
-    _ball3dState.rz = ph.tilt;
-    if (ph.env) setMatchdayEnv(ph.env);
-  }
+  function setLiveBallTelemetry() { }
+  function setStoryPhase() { }
 
   let _threeRequested = false;
   const _threeWaiters = [];
@@ -440,348 +235,10 @@
       if (!global.THREE) return;
       while (_threeWaiters.length) {
         const cb = _threeWaiters.shift();
-        try { cb(); } catch {}
+        try { cb(); } catch { }
       }
     };
     document.head.appendChild(sc);
-  }
-
-  function initCricketBall3D() {
-    let canvas = document.getElementById('cf3dBallCanvas');
-    const stage = document.getElementById('cf3dBallStage');
-    if (!canvas || !stage || stage._cf3dBound) return;
-    stage._cf3dBound = true;
-
-    let stageVisible = true;
-    let activeLoopMode = 'none';
-    let rafHandle = 0;
-    let drawOnceFn = null;
-
-    const scheduleFrame = () => {
-      if (rafHandle || !stageVisible || document.hidden) return;
-      if (REDUCED() && activeLoopMode !== 'none') {
-        if (drawOnceFn) drawOnceFn(false);
-        return;
-      }
-      if (drawOnceFn) rafHandle = requestAnimationFrame(() => drawOnceFn(true));
-    };
-
-    const stopLoop = () => {
-      if (rafHandle) {
-        cancelAnimationFrame(rafHandle);
-        rafHandle = 0;
-      }
-    };
-
-    const pointerHandler = (clientX, clientY) => {
-      const r = stage.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const nx = (clientX - r.left) / r.width - 0.5;
-      const ny = (clientY - r.top) / r.height - 0.5;
-      _ball3dState.targetRy = nx * 2.8;
-      _ball3dState.targetRx = ny * 2.2;
-      _ball3dState.hoverBoost = 2.1;
-      if (REDUCED() && drawOnceFn) drawOnceFn(false);
-    };
-    stage.addEventListener('mousemove', (e) => pointerHandler(e.clientX, e.clientY), { passive: true });
-    stage.addEventListener('mouseleave', () => { _ball3dState.hoverBoost = 1; });
-    stage.addEventListener('touchmove', (e) => {
-      if (e.touches && e.touches[0]) pointerHandler(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-
-    // Accessible keyboard rotation & phase cycling for 3D ball stage
-    stage.setAttribute('tabindex', '0');
-    stage.setAttribute('role', 'region');
-    stage.setAttribute('aria-label', 'Interactive 3D cricket ball. Use arrow keys to rotate seam angle or Enter to switch delivery phase.');
-    stage.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); _ball3dState.targetRy += 0.35; _ball3dState.hoverBoost = 1.6; }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); _ball3dState.targetRy -= 0.35; _ball3dState.hoverBoost = 1.6; }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); _ball3dState.targetRx -= 0.25; }
-      else if (e.key === 'ArrowDown') { e.preventDefault(); _ball3dState.targetRx += 0.25; }
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setStoryPhase((_activePhase + 1) % STORY_PHASES.length); }
-      if (REDUCED() && drawOnceFn) drawOnceFn(false);
-    });
-
-    // Click + arrow key + ScrollTrigger/Intersection handler for cricket storytelling chapters
-    const stepEls = Array.from(document.querySelectorAll('.cf-story-step'));
-    stepEls.forEach((step, idx) => {
-      step.addEventListener('click', () => { setStoryPhase(idx); if (REDUCED() && drawOnceFn) drawOnceFn(false); });
-      step.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-          e.preventDefault();
-          const next = stepEls[(idx + 1) % stepEls.length];
-          setStoryPhase((idx + 1) % stepEls.length);
-          next.focus();
-        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          const prevIdx = (idx - 1 + stepEls.length) % stepEls.length;
-          setStoryPhase(prevIdx);
-          stepEls[prevIdx].focus();
-        }
-      });
-    });
-    if (stepEls.length && 'IntersectionObserver' in global) {
-      const mountTs = performance.now();
-      const stepObs = new IntersectionObserver((entries) => {
-        if (performance.now() - mountTs < 450 && (global.scrollY || 0) < 120) return;
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            const i = Number(en.target.dataset.phase || '0');
-            setStoryPhase(i);
-          }
-        });
-      }, { threshold: 0.65, rootMargin: '-22% 0px -30% 0px' });
-      stepEls.forEach((s) => stepObs.observe(s));
-    }
-    setStoryPhase(0);
-
-    const startThreeRenderer = () => {
-      const T = global.THREE;
-      if (!T || activeLoopMode === 'webgl') return false;
-      try {
-        // Fresh canvas avoids WebGL context failure if 2D context was previously bound
-        if (activeLoopMode === '2d') {
-          stopLoop();
-          const fresh = document.createElement('canvas');
-          fresh.id = 'cf3dBallCanvas';
-          canvas.replaceWith(fresh);
-          canvas = fresh;
-        }
-        const w = Math.max(240, stage.clientWidth || 340);
-        const h = Math.max(220, stage.clientHeight || 250);
-        const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
-        renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
-        renderer.setSize(w, h, false);
-
-        const scene = new T.Scene();
-        const camera = new T.PerspectiveCamera(34, w / h, 0.1, 100);
-        camera.position.set(0, 0, 5.2);
-
-        const ambient = new T.AmbientLight('#FFFFFF', 0.65);
-        scene.add(ambient);
-        const keyLight = new T.DirectionalLight('#FFFFFF', 1.2);
-        keyLight.position.set(3.5, 4, 4);
-        scene.add(keyLight);
-        const rimLight = new T.DirectionalLight('#FF7A2F', 0.9);
-        rimLight.position.set(-4, -2.5, 2.5);
-        scene.add(rimLight);
-
-        const ballGroup = new T.Group();
-        scene.add(ballGroup);
-
-        const texCanvas = document.createElement('canvas');
-        texCanvas.width = 512; texCanvas.height = 256;
-        const tctx = texCanvas.getContext('2d');
-        tctx.fillStyle = '#082436';
-        tctx.fillRect(0, 0, 512, 256);
-        tctx.fillStyle = '#FFFFFF';
-        tctx.globalAlpha = 0.08;
-        for (let i = 0; i < 60; i++) tctx.fillRect((i * 19) % 512, (i * 37) % 256, 4, 2);
-        tctx.globalAlpha = 1;
-        tctx.fillStyle = '#10B981';
-        tctx.fillRect(0, 121, 512, 14);
-        tctx.fillStyle = '#FFFFFF';
-        for (let x = 4; x < 512; x += 14) {
-          tctx.fillRect(x, 117, 6, 3);
-          tctx.fillRect(x + 4, 136, 6, 3);
-        }
-        const tex = new T.CanvasTexture(texCanvas);
-
-        const sphereGeo = new T.SphereGeometry(1.32, 42, 42);
-        const sphereMat = new T.MeshStandardMaterial({ map: tex, roughness: 0.42, metalness: 0.14 });
-        const sphere = new T.Mesh(sphereGeo, sphereMat);
-        ballGroup.add(sphere);
-
-        const seamGeo = new T.TorusGeometry(1.335, 0.038, 12, 72);
-        const seamMat = new T.MeshStandardMaterial({ color: '#10B981', emissive: '#10B981', emissiveIntensity: 0.32, roughness: 0.35 });
-        const seam = new T.Mesh(seamGeo, seamMat);
-        seam.rotation.x = Math.PI / 2;
-        ballGroup.add(seam);
-
-        const orbitGeo = new T.TorusGeometry(1.78, 0.014, 8, 72);
-        const orbitMat = new T.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.32 });
-        const orbit = new T.Mesh(orbitGeo, orbitMat);
-        orbit.rotation.x = 1.15;
-        orbit.rotation.y = 0.42;
-        scene.add(orbit);
-
-        // Live 3D Orbital Data Telemetry Bars around the ball
-        const barGroup = new T.Group();
-        const barMeshes = [];
-        const barGeo = new T.BoxGeometry(0.055, 1, 0.055);
-        for (let bi = 0; bi < 12; bi++) {
-          const ang = (bi / 12) * Math.PI * 2;
-          const bMat = new T.MeshBasicMaterial({
-            color: bi % 3 === 0 ? '#FF7A2F' : '#10B981',
-            transparent: true,
-            opacity: bi % 3 === 0 ? 0.92 : 0.48
-          });
-          const bm = new T.Mesh(barGeo, bMat);
-          bm.position.set(Math.cos(ang) * 1.78, 0, Math.sin(ang) * 1.78);
-          bm.lookAt(0, 0, 0);
-          barGroup.add(bm);
-          barMeshes.push(bm);
-        }
-        orbit.add(barGroup);
-
-        global.addEventListener('resize', () => {
-          const nw = Math.max(240, stage.clientWidth || 340);
-          const nh = Math.max(220, stage.clientHeight || 250);
-          camera.aspect = nw / nh;
-          camera.updateProjectionMatrix();
-          renderer.setSize(nw, nh, false);
-        }, { passive: true });
-
-        activeLoopMode = 'webgl';
-        drawOnceFn = (cont) => {
-          rafHandle = 0;
-          const ph = STORY_PHASES[_activePhase];
-          const bars = _customTelemetryBars || ph.bars;
-          const scrollBias = _scrollProgress * 3.14;
-          if (!REDUCED()) {
-            _ball3dState.rx += (_ball3dState.targetRx - _ball3dState.rx) * 0.06;
-            _ball3dState.ry += (_ball3dState.targetRy - _ball3dState.ry) * 0.06;
-            ballGroup.rotation.y += ph.speedY * _ball3dState.hoverBoost;
-            ballGroup.rotation.x = _ball3dState.rx + Math.sin(performance.now() * 0.0012) * 0.12;
-            ballGroup.rotation.z = ph.tilt + (_ball3dState.ry * 0.25);
-            orbit.rotation.z = scrollBias * 0.55;
-            orbit.rotation.x = 1.1 + _ball3dState.rx * 0.25;
-            barGroup.rotation.y += ph.speedY * 0.45;
-          }
-          for (let bi = 0; bi < barMeshes.length; bi++) {
-            const targetH = 0.16 + ((bars[bi % bars.length] || 0.5) * 0.42);
-            barMeshes[bi].scale.y += (targetH - barMeshes[bi].scale.y) * 0.14;
-          }
-          renderer.render(scene, camera);
-          if (cont && stageVisible && !document.hidden && !REDUCED()) scheduleFrame();
-        };
-        drawOnceFn(true);
-        return true;
-      } catch {
-        return false;
-      }
-    };
-
-    const start2DFallback = () => {
-      if (activeLoopMode === 'webgl' || activeLoopMode === '2d') return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      activeLoopMode = '2d';
-      let angleY = 0.4;
-      drawOnceFn = (cont) => {
-        rafHandle = 0;
-        const cw = Math.max(240, stage.clientWidth || 340);
-        const ch = Math.max(220, stage.clientHeight || 250);
-        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
-        ctx.clearRect(0, 0, cw, ch);
-
-        const cx = cw / 2, cy = ch / 2, rad = Math.min(cw, ch) * 0.34;
-        const ph = STORY_PHASES[_activePhase];
-        if (!REDUCED()) {
-          _ball3dState.rx += (_ball3dState.targetRx - _ball3dState.rx) * 0.08;
-          _ball3dState.ry += (_ball3dState.targetRy - _ball3dState.ry) * 0.08;
-          angleY += ph.speedY * _ball3dState.hoverBoost;
-        }
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(ph.tilt + _ball3dState.ry * 0.2);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rad * 1.38, rad * 0.42, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-
-        // Live 3D projected data bars orbiting the match ball
-        const bars = _customTelemetryBars || ph.bars || [];
-        for (let bi = 0; bi < 12; bi++) {
-          const ang = angleY * 0.65 + (bi / 12) * Math.PI * 2;
-          const bx = Math.cos(ang) * rad * 1.38;
-          const by = Math.sin(ang) * rad * 0.42;
-          const val = bars[bi % bars.length] || 0.55;
-          const bh = 8 + val * 18;
-          ctx.beginPath();
-          ctx.moveTo(bx, by);
-          ctx.lineTo(bx, by - bh);
-          ctx.strokeStyle = bi % 3 === 0 ? '#FF7A2F' : 'rgba(16, 185, 129, 0.72)';
-          ctx.lineWidth = 2.4;
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        const grad = ctx.createRadialGradient(cx - rad * 0.34, cy - rad * 0.34, rad * 0.12, cx, cy, rad);
-        grad.addColorStop(0, '#FFFFFF');
-        grad.addColorStop(0.24, '#082436');
-        grad.addColorStop(1, '#082436');
-        ctx.beginPath();
-        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-        ctx.stroke();
-
-        const tiltX = _ball3dState.rx + 0.45;
-        const drawSeamRing = (offsetZ, color, width, dash) => {
-          ctx.beginPath();
-          let started = false;
-          for (let i = 0; i <= 64; i++) {
-            const t = (i / 64) * Math.PI * 2;
-            const x = Math.cos(t) * rad * 0.99;
-            const y = offsetZ * rad * 0.08;
-            const z = Math.sin(t) * rad * 0.99;
-            const x1 = x * Math.cos(angleY) - z * Math.sin(angleY);
-            const z1 = x * Math.sin(angleY) + z * Math.cos(angleY);
-            const y2 = y * Math.cos(tiltX) - z1 * Math.sin(tiltX);
-            const z2 = y * Math.sin(tiltX) + z1 * Math.cos(tiltX);
-            if (z2 >= -rad * 0.08) {
-              if (!started) { ctx.moveTo(cx + x1, cy + y2); started = true; }
-              else ctx.lineTo(cx + x1, cy + y2);
-            } else {
-              started = false;
-            }
-          }
-          ctx.strokeStyle = color;
-          ctx.lineWidth = width;
-          ctx.setLineDash(dash);
-          ctx.stroke();
-        };
-        drawSeamRing(0, '#10B981', 4.5, []);
-        drawSeamRing(-1, '#FFFFFF', 1.4, [4, 4]);
-        drawSeamRing(1, '#FFFFFF', 1.4, [4, 4]);
-        ctx.setLineDash([]);
-
-        if (cont && stageVisible && !document.hidden && !REDUCED()) scheduleFrame();
-      };
-      drawOnceFn(true);
-    };
-
-    // Pause animation completely when scrolled offscreen or tab hidden
-    if ('IntersectionObserver' in global) {
-      stageVisible = false;
-      const visObs = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          stageVisible = en.isIntersecting;
-          if (stageVisible) {
-            if (!startThreeRenderer()) {
-              start2DFallback();
-              loadThreeLazy(() => startThreeRenderer());
-            }
-            scheduleFrame();
-          } else {
-            stopLoop();
-          }
-        });
-      }, { rootMargin: '180px 0px', threshold: 0.01 });
-      visObs.observe(stage);
-    } else {
-      if (!startThreeRenderer()) start2DFallback();
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stopLoop();
-      else if (stageVisible) scheduleFrame();
-    });
   }
 
   // Ctrl+K / Cmd+K Command Palette
@@ -860,7 +317,7 @@
       const ov = document.getElementById('cfCmdPalette');
       if (ov) ov.classList.remove('open');
       if (this._prevFocus && typeof this._prevFocus.focus === 'function') {
-        try { this._prevFocus.focus(); } catch {}
+        try { this._prevFocus.focus(); } catch { }
       }
       this._prevFocus = null;
     },
@@ -907,157 +364,6 @@
     }
   };
 
-  // Custom Cricket Wagon-Wheel & Story Worm Chart Interactive Engine
-  const ZONE_STORIES = {
-    pp: { k: 'Powerplay Overs 1-6 · 64% Gaps Pierced', v: 'Covers & extra-cover drives drive early strike rate (148.6 SR) inside the 30-yard restriction ring.', env: 'powerplay' },
-    mid: { k: 'Middle Overs 7-15 · Purse Reserve Corridor', v: 'Cow Corner boundary spikes track bid escalation discipline while keeping reserve budgets intact.', env: 'auction' },
-    stump: { k: 'Straight Corridor · 3-Step Dismissal Guard', v: 'Straight bat trajectory vectors pair directly with wicket dismissal type & fielder credit attribution.', env: 'death' },
-    fine: { k: 'Death Crunch 16-20 · Pressure MVP Multiplier', v: 'Fine-leg scoops & yorker counters trigger high-leverage MVP impact weights automatically.', env: 'mvp' }
-  };
-
-  const WORM_STORIES = {
-    '3': { x: 86, y: 158, k: 'Over 03 · 28/0 · Early Seam Control', v: 'Opening bowlers hold upright 22° seam until batsman pierces wide cover point.', env: 'powerplay' },
-    '6': { x: 146, y: 128, k: 'Over 06 · 58/1 · Powerplay Surge Peak', v: 'Batting team finishes powerplay +14 ahead of par; fielding captain pulls point back.', env: 'powerplay' },
-    '13': { x: 238, y: 84, k: 'Over 13 · 118/3 · Dual Spin Squeeze', v: 'Scrambled-seam spinners take 2 quick scalps; auction/bench depth stabilizes run rate.', env: 'auction' },
-    '19': { x: 326, y: 34, k: 'Over 19 · 184/5 · Death Acceleration', v: '22-run penultimate over sends MVP leverage index surging with Neon Lime momentum.', env: 'death' }
-  };
-
-  function initWagonWheelRadar() {
-    const band = document.getElementById('cfRadarSection');
-    if (!band || band._cfRadarInit) return;
-    band._cfRadarInit = true;
-    const btns = Array.from(band.querySelectorAll('.cf-zone-btn[data-zone]'));
-    const shots = band.querySelectorAll('.cf-radar-shot[data-zone]');
-    const storyK = document.getElementById('cfZoneStoryK');
-    const storyV = document.getElementById('cfZoneStoryV');
-
-    const setZone = (zone) => {
-      btns.forEach((b) => {
-        const active = b.dataset.zone === zone;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-      shots.forEach((s) => s.classList.toggle('active', s.dataset.zone === zone));
-      const meta = ZONE_STORIES[zone];
-      if (meta) {
-        if (storyK) storyK.textContent = meta.k;
-        if (storyV) storyV.textContent = meta.v;
-        setMatchdayEnv(meta.env);
-      }
-    };
-
-    btns.forEach((b, idx) => {
-      b.addEventListener('click', () => setZone(b.dataset.zone));
-      if (FINE_POINTER()) b.addEventListener('mouseenter', () => setZone(b.dataset.zone));
-      b.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-          e.preventDefault();
-          const next = btns[(idx + 1) % btns.length];
-          setZone(next.dataset.zone);
-          next.focus();
-        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-          e.preventDefault();
-          const prev = btns[(idx - 1 + btns.length) % btns.length];
-          setZone(prev.dataset.zone);
-          prev.focus();
-        }
-      });
-    });
-    setZone('pp');
-
-    // Interactive Chart Mode Switcher (Wagon Wheel <-> Innings Worm Story)
-    const chartTabs = Array.from(band.querySelectorAll('.cf-chart-tab[data-chart]'));
-    const radarBox = document.getElementById('cfRadarSvgBox');
-    const wormBox = document.getElementById('cfWormSvgBox');
-    const switchChart = (mode) => {
-      chartTabs.forEach((t) => {
-        const on = t.dataset.chart === mode;
-        t.classList.toggle('active', on);
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      if (radarBox) radarBox.style.display = mode === 'radar' ? '' : 'none';
-      if (wormBox) wormBox.style.display = mode === 'worm' ? '' : 'none';
-    };
-    chartTabs.forEach((t) => t.addEventListener('click', () => switchChart(t.dataset.chart)));
-
-    // Story Worm Over Milestone Interactions
-    const pins = Array.from(band.querySelectorAll('.cf-worm-pin[data-over]'));
-    const ring = document.getElementById('cfWormFocusRing');
-    const setOverPin = (over) => {
-      const m = WORM_STORIES[over];
-      if (!m) return;
-      pins.forEach((p) => p.classList.toggle('active', p.dataset.over === over));
-      if (ring) {
-        ring.setAttribute('cx', String(m.x));
-        ring.setAttribute('cy', String(m.y));
-      }
-      if (storyK) storyK.textContent = m.k;
-      if (storyV) storyV.textContent = m.v;
-      setMatchdayEnv(m.env);
-    };
-    pins.forEach((p, idx) => {
-      p.addEventListener('click', () => setOverPin(p.dataset.over));
-      p.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          const nxt = pins[(idx + (e.key === 'ArrowRight' ? 1 : pins.length - 1)) % pins.length];
-          setOverPin(nxt.dataset.over);
-          nxt.focus();
-        } else if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          setOverPin(p.dataset.over);
-        }
-      });
-    });
-  }
-
-  // Zero-Refresh Live Telemetry Stream (Benchmark Public Feed; pauses when hidden)
-  function initLiveTelemetryStream() {
-    const pulseEl = document.getElementById('cfLivePulseTxt');
-    const balls = Array.from(document.querySelectorAll('#viewerShowcase .hero-over-balls .hero-ball'));
-    const showcase = document.getElementById('viewerShowcase');
-    if (showcase && showcase.querySelector('.hero-cta') && !document.getElementById('cfChalkArc')) {
-      const chalk = document.createElement('div');
-      chalk.id = 'cfChalkArc';
-      chalk.className = 'cf-chalk-arc';
-      chalk.setAttribute('aria-hidden', 'true');
-      showcase.appendChild(chalk);
-
-      const cta = showcase.querySelector('.hero-cta');
-      if (cta && !document.getElementById('cfStadiumCrowdBar')) {
-        const bar = document.createElement('div');
-        bar.id = 'cfStadiumCrowdBar';
-        bar.className = 'cf-stadium-crowd-bar';
-        bar.innerHTML = `<span class="cf-crowd-dot" aria-hidden="true"></span><span>FLOODLIGHTS ON · PITCH PACE 142 km/h</span><span style="color:#10B981;font-weight:700" id="cfCrowdStatus">CROWD: PACKED HOUSE</span>`;
-        cta.insertAdjacentElement('afterend', bar);
-      }
-    }
-    if (!pulseEl && !balls.length) return;
-    if (document._cfLiveStreamStarted) return;
-    document._cfLiveStreamStarted = true;
-
-    const frames = [
-      { txt: 'Live Sync · Over 16.4 · 148/4 (CR 8.88)', ballIdx: 4, crowd: 'CROWD: 94 dB · DEATH OVERS' },
-      { txt: 'Live Sync · Purse Guard Active · 22ms', ballIdx: 2, crowd: 'AUCTION ROOM: BIDDING LIVE' },
-      { txt: 'Live Sync · Yorker 141 km/h · Seam 18°', ballIdx: 5, crowd: 'BOWLER AT THE MARK' },
-      { txt: 'Live Sync · Isolated Partitions Healthy', ballIdx: 1, crowd: 'CROWD: PACKED HOUSE' }
-    ];
-    let step = 0;
-    setInterval(() => {
-      if (document.hidden || REDUCED()) return;
-      const sc = document.getElementById('viewerShowcase');
-      if (!sc || sc.style.display === 'none') return;
-      const f = frames[step % frames.length];
-      step++;
-      if (pulseEl) pulseEl.textContent = f.txt;
-      const crowdEl = document.getElementById('cfCrowdStatus');
-      if (crowdEl) crowdEl.textContent = f.crowd;
-      if (balls.length) {
-        balls.forEach((b, i) => b.classList.toggle('boundary', i === f.ballIdx));
-      }
-    }, 3400);
-  }
-
   // Dugout Keyboard Shortcuts Modal & Cricket Hotkey Engine
   function ensureShortcutSheet() {
     if (document.getElementById('cfKeySheet')) return;
@@ -1070,23 +376,21 @@
     const rows = isScorer ? [
       ['0 – 6 (except 5)', 'Record runs on live crease scorer'],
       ['W', 'Open 3-step dismissal wicket dialog'],
-      ['U', 'Undo last ball cleanly'],
-      ['Ctrl + K  /  /', 'Open Match Center Command Jump'],
-      ['Esc', 'Close active dialog or sheet']
+      ['U', 'Undo last ball'],
+      ['Ctrl + K / /', 'Open Match Center command palette'],
+      ['Esc', 'Close active dialog or sheet'],
+      ['?', 'Toggle this shortcuts sheet']
     ] : [
-      ['1 – 4', 'Switch Floodlight Arena Phase'],
-      ['J  /  K', 'Step Next / Previous Over Section'],
-      ['P  /  M  /  Y  /  F', 'Switch Wagon-Wheel Field Zones'],
-      ['W', 'Toggle 360° Radar & Over Story Chart'],
-      ['Ctrl + K  /  /', 'Open Quick Command & Player Jump'],
-      ['?  /  Esc', 'Toggle or Close Shortcut Dugout']
+      ['Ctrl + K / /', 'Open quick command and player jump'],
+      ['Esc', 'Close active dialog or live broadcast view'],
+      ['?', 'Toggle this shortcuts sheet']
     ];
     sh.innerHTML = `
       <div class="cf-key-panel" onclick="event.stopPropagation()">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem">
           <div>
-            <div style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#10B981">Dugout Command Keys</div>
-            <div style="font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:700;color:#FFFFFF;margin-top:2px">Keyboard Match Shortcuts</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#FFB59F">Keyboard Controls</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;text-transform:uppercase;color:#FFFFFF;margin-top:2px">Active Shortcuts</div>
           </div>
           <button type="button" class="cf-kbd" style="cursor:pointer;padding:4px 9px" onclick="CricForgeUI.toggleShortcuts(false)">ESC</button>
         </div>
@@ -1113,7 +417,7 @@
     } else {
       sh.classList.remove('open');
       if (_shortcutPrevFocus && typeof _shortcutPrevFocus.focus === 'function') {
-        try { _shortcutPrevFocus.focus(); } catch {}
+        try { _shortcutPrevFocus.focus(); } catch { }
       }
       _shortcutPrevFocus = null;
     }
@@ -1141,85 +445,126 @@
           e.preventDefault();
           CmdPalette.open();
         }
-        return;
-      }
-
-      if (/scoring\.html/i.test(global.location.pathname || '')) return;
-
-      if (e.key === '1') { setMatchdayEnv('auction'); return; }
-      if (e.key === '2') { setMatchdayEnv('powerplay'); return; }
-      if (e.key === '3') { setMatchdayEnv('mvp'); return; }
-      if (e.key === '4') { setMatchdayEnv('death'); return; }
-
-      const k = e.key.toLowerCase();
-      if (k === 'w') {
-        const tabs = Array.from(document.querySelectorAll('#cfRadarSection .cf-chart-tab'));
-        const curIdx = tabs.findIndex((t) => t.classList.contains('active'));
-        if (tabs.length >= 2) tabs[(curIdx + 1) % tabs.length].click();
-        return;
-      }
-      const zoneMap = { p: 'pp', m: 'mid', y: 'stump', f: 'fine' };
-      if (zoneMap[k]) {
-        const zb = document.querySelector(`#cfRadarSection .cf-zone-btn[data-zone="${zoneMap[k]}"]`);
-        if (zb) zb.click();
-        return;
-      }
-      if (k === 'j' || k === 'k') {
-        const dots = Array.from(document.querySelectorAll('#cfOverNav .cf-over-dot[data-jump]'));
-        if (!dots.length) return;
-        const cur = Math.max(0, dots.findIndex((d) => d.classList.contains('active')));
-        const nxtIdx = k === 'j' ? Math.min(dots.length - 1, cur + 1) : Math.max(0, cur - 1);
-        dots[nxtIdx].click();
       }
     });
-  }
-
-  // Unexpected Right-Edge Over-Marker Navigation Spine
-  function initOverSpineNav() {
-    const rail = document.getElementById('cfOverNav');
-    if (!rail || rail._cfOverInit) return;
-    rail._cfOverInit = true;
-    const dots = Array.from(rail.querySelectorAll('.cf-over-dot[data-jump]'));
-    const setActiveDot = (targetDot) => {
-      dots.forEach((d) => {
-        const on = d === targetDot;
-        d.classList.toggle('active', on);
-        if (on) d.setAttribute('aria-current', 'location');
-        else d.removeAttribute('aria-current');
-      });
-    };
-    dots.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tgt = document.getElementById(btn.dataset.jump);
-        if (tgt && typeof tgt.scrollIntoView === 'function') {
-          tgt.scrollIntoView({ behavior: REDUCED() ? 'auto' : 'smooth', block: 'start' });
-        }
-        setActiveDot(btn);
-      });
-    });
-    if ('IntersectionObserver' in global && dots.length) {
-      const obs = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            const id = en.target.id;
-            const match = dots.find((d) => d.dataset.jump === id);
-            if (match) setActiveDot(match);
-          }
-        });
-      }, { threshold: 0.3, rootMargin: '-15% 0px -35% 0px' });
-      dots.forEach((d) => {
-        const el = document.getElementById(d.dataset.jump);
-        if (el) obs.observe(el);
-      });
-    }
   }
 
   // Global Accessible Escape Key Handler for Modals & Broadcast Overlays
+  let _confirmResolver = null;
+  let _confirmPrevFocus = null;
+  function closeConfirmSheet(result) {
+    const sheet = document.getElementById('cfConfirmSheet');
+    if (sheet) sheet.classList.remove('open');
+    const resolve = _confirmResolver;
+    _confirmResolver = null;
+    if (_confirmPrevFocus && typeof _confirmPrevFocus.focus === 'function') {
+      try { _confirmPrevFocus.focus(); } catch { }
+    }
+    _confirmPrevFocus = null;
+    if (resolve) resolve(!!result);
+  }
+
+  function ensureConfirmSheetDom() {
+    let sheet = document.getElementById('cfConfirmSheet');
+    if (sheet) return sheet;
+    sheet = document.createElement('div');
+    sheet.id = 'cfConfirmSheet';
+    sheet.setAttribute('role', 'alertdialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-labelledby', 'cfConfirmTitle');
+    sheet.setAttribute('aria-describedby', 'cfConfirmBody');
+    sheet.innerHTML = `
+      <div class="cf-confirm-panel" onclick="event.stopPropagation()">
+        <div class="cf-confirm-head">
+          <div class="cf-confirm-title" id="cfConfirmTitle">Confirm Action</div>
+        </div>
+        <p class="cf-confirm-msg" id="cfConfirmBody"></p>
+        <textarea id="cfConfirmCopyBox" class="cf-confirm-copy-box" readonly rows="3" style="display:none" onclick="this.select()"></textarea>
+        <div class="cf-confirm-actions">
+          <button type="button" class="cf-confirm-btn cf-confirm-cancel" id="cfConfirmCancelBtn">Cancel</button>
+          <button type="button" class="cf-confirm-btn cf-confirm-ok" id="cfConfirmOkBtn">Confirm</button>
+        </div>
+      </div>`;
+    sheet.addEventListener('click', () => closeConfirmSheet(false));
+    sheet.querySelector('#cfConfirmCancelBtn').addEventListener('click', () => closeConfirmSheet(false));
+    sheet.querySelector('#cfConfirmOkBtn').addEventListener('click', () => {
+      const box = document.getElementById('cfConfirmCopyBox');
+      if (box && box.style.display !== 'none' && navigator.clipboard) {
+        try { navigator.clipboard.writeText(box.value); } catch { }
+      }
+      closeConfirmSheet(true);
+    });
+    document.body.appendChild(sheet);
+    return sheet;
+  }
+
+  function cfConfirm(opts) {
+    const o = typeof opts === 'string' ? { message: opts } : (opts || {});
+    return new Promise((resolve) => {
+      if (_confirmResolver) closeConfirmSheet(false);
+      _confirmResolver = resolve;
+      _confirmPrevFocus = document.activeElement;
+      const sheet = ensureConfirmSheetDom();
+      const titleEl = document.getElementById('cfConfirmTitle');
+      const bodyEl = document.getElementById('cfConfirmBody');
+      const copyBox = document.getElementById('cfConfirmCopyBox');
+      const okBtn = document.getElementById('cfConfirmOkBtn');
+      const cancelBtn = document.getElementById('cfConfirmCancelBtn');
+      if (copyBox) copyBox.style.display = 'none';
+      if (titleEl) titleEl.textContent = o.title || (o.danger ? 'Confirm Deletion' : 'Confirm Action');
+      if (bodyEl) bodyEl.textContent = o.message || 'Proceed with this action?';
+      if (okBtn) {
+        okBtn.textContent = o.confirmText || 'Confirm';
+        okBtn.classList.toggle('is-danger', !!o.danger);
+      }
+      if (cancelBtn) cancelBtn.textContent = o.cancelText || 'Cancel';
+      sheet.classList.add('open');
+      requestAnimationFrame(() => {
+        if (o.danger && cancelBtn) cancelBtn.focus();
+        else if (okBtn) okBtn.focus();
+      });
+    });
+  }
+
+  function cfCopyPrompt(title, value) {
+    return new Promise((resolve) => {
+      if (_confirmResolver) closeConfirmSheet(false);
+      _confirmResolver = resolve;
+      _confirmPrevFocus = document.activeElement;
+      const sheet = ensureConfirmSheetDom();
+      const titleEl = document.getElementById('cfConfirmTitle');
+      const bodyEl = document.getElementById('cfConfirmBody');
+      const copyBox = document.getElementById('cfConfirmCopyBox');
+      const okBtn = document.getElementById('cfConfirmOkBtn');
+      const cancelBtn = document.getElementById('cfConfirmCancelBtn');
+      if (titleEl) titleEl.textContent = title || 'Copy Details';
+      if (bodyEl) bodyEl.textContent = 'Select or copy the text below:';
+      if (copyBox) {
+        copyBox.value = String(value || '');
+        copyBox.style.display = 'block';
+      }
+      if (okBtn) {
+        okBtn.textContent = 'Copy Text';
+        okBtn.classList.remove('is-danger');
+      }
+      if (cancelBtn) cancelBtn.textContent = 'Close';
+      sheet.classList.add('open');
+      requestAnimationFrame(() => {
+        if (copyBox) { copyBox.focus(); copyBox.select(); }
+      });
+    });
+  }
+
   function bindGlobalEscape() {
     if (document._cfEscBound) return;
     document._cfEscBound = true;
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
+      const confirmSh = document.getElementById('cfConfirmSheet');
+      if (confirmSh && confirmSh.classList.contains('open')) {
+        closeConfirmSheet(false);
+        return;
+      }
       const keySh = document.getElementById('cfKeySheet');
       if (keySh && keySh.classList.contains('open')) {
         toggleShortcuts(false);
@@ -1334,8 +679,11 @@
     beamTargetX: 0,
     beamTargetZ: 0.4,
     crowdMesh: null,
+    crowdHeadMesh: null,
+    crowdHairMesh: null,
     crowdMeta: [],
     crowdDummy: null,
+    stageClerks: [],
     auctioneer: null,
     pods: [],
     podKey: '',
@@ -1349,54 +697,55 @@
 
   const ARENA_MOODS = {
     idle: {
-      bg: 0x050b18, key: 0xeef2ff, left: 0x3b82f6, right: 0x8b5cf6,
-      floor: 0x6366f1, rim: 0x8b5cf6, screenBorder: 0x3b82f6,
-      keyInt: 1.5, sideInt: 1.4, beamOp: 0.16
+      bg: 0x141312, key: 0xffffff, left: 0x007068, right: 0x58423b,
+      floor: 0x007068, rim: 0x007068, screenBorder: 0x58423b,
+      keyInt: 1.5, sideInt: 1.3, beamOp: 0.14
     },
     enter: {
-      bg: 0x050b18, key: 0xffffff, left: 0x3b82f6, right: 0xa855f7,
-      floor: 0x8b5cf6, rim: 0xd4af37, screenBorder: 0x60a5fa,
-      keyInt: 2.1, sideInt: 1.85, beamOp: 0.24
+      bg: 0x141312, key: 0xffffff, left: 0x007068, right: 0xffb59f,
+      floor: 0x007068, rim: 0xffb59f, screenBorder: 0x007068,
+      keyInt: 2.0, sideInt: 1.8, beamOp: 0.22
     },
     bid: {
-      bg: 0x050b18, key: 0xffffff, left: 0x2563eb, right: 0xa855f7,
-      floor: 0x8b5cf6, rim: 0xd4af37, screenBorder: 0xd4af37,
-      keyInt: 2.25, sideInt: 2.35, beamOp: 0.28
+      bg: 0x141312, key: 0xffffff, left: 0x007068, right: 0xffb59f,
+      floor: 0x2b2a28, rim: 0xffb59f, screenBorder: 0xffb59f,
+      keyInt: 2.2, sideInt: 2.2, beamOp: 0.24
     },
     sold: {
-      bg: 0x070e22, key: 0xfff8dc, left: 0xd4af37, right: 0x8b5cf6,
-      floor: 0xd4af37, rim: 0xf5c451, screenBorder: 0xf5c451,
-      keyInt: 2.7, sideInt: 2.9, beamOp: 0.34
+      bg: 0x141312, key: 0xffffff, left: 0xffb59f, right: 0x80d5cb,
+      floor: 0xffb59f, rim: 0xffb59f, screenBorder: 0xffb59f,
+      keyInt: 2.6, sideInt: 2.6, beamOp: 0.28
     },
     unsold: {
-      bg: 0x0b0b1a, key: 0xfecaca, left: 0xef4444, right: 0x4c1d95,
-      floor: 0xef4444, rim: 0xef4444, screenBorder: 0xef4444,
-      keyInt: 1.0, sideInt: 1.55, beamOp: 0.12
+      bg: 0x141312, key: 0xffb3ba, left: 0xb4431f, right: 0x58423b,
+      floor: 0xb4431f, rim: 0xb4431f, screenBorder: 0xb4431f,
+      keyInt: 1.1, sideInt: 1.5, beamOp: 0.12
     }
   };
 
+  // Single unified team brand palette shared across Three.js, 2D fallback & index.html
   const TEAM_BRANDS = [
-    { hex: 0x2563eb, css: '#3B82F6', bg: '#091B3D', gold: '#F5C451' }, // Royal Blue
-    { hex: 0xf5c451, css: '#F5C451', bg: '#1B1A26', gold: '#FFFFFF' }, // Metallic Gold
-    { hex: 0xa855f7, css: '#A855F7', bg: '#190E36', gold: '#F5C451' }, // Velvet Purple
-    { hex: 0xe11d48, css: '#F43F5E', bg: '#260E24', gold: '#F5C451' }, // Crimson Strike
-    { hex: 0x06b6d4, css: '#22D3EE', bg: '#072038', gold: '#F5C451' }, // Electric Cyan
-    { hex: 0xf97316, css: '#FB923C', bg: '#211328', gold: '#F5C451' }, // Ember Orange
-    { hex: 0xec4899, css: '#F472B6', bg: '#210F2E', gold: '#F5C451' }, // Magenta Regal
-    { hex: 0x10b981, css: '#34D399', bg: '#07222B', gold: '#F5C451' }  // Stadium Emerald
+    { hex: 0xffb59f, css: '#FFB59F', bg: '#1C1B1A', gold: '#141312', soft: 'rgba(255, 181, 159, 0.16)' }, // Bid Yellow
+    { hex: 0x007068, css: '#006EA5', bg: '#1C1B1A', gold: '#FFFFFF', soft: 'rgba(0, 112, 104, 0.18)' },  // Info Blue
+    { hex: 0x80d5cb, css: '#80D5CB', bg: '#1C1B1A', gold: '#141312', soft: 'rgba(128, 213, 203, 0.16)' }, // Success Green
+    { hex: 0xb4431f, css: '#93000A', bg: '#1C1B1A', gold: '#FFFFFF', soft: 'rgba(180, 67, 31, 0.18)' },  // Live Red
+    { hex: 0xffb59f, css: '#FFB59F', bg: '#1C1B1A', gold: '#141312', soft: 'rgba(255, 181, 159, 0.16)' }, // Warn Orange
+    { hex: 0x91cdff, css: '#91CDFF', bg: '#1C1B1A', gold: '#141312', soft: 'rgba(145, 205, 255, 0.16)' },// Light Blue
+    { hex: 0xdfc0b7, css: '#DFC0B7', bg: '#1C1B1A', gold: '#141312', soft: 'rgba(223, 192, 183, 0.16)' },// Secondary Slate
+    { hex: 0xffe2da, css: '#FFE2DA', bg: '#1C1B1A', gold: '#141312', soft: 'rgba(255, 226, 218, 0.16)' } // Warm Yellow
   ];
 
   function makeTeamBadgeTexture(THREE, abbr, accentHex, activeBgHex) {
     const cv = document.createElement('canvas');
     cv.width = 128; cv.height = 128;
     const ctx = cv.getContext('2d');
-    ctx.fillStyle = activeBgHex || '#082436';
+    ctx.fillStyle = activeBgHex || '#1C1B1A';
     ctx.fillRect(0, 0, 128, 128);
-    ctx.strokeStyle = accentHex || '#10B981';
+    ctx.strokeStyle = accentHex || '#FFB59F';
     ctx.lineWidth = 8;
     ctx.strokeRect(8, 8, 112, 112);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 44px "JetBrains Mono", monospace';
+    ctx.font = '800 44px "Outfit", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText((abbr || 'TM').slice(0, 3), 64, 66);
@@ -1410,9 +759,8 @@
     cv.width = 256; cv.height = 256;
     const ctx = cv.getContext('2d');
     const g = ctx.createRadialGradient(128, 128, 8, 128, 128, 126);
-    g.addColorStop(0, 'rgba(255,255,255,0.92)');
-    g.addColorStop(0.38, 'rgba(255,255,255,0.42)');
-    g.addColorStop(0.75, 'rgba(255,255,255,0.12)');
+    g.addColorStop(0, 'rgba(255,255,255,0.72)');
+    g.addColorStop(0.5, 'rgba(255,255,255,0.22)');
     g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 256, 256);
@@ -1425,47 +773,25 @@
     const cv = document.createElement('canvas');
     cv.width = 1024; cv.height = 1024;
     const ctx = cv.getContext('2d');
-    ctx.fillStyle = '#040915';
+    ctx.fillStyle = '#141312';
     ctx.fillRect(0, 0, 1024, 1024);
 
-    // Baked central auditorium Blue & Purple LED illumination pools
-    const cx = 512, cy = 480;
-    const bluePool = ctx.createRadialGradient(cx - 120, cy - 40, 20, cx - 80, cy, 420);
-    bluePool.addColorStop(0, 'rgba(59, 130, 246, 0.32)');
-    bluePool.addColorStop(0.5, 'rgba(37, 99, 235, 0.16)');
-    bluePool.addColorStop(1, 'rgba(4, 9, 21, 0)');
-    ctx.fillStyle = bluePool;
-    ctx.fillRect(0, 0, 1024, 1024);
-
-    const purplePool = ctx.createRadialGradient(cx + 120, cy - 30, 20, cx + 80, cy, 420);
-    purplePool.addColorStop(0, 'rgba(139, 92, 246, 0.28)');
-    purplePool.addColorStop(0.55, 'rgba(124, 58, 237, 0.14)');
-    purplePool.addColorStop(1, 'rgba(4, 9, 21, 0)');
-    ctx.fillStyle = purplePool;
-    ctx.fillRect(0, 0, 1024, 1024);
-
-    // Baked metallic gold flank pools along franchise desk arc
-    [320, 704].forEach(lx => {
-      const gSide = ctx.createRadialGradient(lx, cy + 120, 10, lx, cy + 120, 200);
-      gSide.addColorStop(0, 'rgba(212, 175, 55, 0.18)');
-      gSide.addColorStop(1, 'rgba(212, 175, 55, 0)');
-      ctx.fillStyle = gSide;
-      ctx.fillRect(0, 0, 1024, 1024);
-    });
-
-    // Deep navy auditorium slab grid lines
-    ctx.strokeStyle = 'rgba(99, 102, 241, 0.13)';
+    // Subtle broadcast center zone markers (#1C1B1A) + #58423B grid lines
+    ctx.fillStyle = '#1C1B1A';
+    ctx.fillRect(160, 160, 704, 704);
+    ctx.strokeStyle = '#58423B';
     ctx.lineWidth = 2;
     for (let i = 0; i <= 1024; i += 64) {
       ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1024); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(1024, i); ctx.stroke();
     }
-    // Geometric Metallic Gold & Blue/Purple mandala inlays
+    // Geometric Night Stadium Dark terracotta & teal mandala inlays
+    const cx = 512, cy = 512;
     [160, 260, 360].forEach((r, idx) => {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(idx % 2 === 0 ? 0 : Math.PI / 8);
-      ctx.strokeStyle = idx === 1 ? 'rgba(212, 175, 55, 0.42)' : (idx === 0 ? 'rgba(59, 130, 246, 0.34)' : 'rgba(168, 85, 247, 0.3)');
+      ctx.strokeStyle = idx === 1 ? 'rgba(255, 181, 159, 0.36)' : (idx === 0 ? 'rgba(128, 213, 203, 0.32)' : 'rgba(166, 139, 131, 0.28)');
       ctx.lineWidth = 3;
       ctx.beginPath();
       for (let k = 0; k < 8; k++) {
@@ -1491,169 +817,239 @@
     const group = new THREE.Group();
 
     const suitMat = new THREE.MeshLambertMaterial({ color: suitHex });
-    const shirtMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
+    const shirtMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
     const trimMat = new THREE.MeshLambertMaterial({ color: trimHex, emissive: trimHex, emissiveIntensity: 0.3 });
     const skinMat = new THREE.MeshLambertMaterial({ color: skinHex });
     const hairMat = new THREE.MeshLambertMaterial({ color: hairHex });
     const leatherMat = new THREE.MeshLambertMaterial({ color: 0x0a131c });
+    const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+    const eyeDarkMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+    const lipMat = new THREE.MeshLambertMaterial({ color: o.lipColor != null ? o.lipColor : 0x9d5349 });
 
-    // Optional Luxury Executive Swivel Chair behind Seated Owners
+    // Executive Low-Back Chair behind Seated Humans (kept lower than shoulders so head/hair/arms show cleanly)
     if (o.withChair) {
-      const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.72, 0.1), leatherMat);
-      chairBack.position.set(0, 0.36, -0.18);
-      chairBack.rotation.x = -0.08;
+      const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.54, 0.08), leatherMat);
+      chairBack.position.set(0, 0.27, -0.19);
+      chairBack.rotation.x = -0.07;
       group.add(chairBack);
-      const chairTop = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.11), leatherMat);
-      chairTop.position.set(0, 0.78, -0.2);
-      group.add(chairTop);
-      const chairTrim = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.04, 0.12), trimMat);
-      chairTrim.position.set(0, 0.68, -0.18);
+      const chairTrim = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.04, 0.1), trimMat);
+      chairTrim.position.set(0, 0.53, -0.19);
       group.add(chairTrim);
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.1, 0.44), leatherMat);
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.09, 0.42), leatherMat);
       seat.position.set(0, 0.02, -0.02);
       group.add(seat);
     }
 
-    // Anatomical Jacket Torso + Shoulders + Tailored V-Lapels & Tie
-    const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.22, 10), suitMat);
+    // Anatomical Tailored Torso + Shoulders + Crisp Collar/Lapels/Tie
+    const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.205, 0.22, 10), suitMat);
     waist.position.y = 0.14;
     group.add(waist);
 
-    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.2, 0.32, 10), suitMat);
-    chest.scale.set(1.05, 1, 0.68);
+    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.195, 0.32, 12), suitMat);
+    chest.scale.set(1.06, 1, 0.66);
     chest.position.y = 0.38;
     group.add(chest);
 
-    // Shoulder pads for sharp tailored suit silhouette
     [-0.24, 0.24].forEach(sx => {
-      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), suitMat);
-      sh.scale.set(1.1, 0.85, 0.9);
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.082, 10, 8), suitMat);
+      sh.scale.set(1.08, 0.84, 0.88);
       sh.position.set(sx, 0.5, 0);
       group.add(sh);
     });
 
-    // Inner dress shirt V + Lapels + Pocket square + Tie
-    const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, 0.06), shirtMat);
+    // Dress Shirt V-Front + Shirt Collar + Tailored Lapels + Tie Knot & Blade + Pocket Square
+    const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.27, 0.055), shirtMat);
     shirt.position.set(0, 0.4, 0.13);
     group.add(shirt);
+    [-0.045, 0.045].forEach((cx, ci) => {
+      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.045, 0.03), shirtMat);
+      collar.position.set(cx, 0.535, 0.115);
+      collar.rotation.z = ci === 0 ? -0.35 : 0.35;
+      group.add(collar);
+    });
     [-0.08, 0.08].forEach((lx, li) => {
-      const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.28, 0.03), suitMat);
-      lapel.position.set(lx, 0.39, 0.16);
+      const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.27, 0.028), suitMat);
+      lapel.position.set(lx, 0.39, 0.158);
       lapel.rotation.z = li === 0 ? -0.22 : 0.22;
       group.add(lapel);
     });
-    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.26, 0.025), trimMat);
-    tie.position.set(0, 0.36, 0.17);
+    const tieKnot = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.05, 0.032), trimMat);
+    tieKnot.position.set(0, 0.505, 0.165);
+    group.add(tieKnot);
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.23, 0.022), trimMat);
+    tie.position.set(0, 0.36, 0.165);
     group.add(tie);
-    const pocketSq = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.035, 0.02), trimMat);
-    pocketSq.position.set(-0.14, 0.42, 0.16);
+    const pocketSq = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.032, 0.02), shirtMat);
+    pocketSq.position.set(-0.14, 0.42, 0.158);
     group.add(pocketSq);
 
-    // Neck + Detailed Head + Sculpted Hair + Optional Glasses/Headset
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.1, 10), skinMat);
+    // Human Neck + Contoured Head + Facial Features (Eyes, Brows, Nose, Mouth, Beard/Hair)
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.062, 0.1, 10), skinMat);
     neck.position.y = 0.57;
     group.add(neck);
 
     const headPivot = new THREE.Group();
-    headPivot.position.y = 0.72;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 14), skinMat);
-    head.scale.set(0.92, 1.08, 0.96);
+    headPivot.position.y = 0.725;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.136, 16, 14), skinMat);
+    head.scale.set(0.9, 1.07, 0.94);
     headPivot.add(head);
 
+    // Subtle Jaw Chin
+    const chin = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), skinMat);
+    chin.scale.set(0.92, 0.75, 0.88);
+    chin.position.set(0, -0.095, 0.045);
+    headPivot.add(chin);
+
     // Ears
-    [-0.13, 0.13].forEach(ex => {
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), skinMat);
-      ear.scale.set(0.55, 1, 0.75);
-      ear.position.set(ex, -0.01, -0.01);
+    [-0.124, 0.124].forEach(ex => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.029, 8, 8), skinMat);
+      ear.scale.set(0.5, 1, 0.72);
+      ear.position.set(ex, -0.01, -0.005);
       headPivot.add(ear);
     });
 
-    // Sculpted Hair Swoop + Back Hair
-    const topHair = new THREE.Mesh(new THREE.SphereGeometry(0.148, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
-    topHair.position.set(0, 0.025, -0.015);
-    topHair.rotation.x = -0.18;
-    headPivot.add(topHair);
+    // Human Eyes + Pupils + Eyebrows + Nose Bridge + Mouth
+    [-0.044, 0.044].forEach(ex => {
+      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.019, 8, 6), eyeWhiteMat);
+      sclera.scale.set(1.2, 0.82, 0.55);
+      sclera.position.set(ex, 0.018, 0.121);
+      headPivot.add(sclera);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), eyeDarkMat);
+      pupil.scale.set(1, 1, 0.65);
+      pupil.position.set(ex, 0.018, 0.128);
+      headPivot.add(pupil);
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.01, 0.012), hairMat);
+      brow.position.set(ex, 0.044, 0.122);
+      brow.rotation.z = ex < 0 ? 0.08 : -0.08;
+      headPivot.add(brow);
+    });
+
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.042, 0.026), skinMat);
+    nose.position.set(0, -0.006, 0.13);
+    nose.rotation.x = -0.18;
+    headPivot.add(nose);
+
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.012, 0.012), lipMat);
+    mouth.position.set(0, -0.056, 0.118);
+    headPivot.add(mouth);
+
+    if (o.facialHair) {
+      const beard = new THREE.Mesh(new THREE.SphereGeometry(0.112, 12, 8, 0, Math.PI * 2, Math.PI * 0.58, Math.PI * 0.4), hairMat);
+      beard.scale.set(0.92, 0.92, 0.88);
+      beard.position.set(0, -0.038, 0.026);
+      headPivot.add(beard);
+    }
+
+    // Layered Human Hair (Full Crown + Back Hair + Front Swoop / Optional Bun)
+    const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.143, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+    hairCrown.position.set(0, 0.024, -0.016);
+    hairCrown.rotation.x = -0.22;
+    headPivot.add(hairCrown);
+    const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.11), hairMat);
+    backHair.position.set(0, -0.015, -0.082);
+    headPivot.add(backHair);
+    const hairFront = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.045, 0.06), hairMat);
+    hairFront.position.set(o.hairStyle === 1 ? -0.02 : 0.015, 0.115, 0.045);
+    hairFront.rotation.z = o.hairStyle === 1 ? 0.14 : -0.12;
+    headPivot.add(hairFront);
+    if (o.hairStyle === 2) {
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), hairMat);
+      bun.position.set(0, 0.01, -0.15);
+      headPivot.add(bun);
+    }
 
     if (o.glasses) {
-      const glassMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
-      [-0.048, 0.048].forEach(gx => {
-        const lens = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.036, 0.02), glassMat);
-        lens.position.set(gx, 0.01, 0.13);
-        headPivot.add(lens);
+      const frameMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+      [-0.044, 0.044].forEach(gx => {
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.032, 0.01), frameMat);
+        rim.position.set(gx, 0.018, 0.135);
+        headPivot.add(rim);
       });
-      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.012, 0.018), trimMat);
-      bridge.position.set(0, 0.012, 0.132);
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.008, 0.01), trimMat);
+      bridge.position.set(0, 0.021, 0.136);
       headPivot.add(bridge);
     }
 
     if (o.withGavel) {
-      // Auctioneer headset boom mic
-      const boom = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.014, 0.014), new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
-      boom.position.set(0.1, -0.045, 0.09);
+      // Auctioneer headset earcup & slender boom mic
+      const earCup = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.02, 10), leatherMat);
+      earCup.rotation.z = Math.PI / 2;
+      earCup.position.set(0.135, 0.0, -0.005);
+      headPivot.add(earCup);
+      const boom = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.01, 0.01), new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
+      boom.position.set(0.095, -0.045, 0.088);
       boom.rotation.y = 0.65;
       headPivot.add(boom);
-      const micTip = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), trimMat);
-      micTip.position.set(0.055, -0.05, 0.14);
+      const micTip = new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 6), trimMat);
+      micTip.position.set(0.048, -0.05, 0.135);
       headPivot.add(micTip);
     }
     group.add(headPivot);
 
-    // Jointed Left Arm (Shoulder -> Upper Arm -> Elbow -> Forearm + Hand)
+    // Jointed Left Arm (Shoulder -> Upper Arm -> Elbow -> Forearm + Crisp Shirt Cuff + Hand)
     const armL = new THREE.Group();
-    armL.position.set(-0.3, 0.49, 0);
-    const upperL = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.24, 10), suitMat);
+    armL.position.set(-0.295, 0.49, 0);
+    const upperL = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.048, 0.23, 10), suitMat);
     upperL.position.y = -0.11;
     armL.add(upperL);
     const elbowL = new THREE.Group();
     elbowL.position.y = -0.22;
     elbowL.rotation.x = o.withChair ? -0.85 : -0.35;
-    const foreL = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.04, 0.22, 10), suitMat);
-    foreL.position.y = -0.1;
+    const foreL = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.038, 0.21, 10), suitMat);
+    foreL.position.y = -0.095;
     elbowL.add(foreL);
-    const handL = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), skinMat);
-    handL.position.y = -0.22;
+    const cuffL = new THREE.Mesh(new THREE.CylinderGeometry(0.039, 0.037, 0.028, 10), shirtMat);
+    cuffL.position.y = -0.2;
+    elbowL.add(cuffL);
+    const handL = new THREE.Mesh(new THREE.SphereGeometry(0.039, 8, 8), skinMat);
+    handL.scale.set(0.9, 1.12, 0.72);
+    handL.position.y = -0.23;
     elbowL.add(handL);
     armL.add(elbowL);
     group.add(armL);
 
-    // Jointed Right Arm (Shoulder -> Upper Arm -> Elbow -> Forearm + Hand + Gavel/Paddle)
+    // Jointed Right Arm (Shoulder -> Upper Arm -> Elbow -> Forearm + Shirt Cuff + Hand + Gavel/Paddle)
     const armR = new THREE.Group();
-    armR.position.set(0.3, 0.49, 0);
-    const upperR = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.24, 10), suitMat);
+    armR.position.set(0.295, 0.49, 0);
+    const upperR = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.048, 0.23, 10), suitMat);
     upperR.position.y = -0.11;
     armR.add(upperR);
     const elbowR = new THREE.Group();
     elbowR.position.y = -0.22;
     elbowR.rotation.x = o.withPaddle ? -0.35 : -0.5;
-    const foreR = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.04, 0.22, 10), suitMat);
-    foreR.position.y = -0.1;
+    const foreR = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.038, 0.21, 10), suitMat);
+    foreR.position.y = -0.095;
     elbowR.add(foreR);
-    const handR = new THREE.Mesh(new THREE.SphereGeometry(0.044, 8, 8), skinMat);
-    handR.position.y = -0.22;
+    const cuffR = new THREE.Mesh(new THREE.CylinderGeometry(0.039, 0.037, 0.028, 10), shirtMat);
+    cuffR.position.y = -0.2;
+    elbowR.add(cuffR);
+    const handR = new THREE.Mesh(new THREE.SphereGeometry(0.041, 8, 8), skinMat);
+    handR.scale.set(0.9, 1.12, 0.75);
+    handR.position.y = -0.23;
     elbowR.add(handR);
 
     let paddleHaloMat = null;
     if (o.withGavel) {
-      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.34, 6), new THREE.MeshLambertMaterial({ color: 0xd97706 }));
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.34, 6), new THREE.MeshLambertMaterial({ color: 0xb45309 }));
       handle.rotation.x = Math.PI / 2;
-      handle.position.set(0, -0.22, 0.14);
-      const malHead = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.22, 8), new THREE.MeshLambertMaterial({ color: 0xff7a2f }));
+      handle.position.set(0, -0.23, 0.14);
+      const malHead = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 0.21, 10), new THREE.MeshLambertMaterial({ color: 0xd97706 }));
       malHead.rotation.z = Math.PI / 2;
-      malHead.position.set(0, -0.22, 0.29);
+      malHead.position.set(0, -0.23, 0.29);
       elbowR.add(handle);
       elbowR.add(malHead);
     } else if (o.withPaddle) {
-      const pStick = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.03), new THREE.MeshLambertMaterial({ color: 0xff7a2f }));
-      pStick.position.set(0, -0.36, 0.06);
+      const pStick = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.03), new THREE.MeshLambertMaterial({ color: 0xffb59f }));
+      pStick.position.set(0, -0.37, 0.06);
       const pFaceMat = o.paddleTex
         ? new THREE.MeshBasicMaterial({ map: o.paddleTex })
-        : new THREE.MeshLambertMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.4 });
-      const pFace = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.055, 10), pFaceMat);
+        : new THREE.MeshLambertMaterial({ color: 0x80d5cb, emissive: 0x80d5cb, emissiveIntensity: 0.35 });
+      const pFace = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.055, 12), pFaceMat);
       pFace.rotation.x = Math.PI / 2;
-      pFace.position.set(0, -0.66, 0.06);
-      paddleHaloMat = new THREE.MeshLambertMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.4 });
+      pFace.position.set(0, -0.67, 0.06);
+      paddleHaloMat = new THREE.MeshLambertMaterial({ color: 0xffb59f, emissive: 0xffb59f, emissiveIntensity: 0.35 });
       const pHalo = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.038, 8, 22), paddleHaloMat);
-      pHalo.position.set(0, -0.66, 0.06);
+      pHalo.position.set(0, -0.67, 0.06);
       elbowR.add(pStick);
       elbowR.add(pFace);
       elbowR.add(pHalo);
@@ -1666,43 +1062,39 @@
 
   function drawBackdropPortraitFallback(ctx, px, py, pw, ph, name, roleCol) {
     const cx = px + pw / 2;
-    const gr = ctx.createLinearGradient(px, py, px, py + ph);
-    gr.addColorStop(0, '#0c3552');
-    gr.addColorStop(1, '#04121d');
-    ctx.fillStyle = gr;
+    ctx.fillStyle = '#1C1B1A';
     ctx.fillRect(px, py, pw, ph);
-    // Crisp stadium jersey bust silhouette well clear of the bottom Lot ribbon
-    ctx.fillStyle = roleCol || '#10B981';
+    // Crisp stadium jersey bust silhouette clear of the bottom Lot ribbon
+    ctx.fillStyle = roleCol || '#FFB59F';
     ctx.beginPath();
     ctx.arc(cx, py + 114, 48, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#082c44';
+    ctx.fillStyle = '#2B2A28';
     ctx.beginPath();
     ctx.moveTo(px + 34, py + ph - 44);
     ctx.quadraticCurveTo(cx, py + 158, px + pw - 34, py + ph - 44);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = roleCol || '#10B981';
+    ctx.strokeStyle = roleCol || '#FFB59F';
     ctx.lineWidth = 4;
     ctx.stroke();
-    // V-collar jersey trim
-    ctx.strokeStyle = '#FF7A2F';
+    ctx.strokeStyle = '#006EA5';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(cx - 28, py + 178);
     ctx.lineTo(cx, py + 216);
     ctx.lineTo(cx + 28, py + 178);
     ctx.stroke();
-    ctx.fillStyle = '#051927';
+    ctx.fillStyle = '#141312';
     ctx.beginPath();
     ctx.arc(cx, py + 112, 40, 0, Math.PI * 2);
     ctx.fill();
     const parts = String(name || 'CF').trim().split(/\s+/);
     const ini = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : String(name || 'CF').slice(0, 2).toUpperCase();
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 34px "JetBrains Mono", monospace';
+    ctx.font = '800 36px "Outfit", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(ini, cx, py + 124);
+    ctx.fillText(ini, cx, py + 125);
   }
 
   function updateArenaBackdropTexture(opts, forceRedraw) {
@@ -1716,11 +1108,11 @@
     const cv = st.screenCanvas;
     const ctx = st.screenCtx;
     const W = cv.width, H = cv.height;
-    ctx.fillStyle = '#050B18';
+    ctx.fillStyle = '#141312';
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle deep navy Blue & Purple LED panel grid
-    ctx.strokeStyle = 'rgba(99, 102, 241, 0.08)';
+    // Architectural Score-Bug Grid Lines (#58423B)
+    ctx.strokeStyle = 'rgba(44, 61, 133, 0.35)';
     ctx.lineWidth = 2;
     for (let x = 0; x < W; x += 64) {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
@@ -1728,34 +1120,36 @@
     for (let y = 0; y < H; y += 54) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
     }
-    // Top Tournament Marquee Band with Metallic Gold Highlight & Purple/Blue LED bar
+    // Top Tournament Score-Bug Marquee Band (#2B2A28 + #FFB59F/#93000A/#006EA5)
     const mood = o.mood || 'idle';
-    const stripCol = mood === 'sold' ? '#F5C451' : (mood === 'unsold' ? '#EF4444' : '#8B5CF6');
-    ctx.fillStyle = '#071124';
+    const stripCol = mood === 'sold' ? '#FFB59F' : (mood === 'unsold' ? '#93000A' : '#006EA5');
+    ctx.fillStyle = '#2B2A28';
     ctx.fillRect(0, 0, W, 94);
-    ctx.fillStyle = mood === 'bid' || mood === 'sold' ? '#D4AF37' : stripCol;
+    ctx.fillStyle = mood === 'bid' || mood === 'sold' ? '#FFB59F' : stripCol;
     ctx.fillRect(0, 88, W, 6);
 
-    ctx.fillStyle = '#F5C451';
-    ctx.font = '800 30px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#FFB59F';
+    ctx.font = '800 32px "Outfit", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText((o.tournName || 'CRICFORGE PREMIER AUCTION').toUpperCase(), W / 2, 56);
 
     if (mood === 'idle' || !o.playerName) {
-      ctx.strokeStyle = '#D4AF37';
+      ctx.fillStyle = '#1C1B1A';
+      ctx.fillRect(140, 148, W - 280, 280);
+      ctx.strokeStyle = '#FFB59F';
       ctx.lineWidth = 4;
       ctx.strokeRect(140, 148, W - 280, 280);
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'italic 800 76px "Playfair Display", Georgia, serif';
-      ctx.fillText('LIVE AUCTION HALL', W / 2, 272);
-      ctx.fillStyle = '#A78BFA';
-      ctx.font = '700 28px "JetBrains Mono", monospace';
-      ctx.fillText(`${o.teamsCount || 0} FRANCHISES SEATED · AUDITORIUM READY`, W / 2, 354);
+      ctx.font = '800 84px "Outfit", sans-serif';
+      ctx.fillText('AUCTION ROOM STANDBY', W / 2, 276);
+      ctx.fillStyle = '#DFC0B7';
+      ctx.font = '700 28px "Outfit", sans-serif';
+      ctx.fillText(`${o.teamsCount || 0} FRANCHISES SEATED · BROADCAST READY`, W / 2, 356);
     } else {
-      // Broadcast Two-Column Curved Jumbotron Layout: Left Framed Portrait + Right Editorial Name & High-Contrast Bid
+      // Broadcast Two-Column Jumbotron Layout: Framed Portrait + Condensed Name + Oversized Tabular Bid
       const px = 64, py = 124, pw = 286, ph = 358;
       ctx.save();
-      ctx.fillStyle = '#071226';
+      ctx.fillStyle = '#1C1B1A';
       ctx.fillRect(px, py, pw, ph);
       let photoUrl = String(o.playerPhoto || '').trim();
       if (photoUrl === 'stored') photoUrl = '';
@@ -1801,58 +1195,60 @@
         }
       }
       if (!drewPhoto) {
-        drawBackdropPortraitFallback(ctx, px + 4, py + 4, pw - 8, ph - 8, o.playerName, '#D4AF37');
+        drawBackdropPortraitFallback(ctx, px + 4, py + 4, pw - 8, ph - 8, o.playerName, '#FFB59F');
       }
       st.screenDrewPhoto = drewPhoto;
       ctx.restore();
-      ctx.strokeStyle = '#D4AF37';
+      ctx.strokeStyle = '#FFB59F';
       ctx.lineWidth = 4;
       ctx.strokeRect(px, py, pw, ph);
       // Lot ribbon directly underneath the player photo
-      ctx.fillStyle = '#050B18';
+      ctx.fillStyle = '#141312';
       ctx.fillRect(px + 4, py + ph - 44, pw - 8, 40);
-      ctx.strokeStyle = '#D4AF37';
+      ctx.strokeStyle = '#FFB59F';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(px + 4, py + ph - 44);
       ctx.lineTo(px + pw - 4, py + ph - 44);
       ctx.stroke();
-      ctx.fillStyle = '#F5C451';
-      ctx.font = '800 21px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#FFB59F';
+      ctx.font = '800 22px "Outfit", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`LOT #${o.playerId || '—'}${o.playerIcon ? ' · ★ ICON' : ''}`, px + pw / 2, py + ph - 17);
+      ctx.fillText(`LOT #${o.playerId || '—'}${o.playerIcon ? ' · ICON' : ''}`, px + pw / 2, py + ph - 16);
 
-      // Right Dossier Column: Large Editorial Typography Player Name + Oversized High-Contrast Gold Bid
+      // Right Dossier Column: Large Condensed Name + Oversized High-Contrast Bid Bug
       const rx = 394;
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#93C5FD';
-      ctx.font = '700 23px "JetBrains Mono", monospace';
-      ctx.fillText(`${String(o.playerRole || 'PLAYER').toUpperCase()}  ·  BASE ${o.playerBase || '—'}`, rx, 156);
+      ctx.fillStyle = '#006EA5';
+      ctx.fillRect(rx, 128, 300, 34);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 22px "Outfit", sans-serif';
+      ctx.fillText(`${String(o.playerRole || 'PLAYER').toUpperCase()} · BASE ${o.playerBase || '—'}`, rx + 12, 152);
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'italic 800 76px "Playfair Display", Georgia, serif';
-      ctx.fillText(String(o.playerName || '').slice(0, 18), rx, 238);
+      ctx.font = '800 78px "Outfit", sans-serif';
+      ctx.fillText(String(o.playerName || '').toUpperCase().slice(0, 18), rx, 238);
 
-      ctx.fillStyle = '#C4B5FD';
-      ctx.font = '700 22px "JetBrains Mono", monospace';
-      ctx.fillText(o.playerStatsTxt || `AGE ${o.playerAge || '—'} · VERIFIED CONTENDER`, rx, 282);
+      ctx.fillStyle = '#DFC0B7';
+      ctx.font = '600 22px "Public Sans", sans-serif';
+      ctx.fillText(o.playerStatsTxt || `Age ${o.playerAge || '—'} · Verified entry`, rx, 280);
 
       // Oversized High-Contrast Bid Amount Box
-      ctx.fillStyle = '#040915';
+      ctx.fillStyle = '#1C1B1A';
       ctx.fillRect(rx, 308, 820, 114);
-      ctx.strokeStyle = mood === 'unsold' ? '#EF4444' : '#D4AF37';
+      ctx.strokeStyle = mood === 'unsold' ? '#93000A' : '#FFB59F';
       ctx.lineWidth = 4;
       ctx.strokeRect(rx, 308, 820, 114);
 
-      ctx.fillStyle = mood === 'unsold' ? '#EF4444' : '#F5C451';
-      ctx.font = '800 76px "JetBrains Mono", monospace';
+      ctx.fillStyle = mood === 'unsold' ? '#93000A' : '#FFB59F';
+      ctx.font = '800 78px "Outfit", sans-serif';
       ctx.fillText(o.bidStr || o.playerBase || '—', rx + 28, 390);
 
-      ctx.fillStyle = o.leadTeam ? '#F5C451' : '#93C5FD';
-      ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = o.leadTeam ? '#FFB59F' : '#DFC0B7';
+      ctx.font = '800 32px "Outfit", sans-serif';
       const subTxt = o.stampType === 'sold'
-        ? `🔨 SOLD TO ${String(o.leadTeam || '').toUpperCase()}`
-        : (o.stampType === 'unsold' ? 'LOT PASSED — UNSOLD' : (o.leadTeam ? `LEADING BIDDER: ${String(o.leadTeam).toUpperCase()}` : 'OPENING BIDS INVITED'));
+        ? `SOLD TO ${String(o.leadTeam || '').toUpperCase()}`
+        : (o.stampType === 'unsold' ? 'LOT PASSED — UNSOLD' : (o.leadTeam ? `LEADING: ${String(o.leadTeam).toUpperCase()}` : 'OPENING BIDS INVITED'));
       ctx.fillText(subTxt, rx, 474);
     }
     st.screenTex.needsUpdate = true;
@@ -1862,41 +1258,41 @@
     const cv = document.createElement('canvas');
     cv.width = 512; cv.height = 160;
     const ctx = cv.getContext('2d');
-    ctx.fillStyle = bgHexStr || '#071124';
+    ctx.fillStyle = bgHexStr || '#1C1B1A';
     ctx.fillRect(0, 0, 512, 160);
-    ctx.strokeStyle = accentStr || '#3B82F6';
+    ctx.strokeStyle = accentStr || '#58423B';
     ctx.lineWidth = 6;
     ctx.strokeRect(4, 4, 504, 152);
-    // Individual team crest badge
-    ctx.fillStyle = '#050B18';
+    // Team crest block
+    ctx.fillStyle = '#141312';
     ctx.fillRect(18, 22, 104, 116);
-    ctx.strokeStyle = '#D4AF37';
+    ctx.strokeStyle = '#FFB59F';
     ctx.lineWidth = 3;
     ctx.strokeRect(18, 22, 104, 116);
-    ctx.fillStyle = accentStr || '#F5C451';
-    ctx.font = '800 38px "JetBrains Mono", monospace';
+    ctx.fillStyle = accentStr || '#FFB59F';
+    ctx.font = '800 42px "Outfit", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(abbr, 70, 82);
     // Team name & Owner
     ctx.textAlign = 'left';
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 30px "Playfair Display", Georgia, serif';
-    ctx.fillText(String((team && team.name) || 'FRANCHISE').slice(0, 20), 140, 48);
-    ctx.fillStyle = 'rgba(255,255,255,0.78)';
-    ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(`OWNER: ${String((team && team.owner) || 'DESK').slice(0, 22).toUpperCase()}`, 140, 84);
+    ctx.font = '800 34px "Outfit", sans-serif';
+    ctx.fillText(String((team && team.name) || 'FRANCHISE').toUpperCase().slice(0, 20), 140, 48);
+    ctx.fillStyle = '#DFC0B7';
+    ctx.font = '600 18px "Public Sans", sans-serif';
+    ctx.fillText(`Owner: ${String((team && team.owner) || 'Desk').slice(0, 22)}`, 140, 82);
     // Purse meter bar
     const total = Math.max(1, Number((team && team.budget) || 1));
     const rem = Number(team && team.rem != null ? team.rem : total);
     const pct = Math.max(0, Math.min(1, rem / total));
-    ctx.fillStyle = '#040915';
+    ctx.fillStyle = '#141312';
     ctx.fillRect(140, 110, 210, 14);
-    ctx.fillStyle = accentStr || '#F5C451';
+    ctx.fillStyle = accentStr || '#FFB59F';
     ctx.fillRect(140, 110, Math.round(210 * pct), 14);
-    ctx.fillStyle = '#F5C451';
-    ctx.font = '700 19px "JetBrains Mono", monospace';
-    ctx.fillText((team && team.remFormatted) || '', 362, 122);
+    ctx.fillStyle = '#FFB59F';
+    ctx.font = '800 22px "Outfit", sans-serif';
+    ctx.fillText((team && team.remFormatted) || '', 362, 123);
     const tex = new THREE.CanvasTexture(cv);
     tex.needsUpdate = true;
     return tex;
@@ -1940,10 +1336,10 @@
       const words = String(t.name || 'TM').trim().split(/\s+/);
       const abbr = words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : String(t.name || 'TM').slice(0, 3).toUpperCase();
 
-      // Per-pod individual team-branded materials so each table illuminates cleanly in its franchise colors
-      const deskMat = new THREE.MeshLambertMaterial({ color: 0x071228, emissive: accentHex, emissiveIntensity: 0 });
-      const trimMat = new THREE.MeshLambertMaterial({ color: accentHex, emissive: accentHex, emissiveIntensity: 0.45 });
-      const focusRingMat = new THREE.MeshBasicMaterial({ color: 0xd4af37, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      // Per-pod individual team-branded materials in Matchday Broadcast tokens
+      const deskMat = new THREE.MeshLambertMaterial({ color: 0x1c1b1a, emissive: accentHex, emissiveIntensity: 0 });
+      const trimMat = new THREE.MeshLambertMaterial({ color: accentHex, emissive: accentHex, emissiveIntensity: 0.42 });
+      const focusRingMat = new THREE.MeshBasicMaterial({ color: 0xffb59f, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
       const focusRing = new THREE.Mesh(focusRingGeo, focusRingMat);
       focusRing.rotation.x = -Math.PI / 2;
       focusRing.position.set(0, 0.03, -0.05);
@@ -1967,11 +1363,18 @@
       deskBezel.position.set(0, 0.74, 0.39);
       root.add(deskBezel);
 
-      // Desk Tabletop Microphones & Laptops
+      // Desk Tabletop Microphones & Glowing Open Strategy Laptops
       [-0.4, 0.4].forEach(mx => {
         const micStem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.22, 5), micMat);
         micStem.position.set(mx, 0.92, 0.22);
         root.add(micStem);
+        const laptopBase = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.025, 0.22), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
+        laptopBase.position.set(mx, 0.84, 0.04);
+        root.add(laptopBase);
+        const laptopScr = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.018), new THREE.MeshBasicMaterial({ color: 0x1e3a8a }));
+        laptopScr.position.set(mx, 0.94, 0.14);
+        laptopScr.rotation.x = -0.25;
+        root.add(laptopScr);
       });
 
       // Illuminated Front Desk Fascia (Individual Team Branding, Owner, Live Budget Bar!)
@@ -1982,14 +1385,17 @@
 
       const plaqueTex = makeTeamBadgeTexture(THREE, abbr, accentStr, brand.bg);
 
-      // Team Owner NPC #1 (Paddle Holder) + NPC #2 (Franchise Strategist) seated in executive chairs
-      const skinTones = [0xebb888, 0xd89f72, 0xf2c8a2, 0xc7895e];
+      // Team Owner NPC #1 (Paddle Holder) + NPC #2 (Franchise Strategist) with varied human styles
+      const skinTones = [0xe8b48a, 0xcf9468, 0xf2c8a2, 0xb87a52, 0xdba074];
+      const hairTones = [0x141b24, 0x261d17, 0x1a1a22, 0x3b2820];
       const npc1 = build3DNpc(THREE, {
         suitColor: 0x0e3854,
         trimColor: accentHex,
         skinColor: skinTones[idx % skinTones.length],
-        hairColor: idx % 2 === 0 ? 0x141b24 : 0x262626,
-        glasses: idx % 2 === 1,
+        hairColor: hairTones[idx % hairTones.length],
+        hairStyle: idx % 3,
+        facialHair: idx % 2 === 0,
+        glasses: idx % 3 === 1,
         withChair: true,
         withPaddle: true,
         paddleTex: plaqueTex
@@ -2000,9 +1406,11 @@
 
       const npc2 = build3DNpc(THREE, {
         suitColor: 0x0b2c42,
-        trimColor: 0xffffff,
+        trimColor: 0xf8fafc,
         skinColor: skinTones[(idx + 2) % skinTones.length],
-        hairColor: 0x181c22,
+        hairColor: hairTones[(idx + 1) % hairTones.length],
+        hairStyle: (idx + 1) % 3,
+        facialHair: idx % 3 === 2,
         glasses: idx % 2 === 0,
         withChair: true,
         withPaddle: false
@@ -2045,71 +1453,88 @@
     ctx.scale(dpr, dpr);
     const o = opts || {};
     const mood = o.mood || 'idle';
-    const accent = mood === 'sold' ? '#FF7A2F' : (mood === 'unsold' ? '#EF4444' : (mood === 'enter' ? '#38BDF8' : '#10B981'));
-    ctx.fillStyle = '#051927';
+    const compact = w < 480;
+    const accent = mood === 'sold' ? '#FFB59F' : (mood === 'unsold' ? '#93000A' : (mood === 'enter' ? '#006EA5' : '#FFB59F'));
+    ctx.fillStyle = '#141312';
     ctx.fillRect(0, 0, w, h);
 
-    // Overhead volumetric spotlight cones
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = mood === 'unsold' ? 0.08 : 0.16;
-    ctx.beginPath(); ctx.moveTo(w * 0.22, 0); ctx.lineTo(w * 0.56, h * 0.68); ctx.lineTo(w * 0.44, h * 0.68); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(w * 0.78, 0); ctx.lineTo(w * 0.56, h * 0.68); ctx.lineTo(w * 0.44, h * 0.68); ctx.closePath(); ctx.fill();
-    ctx.globalAlpha = 1;
+    // Subtle Matchday Broadcast grid (#58423B)
+    ctx.strokeStyle = 'rgba(44, 61, 133, 0.36)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
-    // 3D Giant Screen Backdrop behind Auctioneer NPC
-    const sw = Math.min(380, w * 0.66);
-    const sh = Math.min(110, h * 0.36);
+    // Main LED Screen Backdrop behind Auctioneer
+    const sw = compact ? Math.max(240, w - 24) : Math.min(440, w * 0.68);
+    const sh = compact ? 92 : Math.min(118, h * 0.36);
     const sx = (w - sw) / 2;
-    const sy = 18;
-    ctx.fillStyle = '#082436';
+    const sy = compact ? 38 : 20;
+    ctx.fillStyle = '#1C1B1A';
     ctx.strokeStyle = accent;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2;
     ctx.fillRect(sx, sy, sw, sh);
     ctx.strokeRect(sx, sy, sw, sh);
-    ctx.fillStyle = '#FF7A2F';
+    ctx.fillStyle = '#2B2A28';
+    ctx.fillRect(sx, sy, sw, 24);
+    ctx.fillStyle = '#FFB59F';
     ctx.textAlign = 'center';
-    ctx.font = '700 10px "JetBrains Mono", monospace';
-    ctx.fillText((o.tournName || 'CRICFORGE AUCTION').toUpperCase(), w / 2, sy + 20);
+    ctx.font = compact ? '800 12px "Outfit", sans-serif' : '800 14px "Outfit", sans-serif';
+    ctx.fillText((o.tournName || 'CRICFORGE AUCTION').toUpperCase(), w / 2, sy + 16);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 20px "Playfair Display", serif';
-    ctx.fillText(o.playerName ? o.playerName : 'AUCTION FLOOR READY', w / 2, sy + 56);
+    ctx.font = compact ? '800 20px "Outfit", sans-serif' : '800 26px "Outfit", sans-serif';
+    ctx.fillText(o.playerName ? String(o.playerName).toUpperCase().slice(0, 22) : 'AUCTION ROOM STANDBY', w / 2, sy + (compact ? 52 : 60));
     if (o.bidStr) {
-      ctx.fillStyle = '#10B981';
-      ctx.font = '700 14px "JetBrains Mono", monospace';
-      ctx.fillText(`${o.bidStr}${o.leadTeam ? ' · ' + o.leadTeam : ''}`, w / 2, sy + 84);
+      ctx.fillStyle = mood === 'unsold' ? '#93000A' : '#FFB59F';
+      ctx.font = compact ? '800 18px "Outfit", sans-serif' : '800 22px "Outfit", sans-serif';
+      ctx.fillText(`${o.bidStr}${o.leadTeam ? ' · ' + String(o.leadTeam).toUpperCase() : ''}`, w / 2, sy + (compact ? 78 : 94));
     }
 
-    // Center Stepped Podium + Auctioneer NPC Silhouette
-    const px = w / 2, py = sy + sh + 52;
-    ctx.strokeStyle = '#FF7A2F';
+    // Center Podium + Human Auctioneer
+    const px = w / 2, py = sy + sh + (compact ? 30 : 48);
+    ctx.strokeStyle = '#FFB59F';
     ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(px, py + 12, 74, 16, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(px, py + 12, compact ? 54 : 74, 14, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#2B2A28';
+    ctx.beginPath(); ctx.roundRect(px - 15, py - 14, 30, 22, 2); ctx.fill();
     ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.moveTo(px - 5, py - 14); ctx.lineTo(px, py - 4); ctx.lineTo(px + 5, py - 14); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#E8B88A';
     ctx.beginPath(); ctx.arc(px, py - 24, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#0c344d';
-    ctx.fillRect(px - 14, py - 14, 28, 22);
-    ctx.fillStyle = '#082436'; ctx.strokeStyle = '#FF7A2F';
-    ctx.fillRect(px - 24, py - 2, 48, 16); ctx.strokeRect(px - 24, py - 2, 48, 16);
+    ctx.fillStyle = '#141312';
+    ctx.beginPath(); ctx.arc(px, py - 27, 9, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillRect(px - 4.5, py - 25, 2, 2); ctx.fillRect(px + 2.5, py - 25, 2, 2);
+    ctx.fillStyle = '#1C1B1A'; ctx.strokeStyle = '#FFB59F';
+    ctx.fillRect(px - 26, py - 2, 52, 16); ctx.strokeRect(px - 26, py - 2, 52, 16);
 
-    // Semicircle of Franchise Owner NPC Desks + Paddles
+    // Semicircle of Franchise Owner Desks + Raised Paddles
     const teams = (o.teams || []).slice(0, 8);
     const cnt = teams.length;
+    const skins = ['#E8B48A', '#CF9468', '#F2C8A2', '#B87A52'];
+    const deskW = cnt > 0 ? (compact ? Math.max(38, Math.floor((w - 28) / cnt) - 4) : 64) : 64;
+    const spread = compact ? (w / 2 - deskW / 2 - 10) : Math.min(w * 0.36, 260);
     for (let i = 0; i < cnt; i++) {
       const u = cnt === 1 ? 0 : (i / (cnt - 1)) * 2 - 1;
-      const dx = w / 2 + u * Math.min(w * 0.36, 260);
-      const dy = h - 38 + Math.abs(u) * -10;
+      const dx = w / 2 + u * spread;
+      const dy = h - 32 + Math.abs(u) * -8;
       const isLead = o.leadTeamId != null && String(teams[i].id) === String(o.leadTeamId);
-      ctx.fillStyle = '#0a293f';
-      ctx.strokeStyle = isLead ? '#10B981' : 'rgba(255,255,255,0.28)';
-      ctx.lineWidth = isLead ? 2 : 1;
-      ctx.fillRect(dx - 32, dy - 12, 64, 24);
-      ctx.strokeRect(dx - 32, dy - 12, 64, 24);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath(); ctx.arc(dx - 10, dy - 20, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(dx + 10, dy - 20, 5, 0, Math.PI * 2); ctx.fill();
+      const brand = TEAM_BRANDS[i % TEAM_BRANDS.length];
+      ctx.fillStyle = isLead ? '#2B2A28' : '#1C1B1A';
+      ctx.strokeStyle = isLead ? '#FFB59F' : brand.css;
+      ctx.lineWidth = isLead ? 2.5 : 1.5;
+      ctx.fillRect(dx - deskW / 2, dy - 12, deskW, 24);
+      ctx.strokeRect(dx - deskW / 2, dy - 12, deskW, 24);
+      [-8, 8].forEach((ox, oi) => {
+        ctx.fillStyle = '#2B2A28';
+        ctx.fillRect(dx + ox - 6, dy - 18, 12, 8);
+        ctx.fillStyle = skins[(i + oi) % skins.length];
+        ctx.beginPath(); ctx.arc(dx + ox, dy - 22, 4.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#141312';
+        ctx.beginPath(); ctx.arc(dx + ox, dy - 24, 4.8, Math.PI, Math.PI * 2); ctx.fill();
+      });
       if (isLead) {
-        ctx.fillStyle = mood === 'sold' ? '#FF7A2F' : '#10B981';
-        ctx.fillRect(dx + 18, dy - 42, 16, 16);
+        ctx.fillStyle = mood === 'sold' ? '#80D5CB' : '#FFB59F';
+        ctx.fillRect(dx + deskW / 2 - 16, dy - 42, 16, 17);
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.4; ctx.strokeRect(dx + deskW / 2 - 16, dy - 42, 16, 17);
       }
     }
     ctx.restore();
@@ -2128,10 +1553,15 @@
     const rect = canvas.getBoundingClientRect();
     const cw = Math.max(240, Math.round(rect.width));
     const ch = Math.max(180, Math.round(rect.height));
-    const dpr = Math.min(global.devicePixelRatio || 1, 1.5);
-    if (canvas.width !== Math.round(cw * dpr)) {
+    const isPhone = cw < 640;
+    const aspect = cw / ch;
+    const targetFov = aspect < 1.38 ? Math.min(72, Math.max(56, Math.round(56 + (1.38 - aspect) * 28))) : 56;
+    const dpr = Math.min(global.devicePixelRatio || 1, isPhone ? 1.25 : 1.5);
+    if (canvas.width !== Math.round(cw * dpr) || Math.abs(st.camera.fov - targetFov) > 0.5) {
+      st.renderer.setPixelRatio(dpr);
       st.renderer.setSize(cw, ch, false);
-      st.camera.aspect = cw / ch;
+      st.camera.fov = targetFov;
+      st.camera.aspect = aspect;
       st.camera.updateProjectionMatrix();
     }
 
@@ -2145,27 +1575,32 @@
     const leadId = st.opts && st.opts.leadTeamId != null ? String(st.opts.leadTeamId) : null;
     const activePod = leadId ? st.pods.find(p => String(p.id) === leadId) : null;
 
-    // Cinematic Camera Angle Presets & Smooth Exponential Transitions per Mood
+    // Cinematic Camera Angle Presets & Adaptive Mobile Framing per Mood
     st.camYaw += (st.targetYaw - st.camYaw) * (immediate ? 1 : 0.06);
     st.camPitch += (st.targetPitch - st.camPitch) * (immediate ? 1 : 0.06);
     const sway = immediate ? 0 : Math.sin(t * 0.34);
-    let tx = 0, ty = 4.1, tz = 15.1, lx = 0, ly = 2.8, lz = -3.4;
+    const mobPull = isPhone ? 1.85 : 0;
+    let tx = 0, ty = 4.1, tz = 15.1 + mobPull, lx = 0, ly = 2.8, lz = -3.4;
     if (mood === 'enter') {
-      tx = 0.35 + sway * 0.55; ty = 2.45; tz = 11.4;
+      tx = 0.35 + sway * 0.55; ty = 2.55; tz = 11.4 + mobPull * 0.85;
       lx = 0; ly = 3.35; lz = -5.1;
     } else if (mood === 'bid') {
       const bias = activePod ? activePod.x : sway * 1.4;
       const biasZ = activePod ? activePod.z : 5.2;
-      tx = -bias * 0.52 + sway * 0.32; ty = 3.35; tz = Math.max(12.2, biasZ + 7.1);
-      lx = bias * 0.58; ly = 2.05; lz = biasZ * 0.34 - 1.05;
+      tx = isPhone ? (-bias * 0.16 + sway * 0.22) : (-bias * 0.52 + sway * 0.32);
+      ty = isPhone ? 3.7 : 3.35;
+      tz = Math.max(12.2 + mobPull * 0.9, biasZ + (isPhone ? 8.3 : 7.1));
+      lx = bias * (isPhone ? 0.48 : 0.58);
+      ly = isPhone ? 2.25 : 2.05;
+      lz = biasZ * 0.34 - 1.05;
     } else if (mood === 'sold') {
-      tx = sway * 3.1; ty = 4.35; tz = 13.3;
-      lx = activePod ? activePod.x * 0.22 : 0; ly = 2.95; lz = -3.4;
+      tx = sway * (isPhone ? 1.8 : 3.1); ty = 4.35; tz = 13.3 + mobPull;
+      lx = activePod ? activePod.x * 0.28 : 0; ly = 2.95; lz = -3.4;
     } else if (mood === 'unsold') {
-      tx = sway * 0.45; ty = 4.55; tz = 15.8;
+      tx = sway * 0.45; ty = 4.55; tz = 15.8 + mobPull;
       lx = 0; ly = 3.1; lz = -4.5;
     } else {
-      tx = sway * 1.65; ty = 4.15; tz = 15.2;
+      tx = sway * (isPhone ? 1.05 : 1.65); ty = 4.15; tz = 15.2 + mobPull;
       lx = 0; ly = 2.75; lz = -3.2;
     }
     if (!st.camPosCur) st.camPosCur = new global.THREE.Vector3(tx, ty, tz);
@@ -2227,21 +1662,49 @@
       st.spotDecalMat.opacity += (spotOp - st.spotDecalMat.opacity) * cLerp;
     }
 
-    // Subtle InstancedMesh Background Audience Sway (1 draw call)
+    // Organic Multi-Part Human Audience Sway & Applause (3 lightweight InstancedMesh calls)
     if (st.crowdMesh && st.crowdMeta.length && !immediate) {
       const dummy = st.crowdDummy;
       const excitement = mood === 'sold' ? 0.14 : (mood === 'bid' ? 0.06 : 0.025);
       const speed = mood === 'sold' ? 6.5 : 2.2;
       for (let i = 0; i < st.crowdMeta.length; i++) {
         const m = st.crowdMeta[i];
-        const bob = Math.sin(t * speed + m.phase) * excitement;
-        dummy.position.set(m.x, m.y + Math.max(0, bob), m.z);
+        const bob = Math.max(0, Math.sin(t * speed + m.phase) * excitement);
+        dummy.position.set(m.x, m.y + bob, m.z);
         dummy.rotation.y = m.ry;
-        dummy.scale.set(1.0, 1.35, 0.72);
+        dummy.scale.set(1.22, 1.02, 0.65);
         dummy.updateMatrix();
         st.crowdMesh.setMatrixAt(i, dummy.matrix);
+
+        if (st.crowdHeadMesh) {
+          dummy.position.set(m.x, m.y + 0.31 + bob, m.z);
+          dummy.rotation.y = m.ry;
+          dummy.scale.set(0.95, 1.08, 0.95);
+          dummy.updateMatrix();
+          st.crowdHeadMesh.setMatrixAt(i, dummy.matrix);
+        }
+        if (st.crowdHairMesh) {
+          dummy.position.set(m.x, m.y + 0.345 + bob, m.z);
+          dummy.rotation.y = m.ry;
+          dummy.scale.set(1.02, 0.72, 1.02);
+          dummy.updateMatrix();
+          st.crowdHairMesh.setMatrixAt(i, dummy.matrix);
+        }
       }
       st.crowdMesh.instanceMatrix.needsUpdate = true;
+      if (st.crowdHeadMesh) st.crowdHeadMesh.instanceMatrix.needsUpdate = true;
+      if (st.crowdHairMesh) st.crowdHairMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // Animate Stage Auction Clerks / Spotters
+    if (st.stageClerks && st.stageClerks.length) {
+      st.stageClerks.forEach((ck, ci) => {
+        ck.headPivot.rotation.y = activePod
+          ? Math.atan2(activePod.x - (ci === 0 ? -2.35 : 2.35), 4.5) * 0.55
+          : (immediate ? 0 : Math.sin(t * 0.7 + ci * 1.4) * 0.25);
+        ck.armL.rotation.x = -0.55 + (immediate ? 0 : Math.sin(t * 2.4 + ci) * 0.08);
+        ck.armR.rotation.x = -0.55 + (immediate ? 0 : Math.cos(t * 2.2 + ci) * 0.08);
+      });
     }
 
     // Animate Auctioneer NPC
@@ -2278,7 +1741,7 @@
       pod.npc1.group.position.y = 0.46 + (mood === 'sold' && isLead && !immediate ? Math.abs(Math.sin(t * 7)) * 0.14 : 0);
       pod.npc1.headPivot.rotation.y = immediate ? 0 : Math.sin(t * 0.9 + pod.phase) * 0.16;
       pod.npc2.headPivot.rotation.y = immediate ? 0 : Math.cos(t * 0.8 + pod.phase) * 0.14;
-      const hiHex = mood === 'sold' ? 0xf5c451 : (pod.brandHex || 0xd4af37);
+      const hiHex = mood === 'sold' ? 0xffb59f : (pod.brandHex || 0xffb59f);
       if (pod.deskMat) {
         if (isLead) pod.deskMat.emissive.setHex(hiHex);
         const targetDeskEm = isLead ? (immediate ? 0.55 : 0.48 + Math.sin(t * 7) * 0.12) : 0;
@@ -2287,7 +1750,7 @@
       if (isLead) pod.trimMat.emissive.setHex(hiHex);
       pod.trimMat.emissiveIntensity = isLead ? (immediate ? 1.55 : 1.45 + Math.sin(t * 8) * 0.3) : 0.34;
       if (pod.focusRingMat) {
-        pod.focusRingMat.color.setHex(0xf5c451);
+        pod.focusRingMat.color.setHex(0xffb59f);
         const targetRingOp = isLead ? (immediate ? 0.88 : 0.72 + Math.sin(t * 8) * 0.2) : 0;
         pod.focusRingMat.opacity += (targetRingOp - pod.focusRingMat.opacity) * paddleEase;
       }
@@ -2297,8 +1760,8 @@
         pod.podBeamMat.opacity += (targetBeamOp - pod.podBeamMat.opacity) * paddleEase;
       }
       if (pod.npc1.paddleHaloMat) {
-        pod.npc1.paddleHaloMat.color.setHex(0xf5c451);
-        pod.npc1.paddleHaloMat.emissive.setHex(0xf5c451);
+        pod.npc1.paddleHaloMat.color.setHex(0xffb59f);
+        pod.npc1.paddleHaloMat.emissive.setHex(0xffb59f);
         pod.npc1.paddleHaloMat.emissiveIntensity = isLead ? (immediate ? 1.65 : 1.55 + Math.sin(t * 8) * 0.35) : 0.32;
       }
     });
@@ -2361,24 +1824,24 @@
       if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x050b18);
-      scene.fog = new THREE.FogExp2(0x050b18, 0.015);
+      scene.background = new THREE.Color(0x141312);
+      scene.fog = new THREE.FogExp2(0x141312, 0.015);
 
       const camera = new THREE.PerspectiveCamera(56, Math.max(1, (rect.width || 800) / (rect.height || 360)), 0.1, 110);
       camera.position.set(0, 4.15, 15.2);
       camera.lookAt(0, 2.75, -3.2);
 
-      // Lightweight Two-Light Rig + Baked Blue/Purple Floor Pools
-      const hemiLight = new THREE.HemisphereLight(0x8b5cf6, 0x050b18, 0.96);
+      // Lightweight Two-Light Rig in Matchday Broadcast Navy + Info Blue
+      const hemiLight = new THREE.HemisphereLight(0x007068, 0x141312, 0.96);
       scene.add(hemiLight);
-      const dirLight = new THREE.DirectionalLight(0xeef2ff, 1.15);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
       dirLight.position.set(3, 14, 7);
       scene.add(dirLight);
 
-      // Moving Baked Floor Spotlight Decal Pool tracking active bid / showcase
+      // Moving Floor Spotlight Decal tracking active bid / showcase
       const spotDecalMat = new THREE.MeshBasicMaterial({
         map: makeSpotPoolTexture(THREE),
-        color: 0x6366f1,
+        color: 0x007068,
         transparent: true,
         opacity: 0.42,
         blending: THREE.AdditiveBlending,
@@ -2389,12 +1852,12 @@
       spotDecal.position.set(0, 0.025, -1.6);
       scene.add(spotDecal);
 
-      // Overhead Moving Volumetric Blue & Purple LED Spotlight Cones
+      // Overhead Moving Spotlight Cones (Broadcast Info Blue & Action Yellow)
       const coneGeo = new THREE.ConeGeometry(2.3, 14.5, 16, 1, true);
       coneGeo.translate(0, -7.25, 0);
       coneGeo.rotateX(Math.PI / 2);
-      const beamLeftMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-      const beamRightMat = new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      const beamLeftMat = new THREE.MeshBasicMaterial({ color: 0x007068, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      const beamRightMat = new THREE.MeshBasicMaterial({ color: 0xffb59f, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
       const beamGroupL = new THREE.Group();
       beamGroupL.position.set(-6.4, 7.4, -1.4);
       beamGroupL.add(new THREE.Mesh(coneGeo, beamLeftMat));
@@ -2415,11 +1878,11 @@
       floor.position.y = 0;
       scene.add(floor);
 
-      // Left & Right Deep Navy Auditorium Walls + Mezzanine VIP Boxes + Blue/Purple LED Pillars
-      const wallMat = new THREE.MeshLambertMaterial({ color: 0x060f22 });
-      const blueLedMat = new THREE.MeshLambertMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.55 });
-      const purpleLedMat = new THREE.MeshLambertMaterial({ color: 0x8b5cf6, emissive: 0x8b5cf6, emissiveIntensity: 0.55 });
-      const goldRibbonMat = new THREE.MeshLambertMaterial({ color: 0xd4af37, emissive: 0xd4af37, emissiveIntensity: 0.52 });
+      // Left & Right Deep Navy Auditorium Walls + Mezzanine Boxes (#1C1B1A + #006EA5 + #FFB59F)
+      const wallMat = new THREE.MeshLambertMaterial({ color: 0x1c1b1a });
+      const blueLedMat = new THREE.MeshLambertMaterial({ color: 0x007068, emissive: 0x007068, emissiveIntensity: 0.5 });
+      const purpleLedMat = new THREE.MeshLambertMaterial({ color: 0x58423b, emissive: 0x58423b, emissiveIntensity: 0.45 });
+      const goldRibbonMat = new THREE.MeshLambertMaterial({ color: 0xffb59f, emissive: 0xffb59f, emissiveIntensity: 0.48 });
       [-15.2, 15.2].forEach(wx => {
         const wall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 11.5, 36), wallMat);
         wall.position.set(wx, 5.75, 1);
@@ -2440,17 +1903,17 @@
       });
 
       // Architectural Auditorium Overhead Ceiling Truss Deck + Acoustic Roof Beams
-      const darkBeamMat = new THREE.MeshLambertMaterial({ color: 0x071124 });
+      const darkBeamMat = new THREE.MeshLambertMaterial({ color: 0x1c1b1a });
       for (let bz = -7; bz <= 10; bz += 3.4) {
         const roofBeam = new THREE.Mesh(new THREE.BoxGeometry(31, 0.35, 0.45), darkBeamMat);
         roofBeam.position.set(0, 10.6, bz);
         scene.add(roofBeam);
       }
 
-      // Twin Suspended Concentric Metallic Gold & Purple Halo Chandeliers Above Center Stage
+      // Twin Suspended Concentric Matchday Yellow & Blue Halo Rings Above Center Stage
       const haloRing1 = new THREE.Mesh(
         new THREE.TorusGeometry(4.4, 0.14, 8, 40),
-        new THREE.MeshLambertMaterial({ color: 0xf5c451, emissive: 0xd4af37, emissiveIntensity: 0.65 })
+        new THREE.MeshLambertMaterial({ color: 0xffb59f, emissive: 0xffb59f, emissiveIntensity: 0.55 })
       );
       haloRing1.rotation.x = Math.PI / 2 - 0.16;
       haloRing1.position.set(0, 8.5, -1.6);
@@ -2458,17 +1921,17 @@
 
       const haloRing2 = new THREE.Mesh(
         new THREE.TorusGeometry(3.2, 0.11, 8, 36),
-        new THREE.MeshLambertMaterial({ color: 0xa855f7, emissive: 0x8b5cf6, emissiveIntensity: 0.72 })
+        new THREE.MeshLambertMaterial({ color: 0x007068, emissive: 0x007068, emissiveIntensity: 0.62 })
       );
       haloRing2.rotation.x = Math.PI / 2 + 0.12;
       haloRing2.position.set(0, 8.9, -1.6);
       scene.add(haloRing2);
 
-      // Illuminated Central Navy Runway Carpet + Blue/Purple LED Strips & Metallic Gold Stanchions
-      const runway = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.025, 15.5), new THREE.MeshLambertMaterial({ color: 0x091630 }));
+      // Illuminated Central Navy Runway Carpet + Broadcast Blue & Yellow Trim
+      const runway = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.025, 15.5), new THREE.MeshLambertMaterial({ color: 0x2b2a28 }));
       runway.position.set(0, 0.015, 6.0); scene.add(runway);
-      const railGlowMat = new THREE.MeshLambertMaterial({ color: 0x8b5cf6, emissive: 0x3b82f6, emissiveIntensity: 0.6 });
-      const railMetalMat = new THREE.MeshLambertMaterial({ color: 0xd4af37 });
+      const railGlowMat = new THREE.MeshLambertMaterial({ color: 0x007068, emissive: 0x007068, emissiveIntensity: 0.55 });
+      const railMetalMat = new THREE.MeshLambertMaterial({ color: 0xffb59f });
       [-1.65, 1.65].forEach(rx => {
         const edge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.035, 15.5), railGlowMat);
         edge.position.set(rx, 0.025, 6.0); scene.add(edge);
@@ -2480,14 +1943,20 @@
         }
       });
 
-      // Single-Draw-Call InstancedMesh Background Audience (96 animated balcony & side bleachers fans)
+      // Instanced Human Audience in Balconies & Side Wings (96 suited spectators with human heads & hair)
       const crowdCount = 96;
-      const crowdGeo = new THREE.CylinderGeometry(0.14, 0.24, 0.56, 6);
+      const crowdGeo = new THREE.CylinderGeometry(0.18, 0.15, 0.44, 8);
       const crowdMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
       const crowdMesh = new THREE.InstancedMesh(crowdGeo, crowdMat, crowdCount);
+      const headGeo = new THREE.SphereGeometry(0.105, 10, 8);
+      const crowdHeadMesh = new THREE.InstancedMesh(headGeo, new THREE.MeshLambertMaterial({ color: 0xffffff }), crowdCount);
+      const hairGeo = new THREE.SphereGeometry(0.112, 10, 8);
+      const crowdHairMesh = new THREE.InstancedMesh(hairGeo, new THREE.MeshLambertMaterial({ color: 0xffffff }), crowdCount);
       const crowdDummy = new THREE.Object3D();
       const crowdMeta = [];
-      const palette = [0x3b82f6, 0x8b5cf6, 0xd4af37, 0xe2e8f0];
+      const suitPalette = [0x1e3a8a, 0x334155, 0x4c1d95, 0x0f172a, 0x1d4ed8, 0x64748b];
+      const skinPalette = [0xe8b48a, 0xcf9468, 0xf2c8a2, 0xb87a52, 0x9c6443];
+      const hairPalette = [0x111827, 0x261d17, 0x1f2937, 0x4b5563];
       const cTmp = new THREE.Color();
       for (let i = 0; i < crowdCount; i++) {
         const zone = i % 3;
@@ -2517,22 +1986,45 @@
         const ry = Math.atan2(-cx, -2.0 - cz);
         crowdDummy.position.set(cx, cy, cz);
         crowdDummy.rotation.y = ry;
-        crowdDummy.scale.set(1.0, 1.35, 0.72);
+        crowdDummy.scale.set(1.22, 1.02, 0.65);
         crowdDummy.updateMatrix();
         crowdMesh.setMatrixAt(i, crowdDummy.matrix);
-        cTmp.setHex(palette[i % palette.length]);
+        cTmp.setHex(suitPalette[i % suitPalette.length]);
         if (crowdMesh.setColorAt) crowdMesh.setColorAt(i, cTmp);
+
+        crowdDummy.position.set(cx, cy + 0.31, cz);
+        crowdDummy.rotation.y = ry;
+        crowdDummy.scale.set(0.95, 1.08, 0.95);
+        crowdDummy.updateMatrix();
+        crowdHeadMesh.setMatrixAt(i, crowdDummy.matrix);
+        cTmp.setHex(skinPalette[i % skinPalette.length]);
+        if (crowdHeadMesh.setColorAt) crowdHeadMesh.setColorAt(i, cTmp);
+
+        crowdDummy.position.set(cx, cy + 0.345, cz);
+        crowdDummy.rotation.y = ry;
+        crowdDummy.scale.set(1.02, 0.72, 1.02);
+        crowdDummy.updateMatrix();
+        crowdHairMesh.setMatrixAt(i, crowdDummy.matrix);
+        cTmp.setHex(hairPalette[i % hairPalette.length]);
+        if (crowdHairMesh.setColorAt) crowdHairMesh.setColorAt(i, cTmp);
+
         crowdMeta.push({ x: cx, y: cy, z: cz, ry, phase: i * 0.47 });
       }
       crowdMesh.instanceMatrix.needsUpdate = true;
+      crowdHeadMesh.instanceMatrix.needsUpdate = true;
+      crowdHairMesh.instanceMatrix.needsUpdate = true;
       if (crowdMesh.instanceColor) crowdMesh.instanceColor.needsUpdate = true;
+      if (crowdHeadMesh.instanceColor) crowdHeadMesh.instanceColor.needsUpdate = true;
+      if (crowdHairMesh.instanceColor) crowdHairMesh.instanceColor.needsUpdate = true;
       scene.add(crowdMesh);
+      scene.add(crowdHeadMesh);
+      scene.add(crowdHairMesh);
 
-      // Angular IPL Chevron Deep Navy Stage with Alternate Blue & Purple LED + Metallic Gold Top Trim
-      const stepMat = new THREE.MeshLambertMaterial({ color: 0x081326 });
-      const podiumRingMat = new THREE.MeshLambertMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.5, side: THREE.DoubleSide });
-      const purpleLipMat = new THREE.MeshLambertMaterial({ color: 0x8b5cf6, emissive: 0x8b5cf6, emissiveIntensity: 0.52, side: THREE.DoubleSide });
-      const goldLipMat = new THREE.MeshLambertMaterial({ color: 0xd4af37, emissive: 0xf5c451, emissiveIntensity: 0.52, side: THREE.DoubleSide });
+      // Angular Broadcast Deep Navy Stage (#1C1B1A) with #006EA5, #58423B & #FFB59F Top Trim
+      const stepMat = new THREE.MeshLambertMaterial({ color: 0x1c1b1a });
+      const podiumRingMat = new THREE.MeshLambertMaterial({ color: 0x007068, emissive: 0x007068, emissiveIntensity: 0.48, side: THREE.DoubleSide });
+      const purpleLipMat = new THREE.MeshLambertMaterial({ color: 0x58423b, emissive: 0x58423b, emissiveIntensity: 0.42, side: THREE.DoubleSide });
+      const goldLipMat = new THREE.MeshLambertMaterial({ color: 0xffb59f, emissive: 0xffb59f, emissiveIntensity: 0.5, side: THREE.DoubleSide });
       [
         { d: 8.6, h: 0.24, y: 0.12, z: -2.6 },
         { d: 7.2, h: 0.24, y: 0.36, z: -2.75 },
@@ -2554,20 +2046,38 @@
         scene.add(strip);
       });
 
-      // Elevated Central Stage Auctioneer Console Desk (Deep Navy + Metallic Gold)
-      const aucDesk = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.74, 0.84), new THREE.MeshLambertMaterial({ color: 0x0a1733 }));
+      // Elevated Central Stage Auctioneer Console Desk (#2B2A28 + #FFB59F)
+      const aucDesk = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.74, 0.84), new THREE.MeshLambertMaterial({ color: 0x2b2a28 }));
       aucDesk.position.set(0, 1.35, -1.9); scene.add(aucDesk);
       const aucTrim = new THREE.Mesh(new THREE.BoxGeometry(2.88, 0.09, 0.88), goldRibbonMat);
       aucTrim.position.set(0, 1.7, -1.9); scene.add(aucTrim);
       const aucBaseTrim = new THREE.Mesh(new THREE.BoxGeometry(2.88, 0.08, 0.88), purpleLipMat);
       aucBaseTrim.position.set(0, 1.02, -1.9); scene.add(aucBaseTrim);
 
-      [-2.35, 2.35].forEach(sx => {
-        const sideLectern = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.74, 0.6), stepMat);
+      // Flanking Stage Lecterns Staffed with Live Human Bid Spotters & Tally Clerks
+      const stageClerks = [];
+      [-2.35, 2.35].forEach((sx, si) => {
+        const sideLectern = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.74, 0.6), stepMat);
         sideLectern.position.set(sx, 1.35, -2.15); scene.add(sideLectern);
-        const sTrim = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.06, 0.62), podiumRingMat);
+        const sTrim = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.06, 0.62), podiumRingMat);
         sTrim.position.set(sx, 1.7, -2.15); scene.add(sTrim);
+        const clerk = build3DNpc(THREE, {
+          suitColor: 0x1c1b1a,
+          trimColor: si === 0 ? 0x007068 : 0xffb59f,
+          skinColor: si === 0 ? 0xd89f72 : 0xf2c8a2,
+          hairColor: 0x1a1e28,
+          hairStyle: si + 1,
+          glasses: si === 1
+        });
+        clerk.group.position.set(sx, 1.44, -2.6);
+        clerk.group.scale.setScalar(1.36);
+        scene.add(clerk.group);
+        stageClerks.push(clerk);
       });
+
+      // Auctioneer Wooden Gavel Sound-Block & Table Mic on Center Podium
+      const gavelBlock = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.06, 12), new THREE.MeshLambertMaterial({ color: 0xb45309 }));
+      gavelBlock.position.set(0.38, 1.77, -1.72); scene.add(gavelBlock);
 
       // Towering Vertical Illuminated Pylon Towers Flanking Curved Stage LED Wall
       [-7.75, 7.75].forEach(px => {
@@ -2577,21 +2087,23 @@
         pyTrim.position.set(px, 4.3, -4.55); scene.add(pyTrim);
       });
 
-      // Articulated Broadcast-Grade Auctioneer NPC Behind Console (Deep Navy Tux + Metallic Gold Tie/Trim)
+      // Articulated Human Auctioneer Behind Console (Deep Navy Tux + Gold Tie + Real Face)
       const auctioneer = build3DNpc(THREE, {
-        suitColor: 0x0b1a38,
-        trimColor: 0xd4af37,
+        suitColor: 0x1c1b1a,
+        trimColor: 0xffb59f,
         skinColor: 0xebb888,
         hairColor: 0x161d26,
+        hairStyle: 1,
+        facialHair: true,
         glasses: false,
         withGavel: true
       });
-      auctioneer.group.position.set(0, 1.48, -2.55);
-      auctioneer.group.scale.setScalar(1.54);
+      auctioneer.group.position.set(0, 1.48, -2.52);
+      auctioneer.group.scale.setScalar(1.56);
       scene.add(auctioneer.group);
 
-      // Cathedral Portal Stage Rib Arch Framing Main Jumbotron (Blue & Purple LED)
-      const archMat = new THREE.MeshLambertMaterial({ color: 0x8b5cf6, emissive: 0x3b82f6, emissiveIntensity: 0.48 });
+      // Portal Stage Rib Arch Framing Main Jumbotron (#006EA5 & #58423B)
+      const archMat = new THREE.MeshLambertMaterial({ color: 0x58423b, emissive: 0x007068, emissiveIntensity: 0.45 });
       [
         { r: 9.8, z: -5.8, y: 1.5 },
         { r: 11.2, z: -1.2, y: 1.5 }
@@ -2601,12 +2113,12 @@
         scene.add(rib);
       });
 
-      // ENORMOUS CURVED Concave Center LED Jumbotron Screen + Metallic Gold Bezel
+      // Curved Center LED Jumbotron Screen + Matchday Bezel
       const screenCanvas = document.createElement('canvas');
       screenCanvas.width = 1280; screenCanvas.height = 540;
       const screenCtx = screenCanvas.getContext('2d');
       const screenTex = new THREE.CanvasTexture(screenCanvas);
-      const screenBorderMat = new THREE.MeshLambertMaterial({ color: 0xd4af37, emissive: 0x3b82f6, emissiveIntensity: 0.45 });
+      const screenBorderMat = new THREE.MeshLambertMaterial({ color: 0xffb59f, emissive: 0x007068, emissiveIntensity: 0.42 });
 
       const bendConcave = (geo, halfW, depth) => {
         const pos = geo.attributes.position;
@@ -2698,15 +2210,19 @@
       st.beamGroupR = beamGroupR;
       st.screenPlane = screenPlane;
       st.crowdMesh = crowdMesh;
+      st.crowdHeadMesh = crowdHeadMesh;
+      st.crowdHairMesh = crowdHairMesh;
       st.crowdMeta = crowdMeta;
       st.crowdDummy = crowdDummy;
+      st.stageClerks = stageClerks;
       st.auctioneer = auctioneer;
       st.sparkParticles = sparkParticles;
       st.sparkVel = sparkVel;
 
       updateArenaBackdropTexture(st.opts);
       rebuild3DOwnerPods(THREE, (st.opts && st.opts.teams) || []);
-    } catch {
+    } catch (err3d) {
+      _arena3d.lastErr = String(err3d && (err3d.stack || err3d.message || err3d));
       st.fallback2d = true;
       render2DFallbackArena(canvas, st.opts);
     }
@@ -2770,6 +2286,7 @@
       screenBend = +(maxZ - minZ).toFixed(2);
     }
     return {
+      lastErr: _arena3d.lastErr || '',
       fallback2d: !!st.fallback2d,
       podsCount: st.pods.length,
       crowdCount: st.crowdMesh ? st.crowdMesh.count : 0,
@@ -2797,26 +2314,28 @@
   }
 
   function boot() {
-    ensureGrain();
-    ensureCursorOrb();
-    ensureScrollChoreography();
-    setMatchdayEnv(document.body.dataset.cfEnv || 'powerplay');
+    const isAuthOrReg = /\/?(login|register)\.html$/i.test(global.location.pathname || '');
+    if (!isAuthOrReg) {
+      ensureGrain();
+      ensureCursorOrb();
+      ensureScrollChoreography();
+      setMatchdayEnv(document.body.dataset.cfEnv || 'powerplay');
+      initAuctionBidCounterObserver();
+      initCricketShortcuts();
+      initGsapChoreography();
+    }
     bindInteractiveSurfaces(document);
     initScrollReveals(document);
-    initCricketBall3D();
-    initWagonWheelRadar();
-    initOverSpineNav();
-    initLiveTelemetryStream();
-    initAuctionBidCounterObserver();
-    initCricketShortcuts();
     bindGlobalEscape();
-    initGsapChoreography();
 
     if (document.querySelector('.cf-mobile-dock')) document.body.classList.add('cf-has-dock');
     document.querySelectorAll('#mainNav').forEach((el) => registerGlide(el, 'nav'));
     document.querySelectorAll('.role-tabs, .mode-switch, .tabtab').forEach((el) => registerGlide(el, 'sub'));
     global.addEventListener('resize', () => requestAnimationFrame(refreshAllGlides), { passive: true });
-    global.addEventListener('load', () => { initGsapChoreography(); }, { once: true });
+    global.addEventListener('load', () => { initGsapChoreography(); refreshAllGlides(); }, { once: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => requestAnimationFrame(refreshAllGlides));
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -2826,6 +2345,7 @@
   }
 
   global.CricForgeUI = {
+    TEAM_BRANDS,
     refreshGlides: refreshAllGlides,
     registerGlide,
     bindSurfaces: bindInteractiveSurfaces,
@@ -2841,6 +2361,8 @@
     getAuction3DMetrics,
     toggleShortcuts,
     emptyState: emptyStateHtml,
+    confirm: cfConfirm,
+    copyPrompt: cfCopyPrompt,
     mountCmd: (fn) => CmdPalette.mount(fn),
     openCmd: () => CmdPalette.open(),
     closeCmd: () => CmdPalette.close()

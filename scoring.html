@@ -1,613 +1,3149 @@
+<!-- scoring.html -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CricForge — Live Match Center &amp; Umpire Scorer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="cricforge-ui.css">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Syne:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cricforge-ui.css">
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg: #082436;
-    --surface: #082436;
-    --surface2: #082436;
-    --ink: #FFFFFF;
-    --border: rgba(255, 255, 255, 0.18);
-    --border2: rgba(255, 255, 255, 0.32);
-    --m-accent: #FFFFFF;
-    --m-accent2: #FFFFFF;
-    --f-accent: #FFFFFF;
-    --f-accent2: #FFFFFF;
-    --accent: var(--m-accent);
-    --accent2: var(--m-accent2);
-    --gold: #FFFFFF;
-    --gold-hi: #10B981;
-    --lime: #FF7A2F;
-    --platinum: #FFFFFF;
-    --green: #10B981;
-    --red: #FF7A2F;
-    --text: #FFFFFF;
-    --muted: rgba(255, 255, 255, 0.70);
-    --shadow-card: none;
-    --shadow-btn: none;
-    --radius: 10px;
-    --radius-lg: 16px;
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  }
-  ::selection { background: #082436; color: #FFFFFF; }
-  input, textarea, select { caret-color: #10B981; }
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: #082436; }
-  ::-webkit-scrollbar-thumb { background: #082436; border-radius: 999px; }
-  ::-webkit-scrollbar-thumb:hover { background: #082436; }
-  :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
-
-  html, body { width: 100%; max-width: 100%; overflow-x: clip; }
-  body {
-    background: var(--bg);
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    color: var(--text);
-    min-height: 100vh;
-    display: flex; flex-direction: column;
-    -webkit-font-smoothing: antialiased;
-  }
-  .bg-grid {
-    position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background: #082436;
-  }
-  .bg-glow { position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: opacity 350ms ease; }
-  .bg-glow.male {
-    background: #082436;
-  }
-
-
-  /* Unified Top Header */
-  .gender-bar {
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-    padding: 0.72rem 1.25rem; border-bottom: 1px solid var(--border);
-    width: 100%; max-width: 100%;
-  }
-  .gb-left, .gb-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .brand-mark-sm {
-    width: 30px; height: 30px; border-radius: 8px;
-    background: var(--surface2); border: 1px solid var(--border2);
-    display: inline-flex; align-items: center; justify-content: center;
-    color: var(--gold-hi); flex-shrink: 0;
-  }
-  .topbar-brand {
-    display: inline-flex; align-items: baseline; gap: 8px;
-    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.12rem;
-    letter-spacing: -0.02em; color: var(--platinum);
-  }
-  .brand-div {
-    font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.72rem; font-weight: 600;
-    letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
-    padding-left: 8px; border-left: 1px solid var(--border);
-  }
-
-
-
-  .viewer-badge, .admin-badge {
-    padding: 3px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
-    letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--border); white-space: nowrap;
-  }
-  .viewer-badge { background: var(--surface); color: var(--muted); }
-  .admin-badge.male { background: #082436; color: var(--gold-hi); border-color: var(--border2); }
-
-  .topbar {
-    background: #082436;
-    border-bottom: 1px solid var(--border2);
-    padding: 0.38rem 1.25rem; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
-    width: 100%; max-width: 100%; font-size: 11.5px; color: var(--gold-hi);
-  }
-  .topbar.viewer-collapsed { display: none; }
-
-  .nav {
-    display: flex; gap: 5px; padding: 0.5rem 1.25rem; border-bottom: 1px solid var(--border);
-    overflow-x: auto; scrollbar-width: none; width: 100%; max-width: 100%; min-width: 0;
-  }
-  .nav::-webkit-scrollbar { display: none; }
-  .nav button {
-    padding: 6px 14px; border-radius: 8px; border: 1px solid transparent; background: transparent;
-    cursor: pointer; font-size: 12.5px; font-family: inherit; font-weight: 600; min-height: 36px;
-    color: var(--muted); white-space: nowrap; flex-shrink: 0;
-    transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-  }
-  .nav button:hover:not(.active) { color: var(--platinum); background: var(--surface); }
-  .nav button.active.male {
-    background: var(--surface2); color: var(--gold-hi); border-color: var(--border2);
-  }
-
-  /* Buttons & Cards (Strictly #082436, #FFFFFF, #10B981 — zero glassmorphism) */
-  .btn {
-    padding: 7px 13px; border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, 0.34);
-    background: #082436; cursor: pointer; font-size: 12px; font-family: inherit;
-    color: #FFFFFF; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 36px;
-    transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  }
-  .btn:hover { border-color: #10B981; color: #10B981; background: #082436; }
-  .btn:disabled { opacity: .4; cursor: not-allowed; }
-  .btn-p, .btn-gold {
-    background: #FFFFFF; border-color: #FFFFFF; color: #082436 !important; font-weight: 700;
-  }
-  .btn-p:hover, .btn-gold:hover { background: #FFFFFF; border-color: #10B981; color: #082436 !important; box-shadow: none; }
-  .btn-s { background: #10B981; border-color: #10B981; color: #082436 !important; font-weight: 700; }
-  .btn-s:hover { background: #10B981; border-color: #FFFFFF; color: #082436 !important; }
-  .btn-d { background: #082436; border-color: rgba(255, 255, 255, 0.5); color: #FFFFFF; }
-  .btn-d:hover { background: #082436; border-color: #10B981; color: #10B981; }
-
-  .app { max-width: 1180px; margin: 0 auto; padding: 1.6rem 1.25rem 4rem; position: relative; z-index: 2; width: 100%; flex: 1; min-width: 0; }
-  .page { display: none; min-width: 0; }
-  .page.active { display: block; animation: fadeIn 220ms var(--ease-out); }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-
-  .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
-    padding: 1.25rem 1.35rem; box-shadow: var(--shadow-card); margin-bottom: 1rem;
-  }
-  .ed-title {
-    display: flex; align-items: center; gap: 10px;
-    font-family: 'Syne', sans-serif; font-weight: 700;
-    font-size: 1.2rem; color: var(--platinum); letter-spacing: -0.02em; margin-bottom: 14px;
-    padding-bottom: 0.55rem; border-bottom: 1px solid var(--border);
-  }
-
-  .badge {
-    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px;
-    font-weight: 600; border: 1px solid var(--border); white-space: nowrap;
-  }
-  .b-league { background: #082436; color: #FFFFFF; border-color: rgba(255, 255, 255, 0.34); }
-  .b-qf { background: #082436; color: #FFFFFF; border-color: rgba(255, 255, 255, 0.38); }
-  .b-sf { background: #082436; color: #10B981; border-color: rgba(16, 185, 129, 0.5); }
-  .b-final { background: #FFFFFF; color: #082436; border-color: #FFFFFF; font-weight: 700; }
-  .b-live { background: #082436; color: #10B981; border-color: #10B981; animation: pulseLive 1.2s infinite; }
-  .b-done { background: #082436; color: #10B981; border-color: #10B981; }
-  .b-sched { background: #082436; color: #FFFFFF; }
-  @keyframes pulseLive { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-
-  /* Match cards */
-  .mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
-  .mcard {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
-    padding: 1.2rem; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 0.65rem;
-    transition: transform 160ms var(--ease-out), border-color 160ms ease;
-  }
-  .mcard:hover { border-color: rgba(16, 185, 129, 0.48);  transform: translateY(-2px); border-color: var(--border2); }
-  .mcard-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .mcard-team {
-    display: flex; justify-content: space-between; align-items: center; padding: 8px 11px;
-    border-radius: 10px; background: #082436; border: 1px solid var(--border);
-    font-size: 13.5px; font-weight: 600; color: var(--platinum);
-  }
-  .mcard-score { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; font-weight: 700; color: var(--gold-hi); }
-  .mcard-res {
-    font-size: 12px; font-weight: 600; color: #10B981; background: #082436;
-    padding: 6px 10px; border-radius: 8px; border: 1px solid #10B981;
-  }
-
-  /* Live Scorer Console */
-  .score-hero {
-    background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius-lg);
-    padding: 1.3rem 1.4rem; box-shadow: var(--shadow-card); margin-bottom: 1rem;
-  }
-  .score-main { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-  .big-score { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; font-size: clamp(36px, 6vw, 52px); font-weight: 700; line-height: 1; color: var(--platinum); }
-  .big-overs { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600; color: var(--gold-hi); margin-left: 10px; }
-  .chase-bar {
-    margin-top: 10px; padding: 6px 12px; border-radius: 9px; background: #082436;
-    border: 1px solid var(--border2); font-size: 12.5px; font-weight: 600; color: var(--gold-hi); display: inline-block;
-  }
-  .freehit-pill {
-    display: inline-block; padding: 3px 10px; border-radius: 999px; background: #10B981;
-    border: 1px solid #10B981; color: #082436; font-size: 11px; font-weight: 700;
-    animation: pulseLive 0.9s infinite; margin-left: 8px;
-  }
-  .this-over { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-  .ball-chip {
-    min-width: 30px; height: 30px; padding: 0 7px; border-radius: 999px;
-    border: 1px solid var(--border); background: #082436; font-family: 'JetBrains Mono', monospace;
-    font-size: 12px; font-weight: 700; color: var(--platinum); display: inline-flex; align-items: center; justify-content: center;
-  }
-  .ball-4 { background: #082436; border-color: #10B981; color: #10B981; }
-  .ball-6 { background: #FFFFFF; border-color: #FFFFFF; color: #082436; }
-  .ball-w { background: #082436; border-color: #FFFFFF; color: #FFFFFF; }
-  .ball-ex { background: #082436; border-color: rgba(255, 255, 255, 0.45); color: #FFFFFF; }
-
-  .creases-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
-  @media(max-width:720px) { .creases-grid { grid-template-columns: minmax(0, 1fr); } }
-
-  .batter-row {
-    display: flex; justify-content: space-between; align-items: center; padding: 9px 11px;
-    border-radius: 10px; border: 1px solid var(--border); margin-bottom: 6px; background: #082436;
-    font-size: 13px; color: var(--text);
-  }
-  .batter-row.striker { background: #082436; border-color: var(--border2); }
-  .stat-mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: var(--gold-hi); }
-
-  /* Umpire Keypad */
-  .umpire-pad {
-    background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius-lg);
-    padding: 1rem; box-shadow: var(--shadow-card); margin-bottom: 1rem;
-  }
-  .run-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 10px; }
-  .run-btn {
-    padding: 13px 4px; border-radius: 11px; border: 1px solid var(--border); background: #082436;
-    font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 700; color: var(--platinum); cursor: pointer;
-    transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-  }
-  .run-btn:hover { border-color: rgba(16, 185, 129, 0.65) !important; box-shadow: none;  border-color: var(--border2); color: var(--gold-hi); background: var(--surface2); transform: translateY(-2px); }
-  .run-btn.r4 { border-color: #10B981; color: #10B981; }
-  .run-btn.r6 { background: var(--gold); border-color: var(--gold-hi); color: #082436; }
-  .extras-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-  @media(max-width:720px) { .extras-grid { grid-template-columns: repeat(3, 1fr); } }
-  @media(max-width:520px) { .run-grid { grid-template-columns: repeat(3, 1fr); } .extras-grid { grid-template-columns: repeat(2, 1fr); } }
-
-  /* Tables & Leaderboards */
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th {
-    text-align: left; padding: 10px 9px; border-bottom: 1px solid var(--border2);
-    background: var(--surface2); color: var(--gold-hi);
-    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
-  }
-  td { padding: 9px; border-bottom: 1px solid var(--border); color: var(--text); }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: #082436; }
-
-  .mvp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
-  @media(max-width:760px) { .mvp-grid { grid-template-columns: minmax(0, 1fr); } }
-  .cap-card {
-    border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.15rem;
-    box-shadow: var(--shadow-card); position: relative; background: var(--surface);
-  }
-  .cap-mvp { border-color: var(--border2); }
-  .cap-bat { border-color: #10B981; }
-  .cap-bowl { border-color: #FFFFFF; }
-  .cap-name { font-family: 'Playfair Display', serif; font-size: 21px; font-weight: 600; color: var(--platinum); margin: 4px 0 2px; }
-
-  .end-confirm-card {
-    background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius-lg);
-    padding: 1.15rem 1.25rem; margin-bottom: 1rem;
-  }
-  .end-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 12px; }
-  @media(max-width:520px) { .end-actions { grid-template-columns: minmax(0, 1fr); } }
-
-  .potm-card {
-    background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius-lg);
-    padding: 1.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
-  }
-  .potm-avatar {
-    width: 100px; height: 100px; border-radius: 50%; border: 2px solid var(--gold-hi);
-    background: #082436; overflow: hidden; flex-shrink: 0; position: relative;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .potm-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; border-radius: 50%; display: block; }
-  .potm-avatar-fb { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--muted); }
-  .potm-pill {
-    display: inline-block; padding: 3px 10px; border-radius: 999px;
-    background: var(--gold); color: #082436; font-size: 11px; font-weight: 700;
-    letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px;
-  }
-  .potm-name { font-family: 'Playfair Display', serif; font-size: clamp(20px, 4vw, 26px); font-weight: 600; color: var(--platinum); line-height: 1.15; }
-  .potm-meta { font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 3px; }
-
-  /* Modals */
-  .ov {
-    position: fixed; inset: 0; background: #082436; backdrop-filter: none; z-index: 999;
-    display: none; align-items: flex-start; justify-content: center; padding: 28px 14px; overflow-y: auto;
-  }
-  .ov.open { display: flex; }
-  .modal {
-    background: var(--surface); border-radius: var(--radius-lg); padding: 1.4rem;
-    width: 100%; max-width: 520px; border: 1px solid var(--border2);
-    box-shadow: none; position: relative; margin: auto;
-  }
-  .modal.wide { max-width: 820px; }
-  .modal h3 { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 600; color: var(--platinum); margin-bottom: 1rem; padding-right: 2rem; }
-  .cx {
-    position: absolute; top: 0.9rem; right: 0.9rem; cursor: pointer; font-size: 14px; font-weight: 600;
-    color: var(--muted); background: var(--surface2); border: 1px solid var(--border); border-radius: 50%;
-    width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
-    transition: transform 150ms var(--ease-out), border-color 150ms ease, color 150ms ease;
-  }
-  .cx:hover { border-color: var(--gold); color: var(--gold-hi); transform: rotate(90deg); }
-  .fr { margin-bottom: 12px; }
-  .fr label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 5px; }
-  .fr input, .fr select {
-    width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px;
-    font-size: 13px; font-family: inherit; font-weight: 500; background: #082436; color: var(--text);
-  }
-  .fr input:focus, .fr select:focus { outline: none; border-color: var(--gold); }
-  .fr select option { background: #082436; color: var(--text); }
-
-  .msg { padding: 10px 14px; border-radius: var(--radius); font-size: 13px; font-weight: 600; margin-bottom: 1rem; display: none; border: 1px solid var(--border); }
-  .msg-ok { background: #082436; border-color: #10B981; color: #10B981; }
-  .msg-err { background: #082436; border-color: #FFFFFF; color: #FFFFFF; }
-
-  .p-avatar {
-    border-radius: 50%; border: 1.5px solid var(--gold); background: #082436;
-    overflow: hidden; flex-shrink: 0; position: relative; display: inline-flex; align-items: center; justify-content: center;
-  }
-  .p-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; border-radius: 50%; display: block; }
-  .p-avatar-fb { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--surface2); font-weight: 700; color: var(--gold-hi); }
-
-  .tap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-  .tap-list { display: flex; flex-direction: column; gap: 8px; max-height: 310px; overflow-y: auto; padding-right: 2px; }
-  .tap-card {
-    background: #082436; border: 1px solid var(--border); border-radius: 11px;
-    padding: 9px 11px; display: flex; align-items: center; gap: 10px; cursor: pointer;
-    min-height: 48px; text-align: left; width: 100%; font-family: inherit; color: var(--text);
-    transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-  }
-  .tap-card:hover { border-color: var(--border2); background: var(--surface2); }
-  .tap-card.selected { background: #082436; border-color: var(--gold-hi); }
-  .tap-card.disabled { opacity: 0.35; pointer-events: none; }
-
-  .pill-row { display: flex; flex-wrap: wrap; gap: 7px; }
-  .pill-choice {
-    padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border); background: #082436;
-    font-family: inherit; font-size: 12px; font-weight: 600; color: var(--platinum); cursor: pointer; min-height: 38px;
-  }
-  .pill-choice.selected { background: var(--gold); color: #082436; border-color: var(--gold-hi); font-weight: 700; }
-  .pill-choice.disabled { opacity: 0.35; pointer-events: none; }
-
-  .wiz-steps { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-  .wiz-dot { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); font-size: 11px; font-weight: 600; background: var(--surface2); color: var(--muted); }
-  .wiz-dot.active { background: var(--gold); color: #082436; border-color: var(--gold-hi); font-weight: 700; }
-  .wiz-dot.done { background: #082436; border-color: #10B981; color: #10B981; }
-
-  @media(max-width:640px) {
-    .app { padding: 1.15rem 0.85rem 2.5rem; }
-    .gender-bar { padding: 0.65rem 0.85rem; gap: 8px; }
-    .brand-div { display: none; }
-    .gb-right { width: 100%; justify-content: flex-start; }
-    .gb-right .btn { padding: 5px 9px; font-size: 11.5px; }
-    .topbar { padding: 0.4rem 0.85rem; }
-    .nav { padding: 6px 0.85rem; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .nav button { white-space: nowrap; flex-shrink: 0; font-size: 12px; padding: 6px 12px; }
-    .score-hero { padding: 0.95rem 1rem; }
-    .umpire-pad { padding: 0.85rem; }
-    .run-btn { min-height: 50px; font-size: 20px; padding: 11px 4px; }
-    .extras-grid .btn { min-height: 44px; font-size: 12px; padding: 8px 6px; justify-content: center; }
-    .ov { padding: 12px 8px; }
-    .modal { padding: 1rem; border-radius: 14px; }
-    .tap-grid { grid-template-columns: 1fr 1fr; }
-    .mgrid { grid-template-columns: minmax(0, 1fr); }
-  }
-
-  .xi-list { max-height: 180px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; background: #082436; }
-  .xi-item { display: flex; align-items: center; gap: 8px; padding: 4px 2px; font-size: 13px; font-weight: 500; color: var(--text); }
-
-  .site-footer {
-    margin-top: auto; padding: 1.2rem 1.25rem; text-align: center; color: var(--muted); font-size: 12.5px;
-    border-top: 1px solid var(--border); background: #082436; position: relative; z-index: 2;
-    display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between;
-  }
-  .footer-inner {
-    width: 100%; max-width: 1180px; margin: 0 auto;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  }
-  @media(max-width:700px) { .footer-inner { justify-content: center; text-align: center; } }
-  .footer-credits { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 18px; }
-  .footer-credits strong { color: var(--gold-hi); }
-  .footer-link { display: inline-flex; align-items: center; gap: 6px; color: var(--platinum); text-decoration: none; font-weight: 600; }
-  .footer-link:hover { color: var(--gold-hi); }
-  .footer-desk-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-  .footer-desk-btn {
-    padding: 5px 13px; border-radius: 999px; border: 1px solid var(--border);
-    background: var(--surface); color: var(--muted); font-size: 11.5px; font-weight: 600; text-decoration: none;
-    transition: transform 150ms var(--ease-out), border-color 150ms ease, color 150ms ease;
-  }
-  .footer-desk-btn:hover { border-color: var(--border2); color: var(--gold-hi); }
-
-  .tabular, td, .stat-mono, .mc-v, .big-score, .big-overs, .mcard-score { font-variant-numeric: tabular-nums; }
-  button:active:not(:disabled), .btn:active:not(:disabled), a.btn:active { transform: scale(0.97); }
-  @media (hover: none) and (pointer: coarse) {
-    .mcard:hover, .run-btn:hover, .btn-gold:hover { transform: none !important; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CricForge — Live Match Center & Umpire Scorer</title>
+  <meta name="theme-color" content="#141312">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="cricforge-ui.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="cricforge-ui.css">
+  <style data-stitch-css-vh="1adfec011ab302f9===">
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-  }
-</style>
+
+    :root {
+      --ink: var(--text);
+      --border: var(--line);
+      --border2: #A68B83;
+      --m-accent: var(--yellow);
+      --m-accent2: var(--blue);
+      --accent: var(--yellow);
+      --accent2: var(--blue);
+      --gold: var(--yellow);
+      --gold-hi: #FFE2DA;
+      --lime: var(--warning);
+      --platinum: var(--text);
+      --green: var(--success);
+      --muted: var(--secondary);
+      --surface2: var(--raised);
+      --shadow-card: none;
+      --shadow-btn: none;
+      --radius: 4px;
+      --radius-lg: 8px;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    ::selection {
+      background: var(--yellow);
+      color: #141312;
+    }
+
+    input,
+    textarea,
+    select {
+      caret-color: var(--yellow);
+      font-size: 16px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--raised);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--yellow);
+      outline-offset: 2px;
+    }
+
+    html,
+    body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: var(--font-body);
+      font-size: 16px;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .bg-grid,
+    .bg-glow,
+    .bg-glow.male {
+      display: none;
+    }
+
+    .cf-sticky-header {
+      position: relative !important;
+      top: auto !important;
+      background: var(--surface) !important;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .gender-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--line);
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .gb-left,
+    .gb-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .brand-mark-sm {
+      width: auto;
+      height: 36px;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: #0F0E0D;
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFE2DA;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 22px;
+      text-transform: none;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .brand-div {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: none;
+      color: var(--secondary);
+      padding-left: 8px;
+      border-left: 1px solid var(--line);
+    }
+
+    .viewer-badge,
+    .admin-badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: none;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .viewer-badge {
+      background: var(--bg);
+      color: var(--secondary);
+    }
+
+    .admin-badge.male {
+      background: #B4431F;
+      color: #FFE2DA;
+      border-color: #B4431F;
+    }
+
+    .topbar {
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 100%;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--yellow);
+    }
+
+    .topbar.viewer-collapsed {
+      display: none;
+    }
+
+    .sc-net-banner {
+      display: none;
+      background: #2A1D06;
+      border-bottom: 2px solid var(--warning);
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--warning);
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .sc-net-banner.on {
+      display: flex;
+    }
+
+    .nav {
+      display: flex;
+      gap: 6px;
+      padding: 8px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav button {
+      padding: 0 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      min-height: 40px;
+      text-transform: none;
+      letter-spacing: 0.03em;
+      color: var(--secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .nav button:hover:not(.active) {
+      color: var(--text);
+      background: var(--raised);
+    }
+
+    .nav button.active,
+    .nav button.active.male {
+      background: #B4431F;
+      color: #FFE2DA;
+      border-color: #B4431F;
+      font-weight: 700;
+    }
+
+    .btn {
+      padding: 0 14px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--raised);
+      cursor: pointer;
+      font-size: 14px;
+      font-family: var(--font-body);
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      min-height: 44px;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--text);
+      color: #FFFFFF;
+      background: #363433;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-p,
+    .btn-gold,
+    .btn-s {
+      background: #B4431F;
+      border-color: #B4431F;
+      color: #FFE2DA !important;
+      font-weight: 700;
+      text-transform: none;
+    }
+
+    .btn-p:hover:not(:disabled),
+    .btn-gold:hover:not(:disabled),
+    .btn-s:hover:not(:disabled) {
+      background: #932C07;
+      border-color: #FFB59F;
+      color: #FFE2DA !important;
+    }
+
+    .btn-d {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF !important;
+      font-weight: 700;
+      text-transform: none;
+    }
+
+    .btn-d:hover:not(:disabled) {
+      background: #B81929;
+      border-color: #B81929;
+      color: #FFFFFF !important;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .page {
+      display: none;
+      min-width: 0;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+
+    .ed-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      text-transform: none;
+      font-size: 28px;
+      color: var(--text);
+      line-height: 1.05;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .b-league {
+      background: var(--raised);
+      color: var(--text);
+    }
+
+    .b-qf {
+      background: var(--bg);
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+
+    .b-sf {
+      background: var(--bg);
+      color: #7EB0FF;
+      border-color: var(--blue);
+    }
+
+    .b-final {
+      background: #B4431F;
+      color: #FFE2DA;
+      border-color: #B4431F;
+      font-weight: 800;
+    }
+
+    .b-live {
+      background: var(--red);
+      color: #FFFFFF;
+      border-color: var(--red);
+      font-family: var(--font-display);
+      font-weight: 800;
+      text-transform: none;
+    }
+
+    .b-done {
+      background: var(--bg);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .b-sched {
+      background: var(--bg);
+      color: var(--secondary);
+    }
+
+    .mgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .mcard {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mcard:hover {
+      border-color: var(--yellow);
+    }
+
+    .mcard-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mcard-team {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      gap: 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .mcard-score {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--yellow);
+      white-space: nowrap;
+    }
+
+    .mcard-res {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--success);
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--success);
+    }
+
+    /* Pinned Top Outdoor Live Score Bug */
+    .score-hero {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--red);
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .score-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+
+    .big-score {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(44px, 7vw, 64px);
+      font-weight: 800;
+      line-height: 0.96;
+      color: var(--yellow);
+    }
+
+    .big-overs {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-left: 10px;
+    }
+
+    .chase-bar {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--warning);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-block;
+    }
+
+    .freehit-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--yellow);
+      border: 1px solid var(--yellow);
+      color: #141312;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: none;
+    }
+
+    .this-over {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .ball-chip {
+      min-width: 34px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ball-4 {
+      background: var(--raised);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .ball-6 {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: #141312;
+      font-weight: 800;
+    }
+
+    .ball-w {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    .ball-ex {
+      background: var(--raised);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .creases-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media(max-width:720px) {
+      .creases-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .batter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      gap: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      margin-bottom: 8px;
+      background: var(--bg);
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .batter-row.striker {
+      background: var(--raised);
+      border-color: var(--yellow);
+      border-left: 4px solid var(--yellow);
+    }
+
+    .stat-mono {
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--yellow);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Outdoor Umpire Keypad (>= 56px targets + separated Wicket & Undo) */
+    .umpire-pad {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--yellow);
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .run-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .run-btn {
+      min-height: 56px;
+      padding: 8px 4px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--raised);
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .run-btn:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background: #363433;
+    }
+
+    .run-btn.r4 {
+      border-color: var(--success);
+      color: var(--success);
+      background: var(--bg);
+    }
+
+    .run-btn.r6 {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: #141312;
+    }
+
+    .run-btn.r6:hover {
+      background: #FFE2DA;
+      color: #141312;
+    }
+
+    .extras-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .extras-grid .btn {
+      min-height: 56px;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 0 8px;
+    }
+
+    .umpire-split-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .umpire-split-actions .btn {
+      min-height: 56px;
+      padding: 0 18px;
+      font-size: 16px;
+    }
+
+    @media(max-width:720px) {
+      .extras-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media(max-width:520px) {
+      .run-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .extras-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .umpire-split-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+    }
+
+    /* Tables & Sticky TV Standings */
+    .tbl-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--line);
+      background: var(--raised);
+      color: var(--secondary);
+      font-family: var(--font-display);
+      font-size: 15px;
+      text-transform: none;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 181, 159, 0.06);
+    }
+
+    th.sticky-col,
+    td.sticky-col {
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 2;
+      border-right: 1px solid var(--line);
+    }
+
+    th.sticky-col {
+      background: var(--raised);
+      z-index: 3;
+    }
+
+    tr.cf-cutoff-row td {
+      border-bottom: 2px solid var(--success) !important;
+    }
+
+    .mvp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media(max-width:760px) {
+      .mvp-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .cap-card {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 16px;
+      background: var(--surface);
+    }
+
+    .cap-mvp {
+      border-top: 3px solid var(--yellow);
+    }
+
+    .cap-bat {
+      border-top: 3px solid var(--warning);
+    }
+
+    .cap-bowl {
+      border-top: 3px solid var(--blue);
+    }
+
+    .cap-name {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      text-transform: none;
+      color: var(--text);
+      margin: 4px 0;
+    }
+
+    .end-confirm-card {
+      background: var(--raised);
+      border: 1px solid var(--yellow);
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .end-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media(max-width:520px) {
+      .end-actions {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .potm-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--yellow);
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .potm-avatar {
+      width: 84px;
+      height: 96px;
+      border-radius: 6px;
+      border: 2px solid var(--yellow);
+      background: var(--bg);
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .potm-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+    }
+
+    .potm-avatar-fb {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--secondary);
+    }
+
+    .potm-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--yellow);
+      color: #141312;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: none;
+      margin-bottom: 4px;
+    }
+
+    .potm-name {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 800;
+      text-transform: none;
+      color: var(--text);
+      line-height: 1.05;
+    }
+
+    .potm-meta {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--secondary);
+      margin-top: 4px;
+    }
+
+    .ov {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 14, 13, 0.86);
+      z-index: 999;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 12px;
+      overflow-y: auto;
+    }
+
+    .ov.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 4px;
+      padding: 20px;
+      width: 100%;
+      max-width: 520px;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--yellow);
+      position: relative;
+      margin: auto;
+    }
+
+    .modal.wide {
+      max-width: 840px;
+    }
+
+    .modal h3 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      text-transform: none;
+      color: var(--text);
+      margin-bottom: 14px;
+      padding-right: 40px;
+    }
+
+    .cx {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--raised);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cx:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .fr {
+      margin-bottom: 12px;
+    }
+
+    .fr label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: 6px;
+    }
+
+    .fr input,
+    .fr select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 16px;
+      font-family: var(--font-body);
+      font-weight: 500;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .fr input:focus,
+    .fr select:focus {
+      outline: none;
+      border-color: var(--yellow);
+    }
+
+    .fr select option {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .msg {
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+      border: 1px solid var(--line);
+    }
+
+    .msg-ok {
+      background: var(--bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .msg-err {
+      background: rgba(147, 0, 10, 0.28);
+      border-color: #FFB4AB;
+      color: #FFDAD6;
+    }
+
+    .p-avatar {
+      border-radius: 6px;
+      border: 1px solid var(--yellow);
+      background: var(--bg);
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .p-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+    }
+
+    .p-avatar-fb {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--raised);
+      font-family: var(--font-display);
+      font-weight: 800;
+      color: var(--yellow);
+      font-size: 15px;
+    }
+
+    .tap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .tap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tap-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      min-height: 48px;
+      text-align: left;
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .tap-card:hover {
+      border-color: var(--text);
+      background: var(--raised);
+    }
+
+    .tap-card.selected {
+      background: var(--raised);
+      border-color: var(--yellow);
+    }
+
+    .tap-card.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-choice {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .pill-choice.selected {
+      background: #B4431F;
+      color: #FFE2DA;
+      border-color: #B4431F;
+      font-weight: 700;
+    }
+
+    .pill-choice.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .wiz-steps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .wiz-dot {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: none;
+      background: var(--bg);
+      color: var(--secondary);
+    }
+
+    .wiz-dot.active {
+      background: #B4431F;
+      color: #FFE2DA;
+      border-color: #B4431F;
+      font-weight: 800;
+    }
+
+    .wiz-dot.done {
+      background: var(--raised);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    @media(max-width:640px) {
+      .app {
+        padding: 12px 12px 84px;
+      }
+
+      .gender-bar {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .brand-div {
+        display: none;
+      }
+
+      .gb-right {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .gb-right .btn {
+        padding: 0 10px;
+        font-size: 14px;
+      }
+
+      .topbar {
+        padding: 8px 12px;
+      }
+
+      .nav {
+        display: none !important;
+      }
+
+      .score-hero {
+        padding: 10px 12px;
+      }
+
+      .umpire-pad {
+        padding: 12px;
+      }
+
+      .ov {
+        padding: 12px 8px;
+      }
+
+      .modal {
+        padding: 16px;
+      }
+
+      .tap-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .mgrid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .site-footer {
+        padding: 14px 12px 84px;
+      }
+    }
+
+    .xi-list {
+      max-height: 180px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px;
+      background: var(--bg);
+    }
+
+    .xi-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 4px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .site-footer {
+      margin-top: auto;
+      padding: 16px;
+      text-align: center;
+      color: var(--secondary);
+      font-size: 14px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media(max-width:700px) {
+      .footer-inner {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+
+    .footer-credits {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px 16px;
+    }
+
+    .footer-credits strong {
+      color: var(--yellow);
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-link:hover {
+      color: var(--yellow);
+    }
+
+    .footer-desk-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .footer-desk-btn {
+      padding: 6px 14px;
+      min-height: 40px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--raised);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-desk-btn:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .tabular,
+    td,
+    .stat-mono,
+    .mc-v,
+    .big-score,
+    .big-overs,
+    .mcard-score {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --ink: var(--text);
+      --border: var(--line);
+      --border2: #A68B83;
+      --m-accent: var(--yellow);
+      --m-accent2: var(--blue);
+      --accent: var(--yellow);
+      --accent2: var(--blue);
+      --gold: var(--yellow);
+      --gold-hi: #FFE2DA;
+      --lime: var(--warning);
+      --platinum: var(--text);
+      --green: var(--success);
+      --muted: var(--secondary);
+      --surface2: var(--raised);
+      --shadow-card: none;
+      --shadow-btn: none;
+      --radius: 4px;
+      --radius-lg: 8px;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    ::selection {
+      background: var(--yellow);
+      color: #141312;
+    }
+
+    input,
+    textarea,
+    select {
+      caret-color: var(--yellow);
+      font-size: 16px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--raised);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--yellow);
+      outline-offset: 2px;
+    }
+
+    html,
+    body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: var(--font-body);
+      font-size: 16px;
+      color: var(--text);
+      min-height: 884px;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .bg-grid,
+    .bg-glow,
+    .bg-glow.male {
+      display: none;
+    }
+
+    .cf-sticky-header {
+      position: relative !important;
+      top: auto !important;
+      background: var(--surface) !important;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .gender-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--line);
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .gb-left,
+    .gb-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .brand-mark-sm {
+      width: auto;
+      height: 36px;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: #0F0E0D;
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFE2DA;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 22px;
+      text-transform: none;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .brand-div {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: none;
+      color: var(--secondary);
+      padding-left: 8px;
+      border-left: 1px solid var(--line);
+    }
+
+    .viewer-badge,
+    .admin-badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: none;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .viewer-badge {
+      background: var(--bg);
+      color: var(--secondary);
+    }
+
+    .admin-badge.male {
+      background: #B4431F;
+      color: #FFE2DA;
+      border-color: #B4431F;
+    }
+
+    .topbar {
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 100%;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--yellow);
+    }
+
+    .topbar.viewer-collapsed {
+      display: none;
+    }
+
+    .sc-net-banner {
+      display: none;
+      background: #2A1D06;
+      border-bottom: 2px solid var(--warning);
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--warning);
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .sc-net-banner.on {
+      display: flex;
+    }
+
+    .nav {
+      display: flex;
+      gap: 6px;
+      padding: 8px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav button {
+      padding: 0 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      min-height: 40px;
+      text-transform: none;
+      letter-spacing: 0.03em;
+      color: var(--secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .nav button:hover:not(.active) {
+      color: var(--text);
+      background: var(--raised);
+    }
+
+    .nav button.active,
+    .nav button.active.male {
+      background: #B4431F;
+      color: #FFE2DA;
+      border-color: #B4431F;
+      font-weight: 700;
+    }
+
+    .btn {
+      padding: 0 14px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--raised);
+      cursor: pointer;
+      font-size: 14px;
+      font-family: var(--font-body);
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      min-height: 44px;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--text);
+      color: #FFFFFF;
+      background: #363433;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-p,
+    .btn-gold,
+    .btn-s {
+      background: #B4431F;
+      border-color: #B4431F;
+      color: #FFE2DA !important;
+      font-weight: 700;
+      text-transform: none;
+    }
+
+    .btn-p:hover:not(:disabled),
+    .btn-gold:hover:not(:disabled),
+    .btn-s:hover:not(:disabled) {
+      background: #932C07;
+      border-color: #FFB59F;
+      color: #FFE2DA !important;
+    }
+
+    .btn-d {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF !important;
+      font-weight: 700;
+      text-transform: none;
+    }
+
+    .btn-d:hover:not(:disabled) {
+      background: #B81929;
+      border-color: #B81929;
+      color: #FFFFFF !important;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .page {
+      display: none;
+      min-width: 0;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+
+    .ed-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      text-transform: none;
+      font-size: 28px;
+      color: var(--text);
+      line-height: 1.05;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .b-league {
+      background: var(--raised);
+      color: var(--text);
+    }
+
+    .b-qf {
+      background: var(--bg);
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+
+    .b-sf {
+      background: var(--bg);
+      color: #7EB0FF;
+      border-color: var(--blue);
+    }
+
+    .b-final {
+      background: #B4431F;
+      color: #FFE2DA;
+      border-color: #B4431F;
+      font-weight: 800;
+    }
+
+    .b-live {
+      background: var(--red);
+      color: #FFFFFF;
+      border-color: var(--red);
+      font-family: var(--font-display);
+      font-weight: 800;
+      text-transform: none;
+    }
+
+    .b-done {
+      background: var(--bg);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .b-sched {
+      background: var(--bg);
+      color: var(--secondary);
+    }
+
+    .mgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .mcard {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mcard:hover {
+      border-color: var(--yellow);
+    }
+
+    .mcard-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mcard-team {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      gap: 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .mcard-score {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--yellow);
+      white-space: nowrap;
+    }
+
+    .mcard-res {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--success);
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--success);
+    }
+
+    /* Pinned Top Outdoor Live Score Bug */
+    .score-hero {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--red);
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .score-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+
+    .big-score {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(44px, 7vw, 64px);
+      font-weight: 800;
+      line-height: 0.96;
+      color: var(--yellow);
+    }
+
+    .big-overs {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-left: 10px;
+    }
+
+    .chase-bar {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--warning);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-block;
+    }
+
+    .freehit-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--yellow);
+      border: 1px solid var(--yellow);
+      color: #141312;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: none;
+    }
+
+    .this-over {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .ball-chip {
+      min-width: 34px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ball-4 {
+      background: var(--raised);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .ball-6 {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: #141312;
+      font-weight: 800;
+    }
+
+    .ball-w {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    .ball-ex {
+      background: var(--raised);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .creases-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media(max-width:720px) {
+      .creases-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .batter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      gap: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      margin-bottom: 8px;
+      background: var(--bg);
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .batter-row.striker {
+      background: var(--raised);
+      border-color: var(--yellow);
+      border-left: 4px solid var(--yellow);
+    }
+
+    .stat-mono {
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--yellow);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Outdoor Umpire Keypad (>= 56px targets + separated Wicket & Undo) */
+    .umpire-pad {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--yellow);
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .run-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .run-btn {
+      min-height: 56px;
+      padding: 8px 4px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--raised);
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .run-btn:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background: #363433;
+    }
+
+    .run-btn.r4 {
+      border-color: var(--success);
+      color: var(--success);
+      background: var(--bg);
+    }
+
+    .run-btn.r6 {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: #141312;
+    }
+
+    .run-btn.r6:hover {
+      background: #FFE2DA;
+      color: #141312;
+    }
+
+    .extras-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .extras-grid .btn {
+      min-height: 56px;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 0 8px;
+    }
+
+    .umpire-split-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .umpire-split-actions .btn {
+      min-height: 56px;
+      padding: 0 18px;
+      font-size: 16px;
+    }
+
+    @media(max-width:720px) {
+      .extras-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media(max-width:520px) {
+      .run-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .extras-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .umpire-split-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+    }
+
+    /* Tables & Sticky TV Standings */
+    .tbl-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--line);
+      background: var(--raised);
+      color: var(--secondary);
+      font-family: var(--font-display);
+      font-size: 15px;
+      text-transform: none;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 181, 159, 0.06);
+    }
+
+    th.sticky-col,
+    td.sticky-col {
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 2;
+      border-right: 1px solid var(--line);
+    }
+
+    th.sticky-col {
+      background: var(--raised);
+      z-index: 3;
+    }
+
+    tr.cf-cutoff-row td {
+      border-bottom: 2px solid var(--success) !important;
+    }
+
+    .mvp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media(max-width:760px) {
+      .mvp-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .cap-card {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 16px;
+      background: var(--surface);
+    }
+
+    .cap-mvp {
+      border-top: 3px solid var(--yellow);
+    }
+
+    .cap-bat {
+      border-top: 3px solid var(--warning);
+    }
+
+    .cap-bowl {
+      border-top: 3px solid var(--blue);
+    }
+
+    .cap-name {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      text-transform: none;
+      color: var(--text);
+      margin: 4px 0;
+    }
+
+    .end-confirm-card {
+      background: var(--raised);
+      border: 1px solid var(--yellow);
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .end-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media(max-width:520px) {
+      .end-actions {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .potm-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--yellow);
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .potm-avatar {
+      width: 84px;
+      height: 96px;
+      border-radius: 6px;
+      border: 2px solid var(--yellow);
+      background: var(--bg);
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .potm-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+    }
+
+    .potm-avatar-fb {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--secondary);
+    }
+
+    .potm-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--yellow);
+      color: #141312;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: none;
+      margin-bottom: 4px;
+    }
+
+    .potm-name {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 800;
+      text-transform: none;
+      color: var(--text);
+      line-height: 1.05;
+    }
+
+    .potm-meta {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--secondary);
+      margin-top: 4px;
+    }
+
+    .ov {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 14, 13, 0.86);
+      z-index: 999;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 12px;
+      overflow-y: auto;
+    }
+
+    .ov.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 4px;
+      padding: 20px;
+      width: 100%;
+      max-width: 520px;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--yellow);
+      position: relative;
+      margin: auto;
+    }
+
+    .modal.wide {
+      max-width: 840px;
+    }
+
+    .modal h3 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      text-transform: none;
+      color: var(--text);
+      margin-bottom: 14px;
+      padding-right: 40px;
+    }
+
+    .cx {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--raised);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cx:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .fr {
+      margin-bottom: 12px;
+    }
+
+    .fr label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: 6px;
+    }
+
+    .fr input,
+    .fr select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 16px;
+      font-family: var(--font-body);
+      font-weight: 500;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .fr input:focus,
+    .fr select:focus {
+      outline: none;
+      border-color: var(--yellow);
+    }
+
+    .fr select option {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .msg {
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+      border: 1px solid var(--line);
+    }
+
+    .msg-ok {
+      background: var(--bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .msg-err {
+      background: rgba(147, 0, 10, 0.28);
+      border-color: #FFB4AB;
+      color: #FFDAD6;
+    }
+
+    .p-avatar {
+      border-radius: 6px;
+      border: 1px solid var(--yellow);
+      background: var(--bg);
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .p-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+    }
+
+    .p-avatar-fb {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--raised);
+      font-family: var(--font-display);
+      font-weight: 800;
+      color: var(--yellow);
+      font-size: 15px;
+    }
+
+    .tap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .tap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tap-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      min-height: 48px;
+      text-align: left;
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .tap-card:hover {
+      border-color: var(--text);
+      background: var(--raised);
+    }
+
+    .tap-card.selected {
+      background: var(--raised);
+      border-color: var(--yellow);
+    }
+
+    .tap-card.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-choice {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .pill-choice.selected {
+      background: #B4431F;
+      color: #FFE2DA;
+      border-color: #B4431F;
+      font-weight: 700;
+    }
+
+    .pill-choice.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .wiz-steps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .wiz-dot {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: none;
+      background: var(--bg);
+      color: var(--secondary);
+    }
+
+    .wiz-dot.active {
+      background: #B4431F;
+      color: #FFE2DA;
+      border-color: #B4431F;
+      font-weight: 800;
+    }
+
+    .wiz-dot.done {
+      background: var(--raised);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    @media(max-width:640px) {
+      .app {
+        padding: 12px 12px 84px;
+      }
+
+      .gender-bar {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .brand-div {
+        display: none;
+      }
+
+      .gb-right {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .gb-right .btn {
+        padding: 0 10px;
+        font-size: 14px;
+      }
+
+      .topbar {
+        padding: 8px 12px;
+      }
+
+      .nav {
+        display: none !important;
+      }
+
+      .score-hero {
+        padding: 10px 12px;
+      }
+
+      .umpire-pad {
+        padding: 12px;
+      }
+
+      .ov {
+        padding: 12px 8px;
+      }
+
+      .modal {
+        padding: 16px;
+      }
+
+      .tap-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .mgrid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .site-footer {
+        padding: 14px 12px 84px;
+      }
+    }
+
+    .xi-list {
+      max-height: 180px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px;
+      background: var(--bg);
+    }
+
+    .xi-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 4px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .site-footer {
+      margin-top: auto;
+      padding: 16px;
+      text-align: center;
+      color: var(--secondary);
+      font-size: 14px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media(max-width:700px) {
+      .footer-inner {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+
+    .footer-credits {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px 16px;
+    }
+
+    .footer-credits strong {
+      color: var(--yellow);
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-link:hover {
+      color: var(--yellow);
+    }
+
+    .footer-desk-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .footer-desk-btn {
+      padding: 6px 14px;
+      min-height: 40px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--raised);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-desk-btn:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .tabular,
+    td,
+    .stat-mono,
+    .mc-v,
+    .big-score,
+    .big-overs,
+    .mcard-score {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<a href="#mainContent" class="cf-skip-link">Skip to content</a>
-<div class="bg-grid"></div>
-<div class="bg-glow male" id="bgGlow"></div>
+  <a href="#mainContent" class="cf-skip-link">Skip to content</a>
 
-<header class="cf-sticky-header">
-<div class="gender-bar" id="genderBar">
-  <div class="gb-left">
-    <div class="brand-mark-sm" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-    </div>
-    <div class="topbar-brand" id="topbarBrand">
-      <span class="brand-word">CricForge</span>
-      <span class="brand-div">Live Match Center</span>
-    </div>
-    <span id="roleBadge" class="viewer-badge">Live Viewer</span>
-  </div>
-  <div class="gb-right">
-    <button type="button" class="cf-cmd-trigger" onclick="CricForgeUI && CricForgeUI.openCmd()" title="Quick Jump (Ctrl+K)">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      Jump
-      <span class="cf-kbd">Ctrl K</span>
-    </button>
-    <button class="btn btn-gold" id="shareScoringBtn" style="display:none" onclick="copyShareScoring()">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-      Copy Live Scoring Link
-    </button>
-    <a href="index.html?admin=1" class="btn" id="masterAuctionBtn" style="display:none">Master Desk</a>
-    <button class="btn" id="umpireLogoutBtn" style="display:none" onclick="doLogout()">Logout</button>
-  </div>
-</div>
-
-<div class="topbar viewer-collapsed" id="topbarEl">
-  <span id="umpireStatusText" style="font-weight:600">View-only live broadcast</span>
-</div>
-
-<div class="nav" id="mainNav">
-  <button class="active male" onclick="showTab('matches', this)" style="display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Matches</button>
-  <button onclick="showTab('scorer', this)" id="navScorerBtn" style="display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg> Live Scorer</button>
-  <button onclick="showTab('points', this)" style="display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></svg> Points Table</button>
-  <button onclick="showTab('leaders', this)" style="display:inline-flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> MVP &amp; Leaders</button>
-  <button onclick="showTab('pstats', this)" style="display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> Player Stats</button>
-</div>
-</header>
-
-<div id="msgBanner" class="msg"></div>
-
-<div class="app" id="mainContent" role="main" tabindex="-1">
-
-  <!-- MATCHES TAB -->
-  <div id="tab-matches" class="page active">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:1.15rem">
-      <div>
-        <div class="ed-title" style="margin-bottom:4px;border:none;padding:0">Every Match Leaves a Mark</div>
-        <div style="font-size:12px;color:var(--muted)">Pressure is part of the game. Live fixtures, official results, and scorecards.</div>
+  <header class="cf-sticky-header">
+    <div class="gender-bar" id="genderBar">
+      <div class="gb-left">
+        <div class="brand-mark-sm">
+          <img
+            src="https://lh3.googleusercontent.com/aida/ALJJyrBOJAgFuc2dF-FVqhdyz8f0CCrG4Im70M_OeT0yqFmkVI_1AEIswcB9TfceSK3NH5ybHkO_dVmeUuyG_1WQXV62uyntDDDRknZw9YmVwreftw3LqbHM6WQY9_IFcH0TA_1QW0_VRb3HEusUywUY0XO4Y-JzsICv6TTnQCjExMdLkD7Pp9w2a3OMenbI9yiFV26gjhCrAGPfVURsHxFgQnyRsV6IWzJ-oemA7UXPzj-BLL_RU-nKfryuDVAp-t7hWVRnesY"
+            alt="CricForge illustrative lettering logo"
+            style="height:100%;width:auto;object-fit:contain;display:block;border-radius:4px;"
+            onerror="this.onerror=null;this.src='assets/cricforge-logo.png';"
+            data-stitch-original-src="a8115b8cca68f14e===../images/cricforge_lettering_logo.jpg">
+        </div>
+        <div class="topbar-brand" id="topbarBrand">
+          <span class="brand-word">CRICFORGE</span>
+          <span class="brand-div">Match Center</span>
+        </div>
+        <span id="roleBadge" class="viewer-badge">LIVE VIEWER</span>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <select id="stageFilter" onchange="renderMatches()" style="padding:7px 11px;border:1px solid var(--border);border-radius:9px;font-size:12px;font-weight:600;background:var(--surface);color:var(--text)">
-          <option value="">All Stages</option>
-          <option>League</option>
-          <option>Quarter-Final</option>
-          <option>Semi-Final</option>
-          <option>Final</option>
-        </select>
-        <button class="btn btn-p" id="addMatchBtn" style="display:none" onclick="openScheduleModal()">+ Schedule Match</button>
+      <div class="gb-right">
+        <button type="button" class="cf-cmd-trigger" onclick="CricForgeUI && CricForgeUI.openCmd()"
+          title="Quick Jump (Ctrl+K)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          Jump
+          <span class="cf-kbd">Ctrl K</span>
+        </button>
+        <button class="btn btn-gold" id="shareScoringBtn" style="display:none" onclick="copyShareScoring()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          Copy scoring link
+        </button>
+        <a href="index.html?admin=1" class="btn" id="masterAuctionBtn" style="display:none">Master desk</a>
+        <button class="btn" id="umpireLogoutBtn" style="display:none" onclick="doLogout()">Log out</button>
       </div>
     </div>
-    <div id="matchesList"></div>
-  </div>
 
-  <!-- LIVE SCORER TAB -->
-  <div id="tab-scorer" class="page">
-    <div id="scorerContent"></div>
-  </div>
+    <div class="sc-net-banner" id="scNetBanner" role="status" aria-live="polite">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        aria-hidden="true">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span id="scNetBannerText">Offline mode · Scores are saved on this device until connection returns</span>
+    </div>
 
-  <!-- POINTS TABLE TAB -->
-  <div id="tab-points" class="page">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:0.95rem">
-      <div>
-        <div class="ed-title" style="margin-bottom:4px;border:none;padding:0">Standings Decided on the Field</div>
-        <div style="font-size:12px;color:var(--muted)">Every win counts. Net Run Rate breaks the tie.</div>
+    <div class="topbar viewer-collapsed" id="topbarEl">
+      <span id="umpireStatusText" style="font-weight:600">View-only live broadcast</span>
+      <span id="scOfflineBadge" class="sc-offline-badge" style="display:none" aria-live="polite">Offline · Queued
+        locally</span>
+    </div>
+
+    <div class="nav" id="mainNav">
+      <button class="active male" onclick="showTab('matches', this)"
+        style="display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg> Matches</button>
+      <button onclick="showTab('scorer', this)" id="navScorerBtn"
+        style="display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          aria-hidden="true">
+          <circle cx="12" cy="12" r="2"></circle>
+          <path
+            d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14">
+          </path>
+        </svg> Live scorer</button>
+      <button onclick="showTab('points', this)" style="display:inline-flex;align-items:center;gap:6px"><svg
+          width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <line x1="3" y1="9" x2="21" y2="9"></line>
+          <line x1="9" y1="9" x2="9" y2="21"></line>
+        </svg> Points table</button>
+      <button onclick="showTab('leaders', this)" style="display:inline-flex;align-items:center;gap:6px"><svg
+          width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+          <path d="M4 22h16"></path>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+        </svg> MVP & Leaders</button>
+      <button onclick="showTab('pstats', this)" style="display:inline-flex;align-items:center;gap:6px"><svg
+          width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+          <polyline points="16 7 22 7 22 13"></polyline>
+        </svg> Player stats</button>
+    </div>
+  </header>
+
+  <div id="msgBanner" class="msg" role="status" aria-live="polite"></div>
+  <div id="scAriaLive" class="cf-sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="app" id="mainContent" role="main" tabindex="-1">
+
+    <!-- MATCHES TAB -->
+    <div id="tab-matches" class="page active">
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+        <div>
+          <div class="ed-title" style="margin-bottom:4px;border:none;padding:0">Fixtures & live scorecards</div>
+          <div style="font-size:14px;color:var(--secondary)">Official tournament matches, live scores, and full
+            scorecards.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="stageFilter" onchange="renderMatches()"
+            style="min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:2px;font-size:16px;font-weight:600;background:var(--surface);color:var(--text)">
+            <option value>All stages</option>
+            <option>League</option>
+            <option>Quarter-Final</option>
+            <option>Semi-Final</option>
+            <option>Final</option>
+          </select>
+          <button class="btn btn-p" id="addMatchBtn" style="display:none" onclick="openScheduleModal()">Schedule
+            match</button>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button class="btn" id="togglePointsViewBtn" style="display:none" onclick="togglePointsView()">Combined Table</button>
-        <button class="btn btn-p" id="manageGroupsBtn" style="display:none" onclick="openGroupsModal()">Manage Groups</button>
+      <div id="matchesList"></div>
+    </div>
+
+    <!-- LIVE SCORER TAB -->
+    <div id="tab-scorer" class="page">
+      <div id="scorerContent"></div>
+    </div>
+
+    <!-- POINTS TABLE TAB -->
+    <div id="tab-points" class="page">
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <div>
+          <div class="ed-title" style="margin-bottom:4px;border:none;padding:0">Points table & standings</div>
+          <div style="font-size:14px;color:var(--secondary)">Ranked by match points and net run rate. Green rule marks
+            qualification cutoff.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn" id="togglePointsViewBtn" style="display:none" onclick="togglePointsView()">Combined
+            table</button>
+          <button class="btn btn-p" id="manageGroupsBtn" style="display:none" onclick="openGroupsModal()">Manage
+            groups</button>
+        </div>
+      </div>
+      <div id="pointsTablesWrap"></div>
+      <div class="ed-title" style="margin-top:14px">Knockout stage (QF / Semis / Final)</div>
+      <div id="knockoutSummary"></div>
+    </div>
+
+    <!-- LEADERS & MVP TAB -->
+    <div id="tab-leaders" class="page">
+      <div class="ed-title" style="margin-bottom:4px;border:none;padding:0">MVP & tournament leaders</div>
+      <div style="font-size:14px;color:var(--secondary);margin-bottom:14px">Rankings weighted by match impact and
+        ball-by-ball pressure index.</div>
+      <div class="mvp-grid" id="topCapsGrid"></div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="cf-score-bug" style="margin-bottom:12px">
+          <span class="cf-bug-tag is-yellow">MVP 2.0</span>
+          <span class="cf-bug-cell"><span class="cf-bug-name">TOP 10 MVP LEADERBOARD</span></span>
+          <span class="cf-bug-cell cf-bug-grow"><span class="cf-bug-meta">Runs, wickets & fielding weighted by
+              Pressure Index (0–100)</span></span>
+        </div>
+        <div class="tbl-scroll">
+          <table class="standings-tbl">
+            <thead>
+              <tr>
+                <th class="sticky-col">Rank</th>
+                <th>Player</th>
+                <th>Team</th>
+                <th>Runs</th>
+                <th>Wkts</th>
+                <th>Field</th>
+                <th>Avg PI</th>
+                <th>MVP</th>
+              </tr>
+            </thead>
+            <tbody id="mvpTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px">
+        <div class="card">
+          <div class="cf-score-bug" style="margin-bottom:10px">
+            <span class="cf-bug-tag is-warning">ORANGE CAP</span>
+            <span class="cf-bug-cell"><span class="cf-bug-name">TOP BATTERS</span></span>
+          </div>
+          <div class="tbl-scroll">
+            <table class="standings-tbl">
+              <thead>
+                <tr>
+                  <th class="sticky-col">Player</th>
+                  <th>Inn</th>
+                  <th>Runs</th>
+                  <th>HS</th>
+                  <th>4s/6s</th>
+                  <th>SR</th>
+                </tr>
+              </thead>
+              <tbody id="topBatBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="cf-score-bug" style="margin-bottom:10px">
+            <span class="cf-bug-tag is-blue">PURPLE CAP</span>
+            <span class="cf-bug-cell"><span class="cf-bug-name">TOP BOWLERS</span></span>
+          </div>
+          <div class="tbl-scroll">
+            <table class="standings-tbl">
+              <thead>
+                <tr>
+                  <th class="sticky-col">Player</th>
+                  <th>Ov</th>
+                  <th>Runs</th>
+                  <th>Wkts</th>
+                  <th>BBI</th>
+                  <th>Econ</th>
+                </tr>
+              </thead>
+              <tbody id="topBowlBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
-    <div id="pointsTablesWrap"></div>
-    <div class="ed-title" style="margin-top:0.85rem">Knockout Stage (QF / Semis / Final)</div>
-    <div id="knockoutSummary"></div>
-  </div>
 
-  <!-- LEADERS & MVP TAB -->
-  <div id="tab-leaders" class="page">
-    <div class="ed-title" style="margin-bottom:4px;border:none;padding:0">Talent Wins Moments. Impact Wins Championships.</div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:1rem">Tournament MVP rankings &amp; cap holders, ranked under live match pressure.</div>
-    <div class="mvp-grid" id="topCapsGrid"></div>
-    <div class="card" style="margin-bottom:1rem">
-      <div style="font-weight:700;font-size:14.5px;color:var(--gold-hi);margin-bottom:6px">Top 10 MVP Leaderboard</div>
-      <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px">
-        <strong style="color:var(--platinum)">MVP 2.0 Impact Score:</strong> Runs, wickets, and fielding impact weighted dynamically by ball-by-ball <strong style="color:var(--platinum)">Pressure Index (0–100)</strong>.
+    <!-- FULL PLAYER STATS TAB -->
+    <div id="tab-pstats" class="page">
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <div>
+          <div class="ed-title" style="margin-bottom:4px;border:none;padding:0">Player statistics</div>
+          <div style="font-size:14px;color:var(--secondary)">Complete batting, bowling, fielding, and MVP numbers.</div>
+        </div>
+        <input type="text" id="pstatSearch" placeholder="Search player or team" oninput="renderPlayerStatsTab()"
+          style="min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:2px;font-size:16px;font-weight:500;background:var(--surface);color:var(--text);min-width:220px">
       </div>
-      <div style="overflow-x:auto">
-        <table>
-          <thead><tr><th>Rank</th><th>Player</th><th>Team</th><th>Runs</th><th>Wkts</th><th>Field</th><th>Avg PI</th><th>MVP</th></tr></thead>
-          <tbody id="mvpTableBody"></tbody>
+      <div class="tbl-scroll">
+        <table class="standings-tbl">
+          <thead>
+            <tr>
+              <th class="sticky-col">Player</th>
+              <th>Team</th>
+              <th>M</th>
+              <th>Runs (B)</th>
+              <th>HS</th>
+              <th>4s/6s</th>
+              <th>Avg</th>
+              <th>SR</th>
+              <th>Ov</th>
+              <th>Wkts</th>
+              <th>Econ</th>
+              <th>Field</th>
+              <th>MVP</th>
+            </tr>
+          </thead>
+          <tbody id="fullStatsBody"></tbody>
         </table>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1rem">
-      <div class="card" style="overflow-x:auto">
-        <div style="font-weight:700;font-size:14.5px;color:var(--gold-hi);margin-bottom:8px">Top Batters</div>
-        <table><thead><tr><th>Player</th><th>Inn</th><th>Runs</th><th>HS</th><th>4s/6s</th><th>SR</th></tr></thead><tbody id="topBatBody"></tbody></table>
-      </div>
-      <div class="card" style="overflow-x:auto">
-        <div style="font-weight:700;font-size:14.5px;color:var(--gold-hi);margin-bottom:8px">Top Bowlers</div>
-        <table><thead><tr><th>Player</th><th>Ov</th><th>Runs</th><th>Wkts</th><th>BBI</th><th>Econ</th></tr></thead><tbody id="topBowlBody"></tbody></table>
-      </div>
-    </div>
   </div>
 
-  <!-- FULL PLAYER STATS TAB -->
-  <div id="tab-pstats" class="page">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:1rem">
-      <div>
-        <div class="ed-title" style="margin-bottom:4px;border:none;padding:0">Every Stat Earned. Nothing Gifted.</div>
-        <div style="font-size:12px;color:var(--muted)">Complete tournament record across every match played.</div>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-credits">
+        <span>For more queries, enquire at</span>
+        <a class="footer-link" href="mailto:khushjain8419@gmail.com">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          khushjain8419@gmail.com
+        </a>
       </div>
-      <input type="text" id="pstatSearch" placeholder="Search player or team..." oninput="renderPlayerStatsTab()"
-        style="padding:7px 12px;border:1px solid var(--border);border-radius:9px;font-size:12.5px;font-weight:500;background:var(--surface);color:var(--text);min-width:215px">
+      <div class="footer-desk-row">
+        <a href="login.html?role=admin" class="footer-desk-btn">Organiser desk</a>
+        <a href="login.html?role=umpire" class="footer-desk-btn">Umpire login</a>
+        <a href="index.html?viewer=1" id="footerShowcaseBtn" class="footer-desk-btn">Overview</a>
+      </div>
     </div>
-    <div class="card" style="overflow-x:auto">
-      <table>
-        <thead>
-          <tr><th>Player</th><th>Team</th><th>M</th><th>Runs (B)</th><th>HS</th><th>4s/6s</th><th>Avg</th><th>SR</th><th>Ov</th><th>Wkts</th><th>Econ</th><th>Field</th><th>MVP</th></tr>
-        </thead>
-        <tbody id="fullStatsBody"></tbody>
-      </table>
-    </div>
+  </footer>
+
+  <div class="cf-mobile-dock visible" id="scMobDock" role="navigation" aria-label="Match Center Bar">
+    <button type="button" class="cf-dock-btn primary" data-tab="matches"
+      onclick="showTab('matches', document.querySelectorAll('#mainNav button')[0])">Matches</button>
+    <button type="button" class="cf-dock-btn" data-tab="scorer"
+      onclick="showTab('scorer', document.getElementById('navScorerBtn'))">Scorer</button>
+    <button type="button" class="cf-dock-btn" data-tab="points"
+      onclick="showTab('points', document.querySelectorAll('#mainNav button')[2])">Points</button>
+    <button type="button" class="cf-dock-btn" data-tab="leaders"
+      onclick="showTab('leaders', document.querySelectorAll('#mainNav button')[3])">MVP</button>
+    <button type="button" class="cf-dock-btn" data-tab="pstats"
+      onclick="showTab('pstats', document.querySelectorAll('#mainNav button')[4])">Stats</button>
   </div>
-</div>
 
-<footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-credits">
-      <span>For more queries, enquire at</span>
-      <a class="footer-link" href="mailto:khushjain8419@gmail.com">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-        khushjain8419@gmail.com
-      </a>
-    </div>
-    <div class="footer-desk-row">
-      <a href="login.html?role=admin" class="footer-desk-btn" style="display:inline-flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg> Tournament Desk</a>
-      <a href="login.html?role=umpire" class="footer-desk-btn" style="display:inline-flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Umpire Login</a>
-      <a href="index.html?viewer=1" id="footerShowcaseBtn" class="footer-desk-btn" style="display:inline-flex;align-items:center;gap:5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> Showcase</a>
-    </div>
-  </div>
-</footer>
-
-<div class="cf-mobile-dock visible" id="scMobDock" role="navigation" aria-label="Match Center Bar">
-  <button type="button" class="cf-dock-btn" onclick="showTab('matches', document.querySelectorAll('#mainNav button')[0])">Matches</button>
-  <button type="button" class="cf-dock-btn primary" onclick="showTab('scorer', document.getElementById('navScorerBtn'))">Live Scorer</button>
-  <button type="button" class="cf-dock-btn" onclick="showTab('points', document.querySelectorAll('#mainNav button')[2])">Points</button>
-  <button type="button" class="cf-dock-btn" onclick="showTab('leaders', document.querySelectorAll('#mainNav button')[3])">MVP</button>
-</div>
-
-<!-- SCHEDULE MATCH MODAL (STEP-BY-STEP WIZARD) -->
+  <!-- SCHEDULE MATCH MODAL (STEP-BY-STEP WIZARD) -->
   <div class="ov" id="scheduleModal" onclick="if(event.target===this)closeModal('scheduleModal')">
-    <div class="modal"><button class="cx" onclick="closeModal('scheduleModal')">✕</button>
-      <h3>📅 Schedule New Match</h3>
+    <div class="modal"><button class="cx" onclick="closeModal('scheduleModal')" aria-label="Close">✕</button>
+      <h3>Schedule new match</h3>
       <div id="scheduleWizardBody"></div>
     </div>
   </div>
 
   <!-- WICKET MODAL (3-STEP: WHO OUT -> DISMISSAL TYPE -> NEXT BATTER) -->
   <div class="ov" id="wicketModal" onclick="if(event.target===this)closeModal('wicketModal')">
-    <div class="modal"><button class="cx" onclick="closeModal('wicketModal')">✕</button>
-      <h3>☝️ Record Wicket</h3>
+    <div class="modal"><button class="cx" onclick="closeModal('wicketModal')" aria-label="Close">✕</button>
+      <h3>Record wicket</h3>
       <div id="wicketWizardBody"></div>
     </div>
   </div>
 
   <!-- RETIRE HURT MODAL (VISUAL TAP PICKER) -->
   <div class="ov" id="retireHurtModal" onclick="if(event.target===this)closeModal('retireHurtModal')">
-    <div class="modal"><button class="cx" onclick="closeModal('retireHurtModal')">✕</button>
-      <h3>Retire Hurt</h3>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:0.85rem">
-        Does <strong>not</strong> count as a wicket or a ball bowled. The batter remains <strong>Not Out</strong> and
+    <div class="modal"><button class="cx" onclick="closeModal('retireHurtModal')" aria-label="Close">✕</button>
+      <h3>Retire hurt</h3>
+      <p style="font-size:14px;color:var(--secondary);margin-bottom:14px">
+        Does <strong>not</strong> count as a wicket or a ball bowled. The batter remains <strong>not out</strong> and
         can return later.
       </p>
       <div id="retireHurtBody"></div>
@@ -616,13 +3152,13 @@
 
   <!-- POOL PLAYER TAP PICKER MODAL (WITH PHOTOS) -->
   <div class="ov" id="poolPickerModal" onclick="if(event.target===this)closeModal('poolPickerModal')">
-    <div class="modal"><button class="cx" onclick="closeModal('poolPickerModal')">✕</button>
-      <h3 id="poolPickerTitle">Add Squad Players</h3>
+    <div class="modal"><button class="cx" onclick="closeModal('poolPickerModal')" aria-label="Close">✕</button>
+      <h3 id="poolPickerTitle">Add squad players</h3>
       <div class="fr" style="margin-bottom:10px">
-        <input id="poolSearchInput" placeholder="🔍 Search player name or role..." oninput="renderPoolPickerList()">
+        <input id="poolSearchInput" placeholder="Search player name or role" oninput="renderPoolPickerList()">
       </div>
       <div class="tap-list" id="poolPickerList"></div>
-      <div style="display:flex;gap:8px;margin-top:0.9rem">
+      <div style="display:flex;gap:8px;margin-top:14px">
         <button class="btn btn-p" style="flex:1" onclick="closeModal('poolPickerModal')">Done</button>
       </div>
     </div>
@@ -630,28 +3166,28 @@
 
   <!-- MANAGE GROUPS MODAL -->
   <div class="ov" id="groupsModal" onclick="if(event.target===this)closeModal('groupsModal')">
-    <div class="modal"><button class="cx" onclick="closeModal('groupsModal')">✕</button>
-      <h3>⚙️ Tournament Points Table Groups</h3>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:0.85rem">
-        Divide teams into groups (Group A, Group B, etc.) or keep a single combined League points table.
+    <div class="modal"><button class="cx" onclick="closeModal('groupsModal')" aria-label="Close">✕</button>
+      <h3>Points table groups</h3>
+      <p style="font-size:14px;color:var(--secondary);margin-bottom:12px">
+        Divide teams into groups or keep a single combined standings table.
       </p>
-      <div class="fr"><label>Table Format</label>
+      <div class="fr"><label for="gModeSelect">Table format</label>
         <select id="gModeSelect" onchange="onGroupModeChange()">
-          <option value="single">Single Combined Table (All Teams)</option>
-          <option value="groups">Divided into Groups (Group A, Group B, ...)</option>
+          <option value="single">Single combined table (All teams)</option>
+          <option value="groups">Divided into groups (Group A, Group B...)</option>
         </select>
       </div>
       <div id="groupsAssignSection" style="display:none">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-          <button type="button" class="btn btn-s" onclick="autoSplitGroups(2)">⚡ Auto Split A / B</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button type="button" class="btn btn-s" onclick="autoSplitGroups(2)">Auto split A / B</button>
           <button type="button" class="btn" onclick="autoSplitGroups(3)">Split A / B / C</button>
         </div>
         <div id="groupsTeamList"
-          style="max-height:290px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;padding:8px;background:#082436;margin-bottom:10px">
+          style="max-height:290px;overflow-y:auto;border:1px solid var(--line);border-radius:2px;padding:8px;background:var(--bg);margin-bottom:12px">
         </div>
       </div>
-      <div style="display:flex;gap:8px;margin-top:1rem">
-        <button class="btn btn-p" style="flex:1" onclick="saveGroupsConfig()">✓ Save Groups</button>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-p" style="flex:1" onclick="saveGroupsConfig()">Save groups</button>
         <button class="btn" onclick="closeModal('groupsModal')">Cancel</button>
       </div>
     </div>
@@ -659,20 +3195,21 @@
 
   <!-- EXTRAS MODAL (WD / NB / B / LB) -->
   <div class="ov" id="extraModal" onclick="if(event.target===this)closeModal('extraModal')">
-    <div class="modal"><button class="cx" onclick="closeModal('extraModal')">✕</button>
-      <h3 id="extraModalTitle">Extra Runs</h3>
-      <p id="extraModalDesc" style="font-size:12px;color:var(--muted);margin-bottom:1rem"></p>
+    <div class="modal"><button class="cx" onclick="closeModal('extraModal')" aria-label="Close">✕</button>
+      <h3 id="extraModalTitle">Extra runs</h3>
+      <p id="extraModalDesc" style="font-size:14px;color:var(--secondary);margin-bottom:14px"></p>
       <div id="extraChoices" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
     </div>
   </div>
 
   <!-- CHANGE BOWLER / BATTER MODAL (TAP LIST WITH PHOTOS) -->
   <div class="ov" id="pickPlayerModal" onclick="if(event.target===this)closeModal('pickPlayerModal')">
-    <div class="modal"><button class="cx" onclick="closeModal('pickPlayerModal')">✕</button>
-      <h3 id="pickPlayerTitle">Select Player</h3>
-      <p id="pickPlayerLabel" style="font-size:12px;color:var(--muted);margin-bottom:10px">Tap a player to select</p>
+    <div class="modal"><button class="cx" onclick="closeModal('pickPlayerModal')" aria-label="Close">✕</button>
+      <h3 id="pickPlayerTitle">Select player</h3>
+      <p id="pickPlayerLabel" style="font-size:14px;color:var(--secondary);margin-bottom:10px">Tap a player to select
+      </p>
       <div class="tap-list" id="pickPlayerList"></div>
-      <div style="display:flex;gap:8px;margin-top:0.9rem">
+      <div style="display:flex;gap:8px;margin-top:14px">
         <button class="btn" style="flex:1" onclick="closeModal('pickPlayerModal')">Cancel</button>
       </div>
     </div>
@@ -680,8 +3217,9 @@
 
   <!-- FULL SCORECARD MODAL -->
   <div class="ov" id="scorecardModal" onclick="if(event.target===this)closeModal('scorecardModal')">
-    <div class="modal wide"><button class="cx" onclick="closeModal('scorecardModal')">✕</button>
-      <h3 id="scModalTitle">Match Scorecard</h3>
+    <div class="modal wide"><button class="cx" onclick="closeModal('scorecardModal')"
+        aria-label="Close">✕</button>
+      <h3 id="scModalTitle">Match scorecard</h3>
       <div id="scModalBody"></div>
     </div>
   </div>
@@ -753,6 +3291,18 @@
     window.addEventListener('resize', updateSticky, { passive: true });
     requestAnimationFrame(updateSticky);
 
+    function announceScore(txt) {
+      const el = document.getElementById('scAriaLive');
+      if (el) el.textContent = txt;
+    }
+
+    async function cfConfirmDialog(title, message, confirmText = 'Confirm', danger = true) {
+      if (window.CricForgeUI && typeof window.CricForgeUI.confirm === 'function') {
+        return await window.CricForgeUI.confirm({ title, message, confirmText, danger });
+      }
+      return window.confirm(message);
+    }
+
     function showMsg(text, type = 'ok') {
       const el = document.getElementById('msgBanner');
       el.className = 'msg cf-toast ' + (type === 'err' ? 'msg-err' : 'msg-ok');
@@ -778,7 +3328,7 @@
         document.title = `${tn} — Live Match Center`;
         const bw = document.querySelector('#topbarBrand .brand-word');
         if (bw) bw.textContent = tn; const bm = document.querySelector('#genderBar .brand-mark-sm'); if (bm && snap.data().tournamentLogo) bm.innerHTML = `<img src="${snap.data().tournamentLogo}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:7px">`;
-      }, () => {});
+      }, () => { });
     }
 
     window.copyShareScoring = async () => {
@@ -807,7 +3357,7 @@
               umpireLabel = 'Tournament Organiser';
             }
           }
-        } catch {}
+        } catch { }
       }
       if (user && !isAdmin) {
         try {
@@ -820,12 +3370,13 @@
               umpireLabel = lbl ? `Umpire · ${lbl}` : 'Umpire Scorer';
             }
           }
-        } catch {}
+        } catch { }
       }
       applyRole();
       if (isAdmin || _isShareLive) {
         if (!_listenersStarted) { _listenersStarted = true; listenAll(); }
       }
+      if (isAdmin) flushOfflineQueue();
       renderAll();
     });
 
@@ -877,6 +3428,23 @@
 
         onSnapshot(doc(db, 'tournaments', fsTourneyDoc), (snap) => {
           if (_pendingSaves[g] > 0) return; // keep local optimistic state until queued saves finish
+          if (isAdmin && g === gender) {
+            try {
+              const qRaw = localStorage.getItem(_offlineQueueKey());
+              if (qRaw) {
+                const qObj = JSON.parse(qRaw);
+                const cloudTs = snap.exists() ? Number(snap.data().updatedAt || 0) : 0;
+                if (qObj && Array.isArray(qObj.matches) && Number(qObj.updatedAt || 0) >= cloudTs) {
+                  STATE[g].matches = qObj.matches;
+                  STATE[g].groups = (qObj.groups && typeof qObj.groups === 'object') ? qObj.groups : {};
+                  STATE[g].groupMode = qObj.groupMode === 'groups' ? 'groups' : 'single';
+                  syncOfflineBadge();
+                  renderAll();
+                  return;
+                }
+              }
+            } catch { }
+          }
           if (snap.exists()) {
             const d = snap.data();
             const incoming = Array.isArray(d.matches) ? d.matches : [];
@@ -903,32 +3471,89 @@
       listenAll();
     }
 
+    const _offlineQueueKey = () => `cf_offline_tourney_${tenantId}_${fsTourneyDoc}`;
+    function syncOfflineBadge() {
+      const badge = document.getElementById('scOfflineBadge');
+      const banner = document.getElementById('scNetBanner');
+      const bannerTxt = document.getElementById('scNetBannerText');
+      const isOff = typeof navigator !== 'undefined' && navigator.onLine === false;
+      let hasQueued = false;
+      try { hasQueued = !!localStorage.getItem(_offlineQueueKey()); } catch { }
+      const show = isOff || hasQueued;
+      if (badge) {
+        badge.style.display = show ? 'inline-flex' : 'none';
+        badge.textContent = isOff ? 'Offline · Saving locally' : 'Queued scores waiting to sync';
+      }
+      if (banner) {
+        banner.classList.toggle('on', show);
+        if (bannerTxt) {
+          bannerTxt.textContent = isOff
+            ? 'Offline · No network detected. Scores are saved on this device and will sync automatically.'
+            : 'Connection restored · Queued ball-by-ball updates waiting to sync to cloud.';
+        }
+      }
+    }
+    window.addEventListener('offline', syncOfflineBadge);
+    syncOfflineBadge();
+
+    function buildTourneyPayload(tgt) {
+      const mvpByPlayer = {};
+      if (tgt === gender) {
+        const { playerRows } = computeTournamentStats();
+        playerRows.forEach(p => {
+          if (p.matchCount > 0 || p.mvp > 0) {
+            mvpByPlayer[String(p.id)] = { runs: p.runs, balls: p.balls, wickets: p.wickets, avgPi: p.avgPi, mvp: p.mvp };
+          }
+        });
+      }
+      return {
+        matches: STATE[tgt].matches,
+        groups: STATE[tgt].groups || {},
+        groupMode: STATE[tgt].groupMode || 'single',
+        mvpByPlayer,
+        updatedAt: Date.now()
+      };
+    }
+
+    async function flushOfflineQueue() {
+      if (!isAdmin || !navigator.onLine) return false;
+      let raw = null;
+      try { raw = localStorage.getItem(_offlineQueueKey()); } catch { }
+      if (!raw) return true;
+      try {
+        const queued = JSON.parse(raw);
+        if (queued && Array.isArray(queued.matches)) {
+          await setDoc(doc(db, 'tournaments', fsTourneyDoc), queued);
+          try { localStorage.removeItem(_offlineQueueKey()); } catch { }
+          syncOfflineBadge();
+          showMsg('Offline scores synced to cloud.', 'ok');
+          return true;
+        }
+      } catch { }
+      return false;
+    }
+    window.addEventListener('online', () => { syncOfflineBadge(); if (isAdmin) flushOfflineQueue(); });
+
     function saveTournament(g) {
       if (!isAdmin) { showMsg('Sign in as Umpire / Admin to save changes.', 'err'); return Promise.resolve(false); }
       const tgt = g || gender;
+      const payload = buildTourneyPayload(tgt);
+      try { localStorage.setItem(_offlineQueueKey(), JSON.stringify(payload)); } catch { }
+      syncOfflineBadge();
       _pendingSaves[tgt] += 1;
       const job = _saveChain[tgt].then(async () => {
         try {
-          const mvpByPlayer = {};
-          if (tgt === gender) {
-            const { playerRows } = computeTournamentStats();
-            playerRows.forEach(p => {
-              if (p.matchCount > 0 || p.mvp > 0) {
-                mvpByPlayer[String(p.id)] = { runs: p.runs, balls: p.balls, wickets: p.wickets, avgPi: p.avgPi, mvp: p.mvp };
-              }
-            });
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            throw new Error('Offline — saved locally until connection returns');
           }
-          await setDoc(doc(db, 'tournaments', fsTourneyDoc), {
-            matches: STATE[tgt].matches,
-            groups: STATE[tgt].groups || {},
-            groupMode: STATE[tgt].groupMode || 'single',
-            mvpByPlayer,
-            updatedAt: Date.now()
-          });
+          await setDoc(doc(db, 'tournaments', fsTourneyDoc), payload);
+          try { localStorage.removeItem(_offlineQueueKey()); } catch { }
+          syncOfflineBadge();
           return true;
         } catch (e) {
           console.error('Tournament save error:', e);
-          showMsg('Save failed: ' + (e.message || 'Check permissions/connection'), 'err');
+          syncOfflineBadge();
+          showMsg('Queued locally: ' + (e.message || 'Check permissions/connection'), 'err');
           return false;
         } finally {
           _pendingSaves[tgt] = Math.max(0, _pendingSaves[tgt] - 1);
@@ -949,6 +3574,9 @@
       document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active', 'male'));
       document.getElementById('tab-' + name).classList.add('active');
       if (btn) btn.classList.add('active', gender);
+      document.querySelectorAll('#scMobDock .cf-dock-btn').forEach(b => {
+        b.classList.toggle('primary', b.dataset.tab === name);
+      });
       renderAll();
       if (window.CricForgeUI) requestAnimationFrame(() => window.CricForgeUI.refreshGlides());
     };
@@ -1214,14 +3842,14 @@
       const teams = S().teams;
       const stepsHtml = `<div class="wiz-steps">
       <span class="wiz-dot ${_schedWiz.step === 1 ? 'active' : 'done'}">1. Pick Teams</span>
-      <span class="wiz-dot ${_schedWiz.step === 2 ? 'active' : ''}">2. Stage &amp; Overs</span>
+      <span class="wiz-dot ${_schedWiz.step === 2 ? 'active' : ''}">2. Stage & Overs</span>
     </div>`;
 
       if (_schedWiz.step === 1) {
         body.innerHTML = stepsHtml + `
         <div class="fr"><label>Select Team A</label>
           <div class="tap-grid">${teams.map(t => `<button type="button" class="tap-card ${Number(_schedWiz.teamAId) === Number(t.id) ? 'selected' : ''}" onclick="schedPickTeam('A', ${t.id})">
-            <span style="font-weight:800;font-size:13px;flex:1">${esc(t.name)}</span>
+            <span style="font-weight:800;font-size:14px;flex:1">${esc(t.name)}</span>
             ${Number(_schedWiz.teamAId) === Number(t.id) ? '<span>✓</span>' : ''}
           </button>`).join('')}</div>
         </div>
@@ -1230,20 +3858,20 @@
           const same = Number(_schedWiz.teamAId) === Number(t.id);
           const sel = Number(_schedWiz.teamBId) === Number(t.id);
           return `<button type="button" class="tap-card ${sel ? 'selected' : ''} ${same ? 'disabled' : ''}" onclick="schedPickTeam('B', ${t.id})">
-              <span style="font-weight:800;font-size:13px;flex:1">${esc(t.name)}</span>
+              <span style="font-weight:800;font-size:14px;flex:1">${esc(t.name)}</span>
               ${sel ? '<span>✓</span>' : ''}
             </button>`;
         }).join('')}</div>
         </div>
         <div style="display:flex;gap:8px;margin-top:1rem">
-          <button type="button" class="btn btn-p" style="flex:1" onclick="schedNextStep()">Next: Stage &amp; Overs →</button>
+          <button type="button" class="btn btn-p" style="flex:1" onclick="schedNextStep()">Next: Stage & Overs →</button>
           <button type="button" class="btn" onclick="closeModal('scheduleModal')">Cancel</button>
         </div>`;
       } else {
         const stages = ['League', 'Quarter-Final', 'Semi-Final', 'Final'];
         const ovPresets = [5, 6, 8, 10, 12, 15, 20];
         body.innerHTML = stepsHtml + `
-        <div style="font-size:12px;font-weight:700;margin-bottom:10px;padding:7px 10px;background: #082436;border:1px solid var(--border2);color:var(--gold-hi);border-radius:10px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px;padding:7px 10px;background: var(--bg);border:1px solid var(--border2);color:var(--gold-hi);border-radius:10px">
           ${esc(teamName(_schedWiz.teamAId))} vs ${esc(teamName(_schedWiz.teamBId))}
         </div>
         <div class="fr"><label>Stage</label>
@@ -1332,7 +3960,8 @@
     };
 
     window.deleteMatch = async (matchId) => {
-      if (!isAdmin || !confirm('Delete this match and all its scores?')) return;
+      if (!isAdmin) return;
+      if (!(await cfConfirmDialog('Delete Match?', 'Delete this match and all recorded ball-by-ball scores permanently?', 'Delete Match', true))) return;
       S().matches = S().matches.filter(m => m.id !== matchId);
       if (S().activeMatchId === matchId) S().activeMatchId = (S().matches[0] || {}).id || null;
       renderAll();
@@ -1366,14 +3995,14 @@
         return `<button type="button" class="tap-card ${inSquad ? 'selected' : ''}" onclick="togglePoolPlayerInRoster('${p.id}')">
         ${playerAvatarHtml(p.id, m, 36)}
         <div style="flex:1;min-width:0">
-          <div style="font-weight:700;font-size:13px">${esc(p.name)}</div>
-          <div style="font-size:11px;color:var(--muted)">${esc(p.role || 'Player')}</div>
+          <div style="font-weight:700;font-size:14px">${esc(p.name)}</div>
+          <div style="font-size:14px;color:var(--muted)">${esc(p.role || 'Player')}</div>
         </div>
-        <span style="font-size:12px;font-weight:800">${inSquad ? '✓ Added' : '+ Add'}</span>
+        <span style="font-size:14px;font-weight:800">${inSquad ? '✓ Added' : '+ Add'}</span>
       </button>`;
       }).join('') : (window.CricForgeUI && window.CricForgeUI.emptyState
         ? window.CricForgeUI.emptyState({ title: 'Pool Filter Empty', body: 'No unassigned contenders match your search — try clearing the filter or adding a guest player.' })
-        : '<div style="text-align:center;color:var(--muted);padding:1rem;font-size:12px">No matching players in auction pool.</div>');
+        : '<div style="text-align:center;color:var(--muted);padding:1rem;font-size:14px">No matching players in auction pool.</div>');
       hydratePlayerPhotos();
     };
 
@@ -1598,6 +4227,7 @@
         if (m.status === 'completed') window.CricForgeUI.setMatchdayEnv('mvp');
       }
       renderAll();
+      announceScore(`${label} recorded. Score ${inn.runs} for ${inn.wickets} in ${ovStr(inn.legalBalls)} overs.`);
       saveTournament();
 
       // Prompt for next bowler automatically when over finishes & innings still ongoing
@@ -1694,7 +4324,7 @@
               ${playerAvatarHtml(inn.strikerId, m, 42)}
               <div style="flex:1">
                 <div style="font-weight:800;font-size:14px">${esc((sBat && sBat.name) || 'Striker')} <span class="badge b-done">Striker *</span></div>
-                <div style="font-size:11px;color:var(--muted)">${sBat ? `${sBat.runs} (${sBat.balls})` : '0 (0)'}</div>
+                <div style="font-size:14px;color:var(--muted)">${sBat ? `${sBat.runs} (${sBat.balls})` : '0 (0)'}</div>
               </div>
               <span style="font-weight:800">→</span>
             </button>
@@ -1702,7 +4332,7 @@
               ${playerAvatarHtml(inn.nonStrikerId, m, 42)}
               <div style="flex:1">
                 <div style="font-weight:800;font-size:14px">${esc((nsBat && nsBat.name) || 'Non-Striker')} <span class="badge b-sched">Non-Striker</span></div>
-                <div style="font-size:11px;color:var(--muted)">${nsBat ? `${nsBat.runs} (${nsBat.balls})` : '0 (0)'}</div>
+                <div style="font-size:14px;color:var(--muted)">${nsBat ? `${nsBat.runs} (${nsBat.balls})` : '0 (0)'}</div>
               </div>
               <span style="font-weight:800">→</span>
             </button>
@@ -1716,9 +4346,9 @@
         const needFielder = ['Caught', 'Run Out', 'Stumped'].includes(_wState.type);
         const outBat = _wState.whoOut === 'nonStriker' ? nsBat : sBat;
         body.innerHTML = stepsHtml + `
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:7px 10px;background:#082436;border:1px solid #FFFFFF;color:#FFFFFF;border-radius:10px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:7px 10px;background:var(--bg);border:1px solid #FFFFFF;color:#FFFFFF;border-radius:10px">
           ${playerAvatarHtml(_wState.whoOut === 'nonStriker' ? inn.nonStrikerId : inn.strikerId, m, 30)}
-          <strong style="font-size:13px">Out: ${esc((outBat && outBat.name) || '')}</strong>
+          <strong style="font-size:14px">Out: ${esc((outBat && outBat.name) || '')}</strong>
         </div>
         <div class="fr"><label>Dismissal Type${inn.freeHit ? ' (Free Hit Active)' : ''}</label>
           <div class="pill-row">
@@ -1740,7 +4370,7 @@
             <div class="tap-list" style="max-height:175px">
               ${bowlRoster.map(p => `<button type="button" class="tap-card ${String(_wState.fielderId) === String(p.id) ? 'selected' : ''}" onclick="_wState.fielderId=${String(_wState.fielderId) === String(p.id) ? 'null' : `'${esc(p.id)}'`};renderWicketWizard()">
                 ${playerAvatarHtml(p.id, m, 32)}
-                <span style="font-weight:700;font-size:13px;flex:1">${esc(p.name)}</span>
+                <span style="font-weight:700;font-size:14px;flex:1">${esc(p.name)}</span>
                 ${String(_wState.fielderId) === String(p.id) ? '<span>✓</span>' : ''}
               </button>`).join('')}
             </div>
@@ -1762,8 +4392,8 @@
           return `<button type="button" class="tap-card ${sel ? 'selected' : ''}" onclick="_wState.nextBatterId='${esc(p.id)}';renderWicketWizard()">
                 ${playerAvatarHtml(p.id, m, 36)}
                 <div style="flex:1">
-                  <div style="font-weight:700;font-size:13px">${esc(p.name)}</div>
-                  ${b && b.retiredHurt ? '<div style="font-size:11px;color:#10B981;font-weight:700">🩹 Retired Hurt — Returning</div>' : ''}
+                  <div style="font-weight:700;font-size:14px">${esc(p.name)}</div>
+                  ${b && b.retiredHurt ? '<div style="font-size:14px;color:#10B981;font-weight:700">🩹 Retired Hurt — Returning</div>' : ''}
                 </div>
                 ${sel ? '<span>✓</span>' : ''}
               </button>`;
@@ -1807,11 +4437,11 @@
         <div class="tap-grid">
           <button type="button" class="tap-card ${_rhState.whoRetires === 'striker' ? 'selected' : ''}" onclick="_rhState.whoRetires='striker';renderRetireHurtBody()">
             ${playerAvatarHtml(inn.strikerId, m, 34)}
-            <div><div style="font-weight:700;font-size:12px">${esc((sBat && sBat.name) || 'Striker')}</div><div style="font-size:11px;color:var(--muted)">${sBat ? sBat.runs : 0}*</div></div>
+            <div><div style="font-weight:700;font-size:14px">${esc((sBat && sBat.name) || 'Striker')}</div><div style="font-size:14px;color:var(--muted)">${sBat ? sBat.runs : 0}*</div></div>
           </button>
           <button type="button" class="tap-card ${_rhState.whoRetires === 'nonStriker' ? 'selected' : ''}" onclick="_rhState.whoRetires='nonStriker';renderRetireHurtBody()">
             ${playerAvatarHtml(inn.nonStrikerId, m, 34)}
-            <div><div style="font-weight:700;font-size:12px">${esc((nsBat && nsBat.name) || 'Non-Striker')}</div><div style="font-size:11px;color:var(--muted)">${nsBat ? nsBat.runs : 0}</div></div>
+            <div><div style="font-weight:700;font-size:14px">${esc((nsBat && nsBat.name) || 'Non-Striker')}</div><div style="font-size:14px;color:var(--muted)">${nsBat ? nsBat.runs : 0}</div></div>
           </button>
         </div>
       </div>
@@ -1823,13 +4453,13 @@
         const sel = String(_rhState.replacementId) === String(p.id);
         return `<button type="button" class="tap-card ${sel ? 'selected' : ''}" onclick="_rhState.replacementId='${esc(p.id)}';renderRetireHurtBody()">
                 ${playerAvatarHtml(p.id, m, 34)}
-                <div style="flex:1"><div style="font-weight:700;font-size:13px">${esc(p.name)}</div>${b && b.retiredHurt ? '<div style="font-size:11px;color:#10B981">Returning</div>' : ''}</div>
+                <div style="flex:1"><div style="font-weight:700;font-size:14px">${esc(p.name)}</div>${b && b.retiredHurt ? '<div style="font-size:14px;color:#10B981">Returning</div>' : ''}</div>
                 ${sel ? '<span>✓</span>' : ''}
               </button>`;
       }).join('')}
           </div>
         </div>
-      ` : `<div style="font-size:12px;color:#FFFFFF;background:#082436;border:1px solid #FFFFFF;border-radius:10px;padding:8px 10px;margin-bottom:10px">
+      ` : `<div style="font-size:14px;color:#FFFFFF;background:var(--bg);border:1px solid #FFFFFF;border-radius:10px;padding:8px 10px;margin-bottom:10px">
           No replacement batters available in squad. Add a squad player or use End Innings/Match if unable to continue.
         </div>`}
       <div style="display:flex;gap:8px;margin-top:0.9rem">
@@ -1909,6 +4539,7 @@
         window.CricForgeUI.flashArenaSurge();
       }
       renderAll();
+      announceScore(`Wicket (${type})! Score ${inn.runs} for ${inn.wickets} in ${ovStr(inn.legalBalls)} overs.`);
       saveTournament();
 
       if (!inn.completed && m.status === 'live' && !inn.bowlerId) {
@@ -1947,8 +4578,8 @@
           const sel = String(inn.bowlerId) === String(p.id);
           return `<button type="button" class="tap-card ${sel ? 'selected' : ''}" onclick="selectPickPlayer('${esc(p.id)}')">
           ${playerAvatarHtml(p.id, m, 38)}
-          <div style="flex:1"><div style="font-weight:700;font-size:13px">${esc(p.name)}</div><div style="font-size:11px;color:var(--muted)">${info}</div></div>
-          <span style="font-weight:800;font-size:12px">Select →</span>
+          <div style="flex:1"><div style="font-weight:700;font-size:14px">${esc(p.name)}</div><div style="font-size:14px;color:var(--muted)">${info}</div></div>
+          <span style="font-weight:800;font-size:14px">Select →</span>
         </button>`;
         }).join('');
       } else {
@@ -1961,8 +4592,8 @@
           const b = inn.batters[String(p.id)];
           return `<button type="button" class="tap-card" onclick="selectPickPlayer('${esc(p.id)}')">
           ${playerAvatarHtml(p.id, m, 38)}
-          <div style="flex:1"><div style="font-weight:700;font-size:13px">${esc(p.name)}</div>${b && b.retiredHurt ? '<div style="font-size:11px;color:#10B981;font-weight:700">🩹 Retired Hurt — Return</div>' : ''}</div>
-          <span style="font-weight:800;font-size:12px">Select →</span>
+          <div style="flex:1"><div style="font-weight:700;font-size:14px">${esc(p.name)}</div>${b && b.retiredHurt ? '<div style="font-size:14px;color:#10B981;font-weight:700">🩹 Retired Hurt — Return</div>' : ''}</div>
+          <span style="font-weight:800;font-size:14px">Select →</span>
         </button>`;
         }).join('');
       }
@@ -2021,6 +4652,7 @@
       }
       recomputeInnings(inn, getMatchRoster(m, inn.battingTeamId), getMatchRoster(m, inn.bowlingTeamId));
       showMsg(undoneMsg, 'ok');
+      announceScore(`${undoneMsg} Score now ${inn.runs} for ${inn.wickets}.`);
       renderAll();
       await saveTournament();
     };
@@ -2030,7 +4662,8 @@
       const m = activeMatch();
       if (!m || m.status !== 'live') return;
       const inn = m.innings[m.currentInningsIndex];
-      if (!confirm(m.currentInningsIndex === 0 ? 'End 1st Innings now?' : 'End 2nd Innings & review match result?')) return;
+      const msgTxt = m.currentInningsIndex === 0 ? 'Close the 1st innings now and prepare the chase?' : 'End the 2nd innings and calculate the match result?';
+      if (!(await cfConfirmDialog(m.currentInningsIndex === 0 ? 'End 1st Innings?' : 'End Match Innings?', msgTxt, 'End Innings', false))) return;
       inn.completed = true;
       if (m.currentInningsIndex === 1) {
         const inn1 = m.innings[0];
@@ -2163,7 +4796,7 @@
       <div style="flex:1;min-width:180px">
         <span class="potm-pill">🏆 Player of the Match</span>
         <div class="potm-name">${esc(potmPerf.name)}</div>
-        <div style="font-size:13px;font-weight:700;color:var(--platinum)">${esc(potmPerf.teamName)}</div>
+        <div style="font-size:14px;font-weight:700;color:var(--platinum)">${esc(potmPerf.teamName)}</div>
         <div class="potm-meta">${esc(statsSummary)}</div>
       </div>
     </div>`;
@@ -2557,44 +5190,54 @@
       const fStage = document.getElementById('stageFilter').value;
       const list = S().matches.filter(m => !fStage || m.stage === fStage);
       if (!list.length) {
-        el.innerHTML = `<div class="card cf-reveal-stage" data-spotlight style="text-align:center;padding:3rem 1.5rem;color:var(--muted)">
-        <div style="width:52px;height:52px;margin:0 auto 1rem;border-radius:14px;background:var(--surface2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;color:var(--gold-hi)">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        if (!isAdmin && !_isShareLive && tenantId === 'main') {
+          el.innerHTML = `<div class="card" style="text-align:center;padding:36px 20px;color:var(--secondary)">
+            <div style="font-family:var(--font-display);font-size:16px;font-weight:800;text-transform:uppercase;color:var(--yellow);margin-bottom:6px">Private Match Center</div>
+            <div style="font-family:var(--font-display);font-size:28px;font-weight:800;text-transform:uppercase;color:var(--text);margin-bottom:8px">Tournament link or sign-in required</div>
+            <div style="font-size:14px;max-width:44ch;margin:0 auto 18px;line-height:1.55">Live scorecards are isolated per league. Open the spectator link shared by your organiser or sign in with your Umpire ID.</div>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+              <a href="login.html?role=umpire" class="btn btn-p">Umpire login</a>
+              <a href="index.html?viewer=1" class="btn">Back to overview</a>
+            </div>
+          </div>`;
+          return;
+        }
+        el.innerHTML = `<div class="cf-empty-state">
+        <div class="cf-empty-crest" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         </div>
-        <div style="font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:600;color:var(--platinum)">The Pitch Is Ready. Waiting for First Ball.</div>
-        <div style="font-size:13px;margin-top:6px;max-width:44ch;margin-inline:auto;line-height:1.55">${isAdmin ? 'Hit <strong>+ Schedule Match</strong> above to lock in League, Semi-Final, or Final fixtures.' : 'As soon as the Desk schedules the opening clash, scores stream here live.'}</div>
+        <div class="cf-empty-title">No fixtures scheduled yet</div>
+        <div class="cf-empty-body">${isAdmin ? 'Select Schedule match above to add League, Semi-Final, or Final fixtures.' : 'Live scorecards will appear here once the tournament starts.'}</div>
       </div>`;
-        if (window.CricForgeUI) window.CricForgeUI.bindSurfaces(el);
         return;
       }
       el.innerHTML = `<div class="mgrid">${list.map(m => {
         const isPendingEnd = m.status === 'completed' && m.finalized === false;
         const stCls = m.status === 'live' ? 'b-live' : isPendingEnd ? 'b-qf' : m.status === 'completed' ? 'b-done' : 'b-sched';
-        const stTxt = m.status === 'live' ? '<span class="cf-live-dot"></span>LIVE' : isPendingEnd ? 'Confirm End' : m.status === 'completed' ? 'Completed' : 'Scheduled';
+        const stTxt = m.status === 'live' ? '<span class="cf-live-dot"></span>LIVE' : isPendingEnd ? 'Confirm end' : m.status === 'completed' ? 'Final' : 'Scheduled';
         const innA = (m.innings || []).find(i => Number(i.battingTeamId) === Number(m.teamAId));
         const innB = (m.innings || []).find(i => Number(i.battingTeamId) === Number(m.teamBId));
         const sA = innA ? `${innA.runs}/${innA.wickets} (${ovStr(innA.legalBalls)})` : '—';
         const sB = innB ? `${innB.runs}/${innB.wickets} (${ovStr(innB.legalBalls)})` : '—';
         const potmObj = (m.status === 'completed' && m.finalized !== false && m.potmId) ? findPlayerRecord(m, m.potmId) : null;
-        return `<div class="mcard" data-spotlight>
+        return `<div class="mcard">
         <div class="mcard-head">
-          <div style="display:flex;gap:5px;align-items:center">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <span class="badge ${stageBadgeClass(m.stage)}">${esc(m.stage)}</span>
-            <span style="font-size:12px;font-weight:700;color:var(--muted)">${esc(m.title)} · ${m.oversLimit} Ov</span>
+            <span style="font-size:14px;font-weight:700;color:var(--secondary)">${esc(m.title)} · ${m.oversLimit} ov</span>
           </div>
           <span class="badge ${stCls}">${stTxt}</span>
         </div>
         <div class="mcard-team"><span>${esc(teamName(m.teamAId))}</span><span class="mcard-score">${sA}</span></div>
         <div class="mcard-team"><span>${esc(teamName(m.teamBId))}</span><span class="mcard-score">${sB}</span></div>
         ${m.resultText ? `<div class="mcard-res">${esc(m.resultText)}${potmObj ? ` · POTM: ${esc(potmObj.name)}` : ''}</div>` : ''}
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px">
           ${m.status !== 'scheduled' ? `<button class="btn" onclick="openScorecardModal('${m.id}')">Scorecard</button>` : ''}
-          ${isAdmin ? `<button class="btn btn-p" onclick="openMatchInScorer('${m.id}')">${m.status === 'live' ? 'Continue Scoring' : m.status === 'scheduled' ? 'Start / Score' : 'Match View'}</button>` : (m.status === 'live' ? `<button class="btn btn-s" onclick="openMatchInScorer('${m.id}')"><span class="cf-live-dot"></span>Watch Live</button>` : '')}
-          ${isAdmin ? `<button class="btn btn-d" style="margin-left:auto" onclick="deleteMatch('${m.id}')">✕</button>` : ''}
+          ${isAdmin ? `<button class="btn btn-p" onclick="openMatchInScorer('${m.id}')">${m.status === 'live' ? 'Continue scoring' : m.status === 'scheduled' ? 'Start match' : 'Match view'}</button>` : (m.status === 'live' ? `<button class="btn btn-s" onclick="openMatchInScorer('${m.id}')"><span class="cf-live-dot"></span>Watch live</button>` : '')}
+          ${isAdmin ? `<button class="btn btn-d" style="margin-left:auto" onclick="deleteMatch('${m.id}')" aria-label="Delete match">✕</button>` : ''}
         </div>
       </div>`;
       }).join('')}</div>`;
-      if (window.CricForgeUI) window.CricForgeUI.bindSurfaces(el);
     }
 
     window.renderScorer = () => {
@@ -2609,18 +5252,18 @@
       const m = activeMatch() || S().matches[0];
       S().activeMatchId = m.id;
 
-      const pickerHtml = `<div class="card" style="padding:0.75rem 0.95rem">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:${S().matches.length > 1 ? '8px' : '0'}">
-        <span style="font-size:12px;font-weight:800">${esc(teamName(m.teamAId))} vs ${esc(teamName(m.teamBId))}</span>
+      const pickerHtml = `<div class="card" style="padding:10px 14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:${S().matches.length > 1 ? '8px' : '0'}">
+        <span style="font-family:var(--font-display);font-size:20px;font-weight:800;text-transform:uppercase">${esc(teamName(m.teamAId))} vs ${esc(teamName(m.teamBId))}</span>
         <span class="badge ${stageBadgeClass(m.stage)}">${esc(m.stage)} · ${m.oversLimit} Ov</span>
       </div>
-      ${S().matches.length > 1 ? `<div class="pill-row">${S().matches.map(x => `<button type="button" class="pill-choice ${x.id === m.id ? 'selected' : ''}" onclick="S_pickMatch('${x.id}')" style="font-size:11px;padding:5px 10px;min-height:32px">${esc(teamName(x.teamAId))} vs ${esc(teamName(x.teamBId))}</button>`).join('')}</div>` : ''}
+      ${S().matches.length > 1 ? `<div class="pill-row">${S().matches.map(x => `<button type="button" class="pill-choice ${x.id === m.id ? 'selected' : ''}" onclick="S_pickMatch('${x.id}')" style="min-height:40px">${esc(teamName(x.teamAId))} vs ${esc(teamName(x.teamBId))}</button>`).join('')}</div>` : ''}
     </div>`;
 
       // Match Setup Screen (Scheduled — Step-by-Step: 1. Squads -> 2. Toss -> 3. Openers & Bowler)
       if (m.status === 'scheduled') {
         if (!isAdmin) {
-          el.innerHTML = pickerHtml + `<div class="card" style="text-align:center;padding:2.5rem"><div style="font-size:2rem;margin-bottom:6px">⏳</div><div style="font-weight:700">Match hasn't started yet</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Waiting for Umpire to record the toss and start play.</div></div>`;
+          el.innerHTML = pickerHtml + `<div class="cf-empty-state"><div class="cf-empty-title">Match waiting to start</div><div class="cf-empty-body">Waiting for the umpire to record the toss and start play.</div></div>`;
           return;
         }
         const sw = getSetupState(m);
@@ -2645,18 +5288,18 @@
             <button type="button" class="pill-choice ${curSide === 'teamB' ? 'selected' : ''}" onclick="setSetupProp('${m.id}','squadSide','teamB')">${esc(teamName(m.teamBId))} (${rB.length})</button>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
-            <strong style="font-size:13px">${esc(curTeamName)} Squad (${curRoster.length})</strong>
+            <strong style="font-size:14px">${esc(curTeamName)} Squad (${curRoster.length})</strong>
             <button type="button" class="btn btn-p" onclick="openPoolPicker('${m.id}','${curSide}')">+ Pick from Pool</button>
           </div>
           <div class="tap-list" style="max-height:240px;margin-bottom:10px">
             ${curRoster.length ? curRoster.map(p => `<div class="tap-card" style="cursor:default;padding:7px 10px">
               ${playerAvatarHtml(p.id, m, 32)}
-              <span style="font-weight:700;font-size:13px;flex:1">${esc(p.name)}</span>
-              <button type="button" class="btn btn-d" style="padding:3px 9px;font-size:11px" onclick="removeRosterPlayer('${m.id}','${curSide}','${esc(p.id)}')">✕</button>
-            </div>`).join('') : '<div style="font-size:12px;color:var(--muted);padding:10px;text-align:center">No players in squad yet. Tap "+ Pick from Pool" or add a guest below.</div>'}
+              <span style="font-weight:700;font-size:14px;flex:1">${esc(p.name)}</span>
+              <button type="button" class="btn btn-d" style="padding:3px 9px;font-size:14px" onclick="removeRosterPlayer('${m.id}','${curSide}','${esc(p.id)}')">✕</button>
+            </div>`).join('') : '<div style="font-size:14px;color:var(--muted);padding:10px;text-align:center">No players in squad yet. Tap "+ Pick from Pool" or add a guest below.</div>'}
           </div>
           <div style="display:flex;gap:6px;margin-bottom:1rem">
-            <input id="guestName_${curSide}" placeholder="Or type guest player name..." style="flex:1;padding:8px 10px;border:1.5px solid var(--ink);border-radius:10px;font-size:13px">
+            <input id="guestName_${curSide}" placeholder="Or type guest player name..." style="flex:1;padding:8px 10px;border:1.5px solid var(--ink);border-radius:10px;font-size:14px">
             <button type="button" class="btn btn-s" onclick="addGuestPlayer('${m.id}','${curSide}')">+ Guest</button>
           </div>
           <button type="button" class="btn btn-p" style="width:100%;padding:0.85rem;font-size:14px" onclick="setupNextStep('${m.id}', 2)">Next: Toss →</button>
@@ -2708,31 +5351,31 @@
 
           el.innerHTML = pickerHtml + `<div class="card">
           ${setupStepsHtml}
-          <div class="ed-title" >Openers &amp; Bowler</div>
+          <div class="ed-title" >Openers & Bowler</div>
           <div class="fr"><label>Opening Striker (${esc(teamName(batFirstId))})</label>
             <div class="tap-grid">${batR.map(p => `<button type="button" class="tap-card ${String(sw.strikerId) === String(p.id) ? 'selected' : ''}" onclick="setSetupOpener('${m.id}','strikerId','${esc(p.id)}')">
               ${playerAvatarHtml(p.id, m, 34)}
-              <span style="font-weight:700;font-size:12px;flex:1">${esc(p.name)}</span>
+              <span style="font-weight:700;font-size:14px;flex:1">${esc(p.name)}</span>
               ${String(sw.strikerId) === String(p.id) ? '<span>✓</span>' : ''}
             </button>`).join('')}</div>
           </div>
           <div class="fr"><label>Opening Non-Striker</label>
             <div class="tap-grid">${batR.filter(p => String(p.id) !== String(sw.strikerId)).map(p => `<button type="button" class="tap-card ${String(sw.nonStrikerId) === String(p.id) ? 'selected' : ''}" onclick="setSetupOpener('${m.id}','nonStrikerId','${esc(p.id)}')">
               ${playerAvatarHtml(p.id, m, 34)}
-              <span style="font-weight:700;font-size:12px;flex:1">${esc(p.name)}</span>
+              <span style="font-weight:700;font-size:14px;flex:1">${esc(p.name)}</span>
               ${String(sw.nonStrikerId) === String(p.id) ? '<span>✓</span>' : ''}
             </button>`).join('')}</div>
           </div>
           <div class="fr"><label>Opening Bowler (${esc(teamName(bowlFirstId))})</label>
             <div class="tap-grid">${bowlR.map(p => `<button type="button" class="tap-card ${String(sw.bowlerId) === String(p.id) ? 'selected' : ''}" onclick="setSetupOpener('${m.id}','bowlerId','${esc(p.id)}')">
               ${playerAvatarHtml(p.id, m, 34)}
-              <span style="font-weight:700;font-size:12px;flex:1">${esc(p.name)}</span>
+              <span style="font-weight:700;font-size:14px;flex:1">${esc(p.name)}</span>
               ${String(sw.bowlerId) === String(p.id) ? '<span>✓</span>' : ''}
             </button>`).join('')}</div>
           </div>
-          <div style="display:flex;gap:8px;margin-top:1rem">
-            <button type="button" class="btn" onclick="setSetupProp('${m.id}','step',2)">← Toss</button>
-            <button type="button" class="btn btn-s" style="flex:1;padding:0.85rem;font-size:14px" onclick="startLiveMatch('${m.id}')">🏏 Start Live Scoring</button>
+          <div style="display:flex;gap:8px;margin-top:16px">
+            <button type="button" class="btn" onclick="setSetupProp('${m.id}','step',2)">Back to toss</button>
+            <button type="button" class="btn btn-s" style="flex:1;min-height:48px" onclick="startLiveMatch('${m.id}')">Start live scoring</button>
           </div>
         </div>`;
         }
@@ -2757,34 +5400,34 @@
         const iw = _inn2Wiz[m.id];
         el.innerHTML = pickerHtml + `<div class="card">
         <div class="ed-title" >Innings Break — Target ${inn.runs + 1}</div>
-        <p style="font-size:13px;margin-bottom:1rem"><strong>${esc(teamName(inn.battingTeamId))}</strong> scored <strong>${inn.runs}/${inn.wickets}</strong> in ${ovStr(inn.legalBalls)} overs. <strong>${esc(teamName(inn.bowlingTeamId))}</strong> need <strong>${inn.runs + 1}</strong> runs to win.</p>
+        <p style="font-size:14px;margin-bottom:1rem"><strong>${esc(teamName(inn.battingTeamId))}</strong> scored <strong>${inn.runs}/${inn.wickets}</strong> in ${ovStr(inn.legalBalls)} overs. <strong>${esc(teamName(inn.bowlingTeamId))}</strong> need <strong>${inn.runs + 1}</strong> runs to win.</p>
         ${isAdmin ? `
           <div class="fr"><label>2nd Innings Striker</label>
             <div class="tap-grid">${bat2.map(p => `<button type="button" class="tap-card ${String(iw.strikerId) === String(p.id) ? 'selected' : ''}" onclick="setInn2Pick('${m.id}','strikerId','${esc(p.id)}')">
               ${playerAvatarHtml(p.id, m, 34)}
-              <span style="font-weight:700;font-size:12px;flex:1">${esc(p.name)}</span>
+              <span style="font-weight:700;font-size:14px;flex:1">${esc(p.name)}</span>
               ${String(iw.strikerId) === String(p.id) ? '<span>✓</span>' : ''}
             </button>`).join('')}</div>
           </div>
           <div class="fr"><label>2nd Innings Non-Striker</label>
             <div class="tap-grid">${bat2.filter(p => String(p.id) !== String(iw.strikerId)).map(p => `<button type="button" class="tap-card ${String(iw.nonStrikerId) === String(p.id) ? 'selected' : ''}" onclick="setInn2Pick('${m.id}','nonStrikerId','${esc(p.id)}')">
               ${playerAvatarHtml(p.id, m, 34)}
-              <span style="font-weight:700;font-size:12px;flex:1">${esc(p.name)}</span>
+              <span style="font-weight:700;font-size:14px;flex:1">${esc(p.name)}</span>
               ${String(iw.nonStrikerId) === String(p.id) ? '<span>✓</span>' : ''}
             </button>`).join('')}</div>
           </div>
           <div class="fr"><label>Opening Bowler</label>
             <div class="tap-grid">${bowl2.map(p => `<button type="button" class="tap-card ${String(iw.bowlerId) === String(p.id) ? 'selected' : ''}" onclick="setInn2Pick('${m.id}','bowlerId','${esc(p.id)}')">
               ${playerAvatarHtml(p.id, m, 34)}
-              <span style="font-weight:700;font-size:12px;flex:1">${esc(p.name)}</span>
+              <span style="font-weight:700;font-size:14px;flex:1">${esc(p.name)}</span>
               ${String(iw.bowlerId) === String(p.id) ? '<span>✓</span>' : ''}
             </button>`).join('')}</div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:0.75rem">
-            <button class="btn btn-p" style="flex:1;min-width:190px;padding:0.85rem" onclick="startSecondInnings('${m.id}')">🏏 Start 2nd Innings</button>
-            <button class="btn" onclick="undoLastBall()">Undo Last Ball</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn btn-p" style="flex:1;min-width:190px;min-height:48px" onclick="startSecondInnings('${m.id}')">Start 2nd innings</button>
+            <button class="btn" onclick="undoLastBall()">Undo last ball</button>
           </div>
-        ` : '<div style="color:var(--muted);font-size:13px">Waiting for Umpire to start 2nd innings...</div>'}
+        ` : '<div style="color:var(--secondary);font-size:14px">Waiting for umpire to start 2nd innings.</div>'}
       </div>`;
         hydratePlayerPhotos();
         return;
@@ -2799,10 +5442,10 @@
         const ballsLeft = Math.max(0, m.oversLimit * 6 - inn.legalBalls);
         const rrr = ballsLeft > 0 ? (need / (ballsLeft / 6)).toFixed(2) : '—';
         chaseHtml = m.status === 'completed'
-          ? `<div class="chase-bar" style="background:#082436;border-color:#10B981;color:#10B981">🏆 ${esc(m.resultText)}</div>`
+          ? `<div class="chase-bar" style="border-left-color:var(--success);color:var(--success)">Result: ${esc(m.resultText)}</div>`
           : `<div class="chase-bar">Target: ${target} · Need <strong>${need}</strong> off <strong>${ballsLeft}</strong> balls · RRR: ${rrr}</div>`;
       } else if (m.status === 'completed') {
-        chaseHtml = `<div class="chase-bar" style="background:#082436;border-color:#10B981;color:#10B981">🏆 ${esc(m.resultText)}</div>`;
+        chaseHtml = `<div class="chase-bar" style="border-left-color:var(--success);color:var(--success)">Result: ${esc(m.resultText)}</div>`;
       }
 
       // Current over balls
@@ -2844,32 +5487,32 @@
       const bowler = inn.bowlerId ? inn.bowlers[String(inn.bowlerId)] : null;
 
       const batRowHtml = (b, isStr) => {
-        if (!b) return `<div class="batter-row" style="color:var(--muted)">No batter selected</div>`;
+        if (!b) return `<div class="batter-row" style="color:var(--secondary)">No batter selected</div>`;
         const sr = b.balls > 0 ? ((b.runs / b.balls) * 100).toFixed(1) : '0.0';
         return `<div class="batter-row ${isStr ? 'striker' : ''}">
-        <div style="display:flex;align-items:center;gap:9px;min-width:0">
-          ${playerAvatarHtml(b.id, m, 38)}
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          ${playerAvatarHtml(b.id, m, 40)}
           <div style="min-width:0">
             <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.name)}${isStr ? ' *' : ''}</div>
-            <div style="font-size:11px;color:var(--muted)">4s: ${b.fours} · 6s: ${b.sixes} · SR: ${sr}</div>
+            <div style="font-size:14px;color:var(--secondary)">4s: ${b.fours} · 6s: ${b.sixes} · SR: ${sr}</div>
           </div>
         </div>
-        <div class="stat-mono">${b.runs} <span style="color:var(--muted);font-weight:500">(${b.balls})</span></div>
+        <div class="stat-mono">${b.runs} <span style="color:var(--secondary);font-weight:500">(${b.balls})</span></div>
       </div>`;
       };
 
       const bowlRowHtml = bw => {
-        if (!bw) return `<div class="batter-row" style="color:var(--muted)">Select bowler to continue</div>`;
+        if (!bw) return `<div class="batter-row" style="color:var(--secondary)">Select bowler to continue</div>`;
         const econ = bw.balls > 0 ? (bw.runs / (bw.balls / 6)).toFixed(2) : '0.00';
-        return `<div class="batter-row" style="background: #082436;border-color:var(--border2)">
-        <div style="display:flex;align-items:center;gap:9px;min-width:0">
-          ${playerAvatarHtml(bw.id, m, 38)}
+        return `<div class="batter-row" style="background:var(--raised)">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          ${playerAvatarHtml(bw.id, m, 40)}
           <div style="min-width:0">
             <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(bw.name)}</div>
-            <div style="font-size:11px;color:var(--muted)">M: ${bw.maidens} · WD: ${bw.wides} · NB: ${bw.noBalls} · Econ: ${econ}</div>
+            <div style="font-size:14px;color:var(--secondary)">M: ${bw.maidens} · WD: ${bw.wides} · NB: ${bw.noBalls} · Econ: ${econ}</div>
           </div>
         </div>
-        <div class="stat-mono">${bw.wickets}-${bw.runs} <span style="color:var(--muted);font-weight:500">(${ovStr(bw.balls)})</span></div>
+        <div class="stat-mono">${bw.wickets}-${bw.runs} <span style="color:var(--secondary);font-weight:500">(${ovStr(bw.balls)})</span></div>
       </div>`;
       };
 
@@ -2883,18 +5526,18 @@
       ${isFinalized ? renderPotmShowcaseHtml(m) : ''}
       ${isPendingEnd ? (isAdmin ? `
         <div class="end-confirm-card">
-          <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:18px;font-weight:800;margin-bottom:4px">🏁 Match Complete — ${esc(m.resultText)}</div>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Verify the final ball or tap to choose <strong>Player of the Match</strong>, then tap <strong>End Match</strong>.</p>
+          <div style="font-family:var(--font-display);font-size:24px;font-weight:800;text-transform:uppercase;margin-bottom:4px">Match complete — ${esc(m.resultText)}</div>
+          <p style="font-size:14px;color:var(--secondary);margin-bottom:10px">Verify the final ball or select Player of the Match, then tap End match.</p>
           <div class="fr" style="margin-bottom:8px">
-            <label>Player of the Match (Auto-picked by MVP 2.0)</label>
+            <label>Player of the Match (MVP 2.0 pick)</label>
             <div class="tap-list" style="max-height:220px">
               ${perfs.slice(0, 8).map((p, idx) => {
         const sel = String(p.id) === String(defaultPotmId);
         return `<button type="button" class="tap-card ${sel ? 'selected' : ''}" onclick="_potmPicked['${m.id}']='${esc(p.id)}';renderScorer()">
                   ${playerAvatarHtml(p.id, m, 36)}
                   <div style="flex:1;min-width:0">
-                    <div style="font-weight:800;font-size:13px">${idx === 0 ? '★ ' : ''}${esc(p.name)} <span style="font-size:11px;font-weight:600;color:var(--muted)">(${esc(p.teamName)})</span></div>
-                    <div style="font-size:11px;color:var(--muted)">${esc(formatPotmPerfSummary(p))}</div>
+                    <div style="font-weight:700;font-size:15px">${idx === 0 ? '★ ' : ''}${esc(p.name)} <span style="font-size:14px;font-weight:500;color:var(--secondary)">(${esc(p.teamName)})</span></div>
+                    <div style="font-size:14px;color:var(--secondary)">${esc(formatPotmPerfSummary(p))}</div>
                   </div>
                   ${sel ? '<span style="font-weight:800">✓</span>' : ''}
                 </button>`;
@@ -2902,37 +5545,38 @@
             </div>
           </div>
           <div class="end-actions">
-            <button class="btn" style="padding:0.8rem" onclick="undoLastBall()">↩ Undo</button>
-            <button class="btn btn-p" style="padding:0.8rem" onclick="confirmEndMatch('${m.id}')">🏁 End Match</button>
+            <button class="btn" style="min-height:50px" onclick="undoLastBall()">Undo</button>
+            <button class="btn btn-p" style="min-height:50px" onclick="confirmEndMatch('${m.id}')">End match</button>
           </div>
         </div>
       ` : `
-        <div class="card" style="background: #082436;border-color:var(--border2);color:var(--gold-hi);text-align:center;font-weight:700;font-size:13px">
-          ⏳ Match finished (${esc(m.resultText)}) — waiting for Umpire to confirm & award Player of the Match...
+        <div class="card" style="color:var(--yellow);text-align:center;font-weight:700;font-size:14px">
+          Match finished (${esc(m.resultText)}) — waiting for umpire confirmation.
         </div>
       `) : ''}
-      <div class="score-hero">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
-          <div style="font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-            <span>${esc(teamName(inn.battingTeamId))} <span style="color:var(--muted);font-weight:600">vs ${esc(teamName(inn.bowlingTeamId))}</span></span>
-            ${inn.freeHit ? '<span class="freehit-pill">FREE HIT!</span>' : ''}
+      <div class="score-hero" aria-label="Pinned live score bug">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+          <div style="font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="badge ${m.status === 'completed' ? 'b-done' : 'b-live'}">${m.status === 'completed' ? 'FINAL' : 'LIVE · ' + (m.currentInningsIndex === 0 ? '1ST INN' : '2ND INN')}</span>
+            <span>${esc(teamName(inn.battingTeamId))} <span style="color:var(--secondary);font-weight:700">vs ${esc(teamName(inn.bowlingTeamId))}</span></span>
+            ${inn.freeHit ? '<span class="freehit-pill">FREE HIT</span>' : ''}
             ${scCalloutHtml}
           </div>
-          <div class="stat-mono">CRR: ${crr}</div>
+          <div class="stat-mono" style="font-size:16px">CRR ${crr}</div>
         </div>
         <div class="score-main">
           <div>
             <span class="big-score ${scScoreChanged ? 'cf-score-pop' : ''}" id="scBigScore"><span id="scLiveRuns">${inn.runs}</span>/${inn.wickets}</span>
             <span class="big-overs">(${ovStr(inn.legalBalls)} / ${m.oversLimit} ov)</span>
           </div>
-          <div style="font-size:12px;font-weight:700;color:var(--muted)">
+          <div style="font-size:14px;font-weight:600;color:var(--secondary)">
             Extras: ${inn.extras.wd + inn.extras.nb + inn.extras.b + inn.extras.lb} (wd ${inn.extras.wd}, nb ${inn.extras.nb}, b ${inn.extras.b}, lb ${inn.extras.lb})
           </div>
         </div>
-        ${m.currentInningsIndex === 1 && m.innings[0] && m.status !== 'completed' ? `<div style="height:4px;border-radius:999px;background: #082436;overflow:hidden;margin:6px 0 8px"><div style="height:100%;width:${Math.min(100, Math.round((inn.runs / Math.max(1, m.innings[0].runs + 1)) * 100))}%;background:linear-gradient(90deg,var(--gold),var(--gold-hi));border-radius:999px;transition:width 360ms var(--ease-out)"></div></div>` : ''}
+        ${m.currentInningsIndex === 1 && m.innings[0] && m.status !== 'completed' ? `<div style="height:4px;background:var(--bg);border:1px solid var(--line);margin:8px 0"><div style="height:100%;width:${Math.min(100, Math.round((inn.runs / Math.max(1, m.innings[0].runs + 1)) * 100))}%;background:var(--yellow);transition:width 220ms ease"></div></div>` : ''}
         ${chaseHtml}
         <div class="this-over">
-          <span style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted)">This Over:</span>
+          <span style="font-size:14px;font-weight:700;text-transform:uppercase;color:var(--secondary)">This over:</span>
           ${overBalls.length ? overBalls.map((b, bIdx) => {
         let cls = 'ball-chip';
         if (b.wicket) cls += ' ball-w';
@@ -2941,37 +5585,34 @@
         else if (b.runsBat === 6) cls += ' ball-6';
         if (scBallBowled && bIdx === overBalls.length - 1) cls += ' cf-ball-enter';
         return `<span class="${cls}">${esc(b.label)}</span>`;
-      }).join('') : '<span style="font-size:12px;color:var(--muted)">New over</span>'}
+      }).join('') : '<span style="font-size:14px;color:var(--secondary)">New over</span>'}
         </div>
       </div>
 
       <div class="creases-grid">
         <div class="card" style="margin-bottom:0">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <span style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--muted)">Batters</span>
-            ${isAdmin && m.status === 'live' ? `<div style="display:flex;gap:5px"><button class="btn" style="padding:3px 8px;font-size:11px" onclick="swapStrike()">⇄ Swap</button><button class="btn" style="padding:3px 8px;font-size:11px" onclick="openPickPlayer('striker')">Change</button></div>` : ''}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+            <span style="font-family:var(--font-display);font-size:18px;font-weight:800;text-transform:uppercase;color:var(--secondary)">Batters</span>
+            ${isAdmin && m.status === 'live' ? `<div style="display:flex;gap:6px"><button class="btn" style="min-height:40px;padding:0 10px" onclick="swapStrike()">Swap ends</button><button class="btn" style="min-height:40px;padding:0 10px" onclick="openPickPlayer('striker')">Change</button></div>` : ''}
           </div>
           ${batRowHtml(striker, true)}
           ${batRowHtml(nonStriker, false)}
         </div>
         <div class="card" style="margin-bottom:0">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <span style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--muted)">Bowler</span>
-            ${isAdmin && m.status === 'live' ? `<button class="btn" style="padding:3px 8px;font-size:11px" onclick="openPickPlayer('bowler')">Change Bowler</button>` : ''}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+            <span style="font-family:var(--font-display);font-size:18px;font-weight:800;text-transform:uppercase;color:var(--secondary)">Bowler</span>
+            ${isAdmin && m.status === 'live' ? `<button class="btn" style="min-height:40px;padding:0 10px" onclick="openPickPlayer('bowler')">Change bowler</button>` : ''}
           </div>
           ${bowlRowHtml(bowler)}
-          <button class="btn" style="width:100%;margin-top:4px" onclick="openScorecardModal('${m.id}')">📋 Full Scorecard</button>
+          <button class="btn" style="width:100%;margin-top:6px" onclick="openScorecardModal('${m.id}')">Full scorecard</button>
         </div>
       </div>
 
       ${isAdmin && m.status === 'live' && !inn.completed ? `
         <div class="umpire-pad">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px">
-            <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--gold-hi);display:inline-flex;align-items:center;gap:8px">Umpire Scoring Controls <span class="cf-kbd">Keys 0–6 · W · U</span></span>
-            <div style="display:flex;gap:6px">
-              <button class="btn" onclick="undoLastBall()">Undo Ball</button>
-              <button class="btn btn-d" onclick="declareOrEndInnings()">End ${m.currentInningsIndex === 0 ? 'Innings' : 'Match'}</button>
-            </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+            <span style="font-family:var(--font-display);font-size:20px;font-weight:800;text-transform:uppercase;color:var(--yellow);display:inline-flex;align-items:center;gap:8px">Umpire keypad <span class="cf-kbd">Keys 0–6 · W · U</span></span>
+            <button class="btn" onclick="declareOrEndInnings()">End ${m.currentInningsIndex === 0 ? 'innings' : 'match'}</button>
           </div>
           <div class="run-grid">
             <button class="run-btn" onclick="recordBall(0)">0</button>
@@ -2983,25 +5624,28 @@
           </div>
           <div class="extras-grid">
             <button class="btn btn-p" onclick="openExtraModal('wd')">WD (Wide)</button>
-            <button class="btn btn-gold" onclick="openExtraModal('nb')">NB (No Ball)</button>
+            <button class="btn btn-gold" onclick="openExtraModal('nb')">NB (No ball)</button>
             <button class="btn" onclick="openExtraModal('b')">B (Bye)</button>
-            <button class="btn" onclick="openExtraModal('lb')">LB (Leg Bye)</button>
-            <button class="btn btn-d" onclick="openWicketModal()">WICKET</button>
-            <button class="btn btn-d" onclick="openRetireHurtModal()">Retire Hurt</button>
+            <button class="btn" onclick="openExtraModal('lb')">LB (Leg bye)</button>
+            <button class="btn" onclick="openRetireHurtModal()">Retire hurt</button>
+          </div>
+          <div class="umpire-split-actions">
+            <button class="btn btn-d" id="scWicketBtn" onclick="openWicketModal()">WICKET</button>
+            <button class="btn" id="scUndoBtn" style="margin-left:auto" onclick="undoLastBall()">UNDO BALL</button>
           </div>
         </div>
       ` : (isAdmin && isFinalized ? `
         <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-          <span style="font-size:12px;font-weight:700;color:var(--muted)">Need to adjust the final ball or Player of the Match?</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span style="font-size:14px;font-weight:600;color:var(--secondary)">Adjust final ball or Player of the Match</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn" onclick="reopenPotmSelection('${m.id}')">Change POTM</button>
-            <button class="btn" onclick="undoLastBall()">Undo Last Ball</button>
+            <button class="btn" onclick="undoLastBall()">Undo last ball</button>
           </div>
         </div>
       ` : (isAdmin && inn.completed && m.status !== 'completed' ? `
         <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-          <span style="font-size:12px;font-weight:700;color:var(--muted)">Mistake on the final ball?</span>
-          <button class="btn" onclick="undoLastBall()">Undo Last Ball</button>
+          <span style="font-size:14px;font-weight:600;color:var(--secondary)">Mistake on the final ball?</span>
+          <button class="btn" onclick="undoLastBall()">Undo last ball</button>
         </div>
       ` : ''))}
     `;
@@ -3085,7 +5729,7 @@
             <tbody>
               ${bats.map(b => `<tr>
                 <td style="font-weight:700">${esc(b.name)}</td>
-                <td style="font-size:12px;color:var(--muted)">${esc(b.dismissalText)}</td>
+                <td style="font-size:14px;color:var(--muted)">${esc(b.dismissalText)}</td>
                 <td class="stat-mono">${b.runs}</td><td class="stat-mono">${b.balls}</td>
                 <td class="stat-mono">${b.fours}</td><td class="stat-mono">${b.sixes}</td>
                 <td class="stat-mono">${b.balls > 0 ? ((b.runs / b.balls) * 100).toFixed(1) : '0.0'}</td>
@@ -3093,7 +5737,7 @@
             </tbody>
           </table>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">
+        <div style="font-size:14px;color:var(--muted);margin-bottom:10px">
           Extras: <strong>${inn.extras.wd + inn.extras.nb + inn.extras.b + inn.extras.lb}</strong> (wd ${inn.extras.wd}, nb ${inn.extras.nb}, b ${inn.extras.b}, lb ${inn.extras.lb})
           ${inn.fallOfWickets && inn.fallOfWickets.length ? `<br>Fall of Wickets: ${inn.fallOfWickets.map(f => `${f.score}/${f.wicketNo} (${esc(f.batterName)}, ${f.overs})`).join(' · ')}` : ''}
         </div>
@@ -3141,35 +5785,39 @@
         const formList = (t.form || []).slice(-5);
         const formHtml = formList.length
           ? `<div class="cf-form-strip">${formList.map(r => `<span class="cf-form-pip ${r === 'W' ? 'w' : r === 'L' ? 'l' : ''}">${r}</span>`).join('')}</div>`
-          : '<span style="color:var(--muted);font-size:11px">—</span>';
+          : '<span style="color:var(--secondary);font-size:14px">—</span>';
         const isCutoff = i === qualifyCount - 1 && groupRows.length > qualifyCount;
         const isUpdated = !!(prevSig && prevSig !== sig);
+        const isQual = i < qualifyCount;
         const rowCls = `${isCutoff ? 'cf-cutoff-row' : ''} ${isUpdated ? 'cf-row-updated' : ''}`.trim();
-        return `<tr class="${rowCls}" style="${i < qualifyCount && t.m > 0 ? 'border-left:2px solid #10B981' : ''}">
+        return `<tr class="${rowCls}">
             <td class="stat-mono">${i + 1}${deltaHtml}</td>
-            <td style="font-weight:700">${esc(t.name)}</td>
+            <td class="sticky-col" style="font-weight:700;border-left:${isQual ? '3px solid var(--success)' : 'none'}">${esc(t.name)}${isQual ? ' <span style="color:var(--success);font-size:14px;font-weight:700">(Q)</span>' : ''}</td>
             <td class="stat-mono">${t.m}</td><td class="stat-mono">${t.w}</td>
             <td class="stat-mono">${t.l}</td><td class="stat-mono">${t.t}</td>
-            <td class="stat-mono" style="color:var(--green)">${t.pts}</td>
+            <td class="stat-mono" style="color:var(--yellow)">${t.pts}</td>
             <td class="stat-mono">${t.nrr >= 0 ? '+' : ''}${t.nrr.toFixed(3)}</td>
             <td>${formHtml}</td>
           </tr>`;
       }).join('');
       Object.assign(window._prevPtsRanks, nextRanks);
       Object.assign(window._prevPtsSigs, nextSigs);
-      return `<div class="card" style="overflow-x:auto;margin-bottom:0">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px">
-        <span class="ed-title" style="background:${badgeBg};color:#082436;margin-bottom:0;font-size:15px">${esc(title)}</span>
-        <span style="font-size:11px;font-weight:700;color:var(--muted)">Top ${qualifyCount} Qualify · ${groupRows.length} Team${groupRows.length === 1 ? '' : 's'}</span>
+      return `<div class="card" style="margin-bottom:0">
+      <div class="cf-score-bug" style="margin-bottom:12px">
+        <span class="cf-bug-tag is-success">STANDINGS</span>
+        <span class="cf-bug-cell"><span class="cf-bug-name">${esc(title)}</span></span>
+        <span class="cf-bug-cell cf-bug-grow"><span class="cf-bug-meta">Top ${qualifyCount} qualify · ${groupRows.length} team${groupRows.length === 1 ? '' : 's'}</span></span>
       </div>
-      <table>
-        <thead>
-          <tr><th>#</th><th>Team</th><th>M</th><th>W</th><th>L</th><th>T/NR</th><th>Pts</th><th>NRR</th><th>Form</th></tr>
-        </thead>
-        <tbody>
-          ${rowsHtml}
-        </tbody>
-      </table>
+      <div class="tbl-scroll">
+        <table class="standings-tbl">
+          <thead>
+            <tr><th>#</th><th class="sticky-col">Team</th><th>M</th><th>W</th><th>L</th><th>T/NR</th><th>Pts</th><th>NRR</th><th>Form</th></tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
     </div>`;
     }
 
@@ -3182,7 +5830,7 @@
       if (toggleBtn) {
         if (hasGroups) {
           toggleBtn.style.display = 'inline-flex';
-          toggleBtn.textContent = showGrouped ? '🔀 Combined Table' : '📊 Group Tables';
+          toggleBtn.textContent = showGrouped ? 'Combined table' : 'Group tables';
         } else {
           toggleBtn.style.display = 'none';
         }
@@ -3190,7 +5838,7 @@
 
       if (wrap) {
         if (!showGrouped) {
-          wrap.innerHTML = `<div style="margin-bottom:1rem">${renderPointsTableCard('All Teams Standings', '#10B981', rows, 4)}</div>`;
+          wrap.innerHTML = `<div style="margin-bottom:16px">${renderPointsTableCard('All Teams Standings', '#FFB59F', rows, 4)}</div>`;
         } else {
           const gMap = S().groups || {};
           const buckets = {};
@@ -3200,9 +5848,8 @@
             buckets[gName].push(t);
           });
           const gNames = Object.keys(buckets).sort();
-          const colors = ['#10B981', '#FFFFFF', '#10B981', '#FFFFFF'];
-          wrap.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem;margin-bottom:1rem">
-          ${gNames.map((gn, idx) => renderPointsTableCard(gn, colors[idx % colors.length], buckets[gn], 2)).join('')}
+          wrap.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px">
+          ${gNames.map(gn => renderPointsTableCard(gn, '#FFB59F', buckets[gn], 2)).join('')}
         </div>`;
         }
       }
@@ -3210,11 +5857,11 @@
       if (ko) {
         const knockouts = S().matches.filter(m => m.stage !== 'League');
         ko.innerHTML = !knockouts.length
-          ? '<div class="card" style="font-size:13px;color:var(--muted)">No Quarter-Final, Semi-Final, or Final matches scheduled yet.</div>'
+          ? '<div class="card" style="font-size:14px;color:var(--secondary)">No Quarter-Final, Semi-Final, or Final matches scheduled yet.</div>'
           : `<div class="mgrid">${knockouts.map(m => `<div class="mcard">
-            <div class="mcard-head"><span class="badge ${stageBadgeClass(m.stage)}">${esc(m.stage)}</span><span style="font-size:12px;color:var(--muted)">${esc(m.title)}</span></div>
+            <div class="mcard-head"><span class="badge ${stageBadgeClass(m.stage)}">${esc(m.stage)}</span><span style="font-size:14px;color:var(--secondary)">${esc(m.title)}</span></div>
             <div style="font-weight:700">${esc(teamName(m.teamAId))} vs ${esc(teamName(m.teamBId))}</div>
-            ${m.resultText ? `<div class="mcard-res">🏆 ${esc(m.resultText)}</div>` : `<div style="font-size:12px;color:var(--muted)">${m.status === 'live' ? '🔴 In Progress' : '⏳ Upcoming'}</div>`}
+            ${m.resultText ? `<div class="mcard-res">${esc(m.resultText)}</div>` : `<div style="font-size:14px;color:var(--secondary)">${m.status === 'live' ? 'In progress' : 'Upcoming'}</div>`}
           </div>`).join('')}</div>`;
       }
     }
@@ -3234,8 +5881,8 @@
       listEl.innerHTML = S().teams.map((t, idx) => {
         const cur = gMap[String(t.id)] || (idx < Math.ceil(S().teams.length / 2) ? 'Group A' : 'Group B');
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid var(--border)">
-        <span style="font-weight:700;font-size:13px">${esc(t.name)}</span>
-        <select data-group-tid="${esc(t.id)}" style="padding:5px 8px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-weight:600;background:#082436;color:var(--text)">
+        <span style="font-weight:700;font-size:14px">${esc(t.name)}</span>
+        <select data-group-tid="${esc(t.id)}" style="padding:5px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-weight:600;background:var(--bg);color:var(--text)">
           ${groupOpts.map(gn => `<option value="${gn}" ${cur === gn ? 'selected' : ''}>${gn}</option>`).join('')}
         </select>
       </div>`;
@@ -3285,50 +5932,50 @@
         const mvp1 = byMvp[0], bat1 = byBat[0], bowl1 = byBowl[0];
         capsEl.innerHTML = `
         <div class="cap-card cap-mvp">
-          <div style="font-size:11px;font-weight:800;text-transform:uppercase">👑 Tournament MVP</div>
+          <div style="font-family:var(--font-display);font-size:15px;font-weight:800;text-transform:uppercase;color:var(--yellow)">Tournament MVP</div>
           <div class="cap-name">${mvp1 ? esc(mvp1.name) : '—'}</div>
-          <div style="font-size:12px;color:var(--muted)">${mvp1 ? `${esc(mvp1.teamName)} · <strong>${mvp1.mvpDisp} MVP</strong> (${mvp1.runs}r, ${mvp1.wickets}w, PI ${mvp1.avgPi})` : 'No match stats yet'}</div>
+          <div style="font-size:14px;color:var(--secondary)">${mvp1 ? `${esc(mvp1.teamName)} · <strong style="color:var(--text)">${mvp1.mvpDisp} MVP</strong> (${mvp1.runs}r, ${mvp1.wickets}w, PI ${mvp1.avgPi})` : 'No match stats yet'}</div>
         </div>
         <div class="cap-card cap-bat">
-          <div style="font-size:11px;font-weight:800;text-transform:uppercase">🏏 Best Batter (Orange Cap)</div>
+          <div style="font-family:var(--font-display);font-size:15px;font-weight:800;text-transform:uppercase;color:var(--warning)">Orange Cap · Best Batter</div>
           <div class="cap-name">${bat1 ? esc(bat1.name) : '—'}</div>
-          <div style="font-size:12px;color:var(--muted)">${bat1 ? `${esc(bat1.teamName)} · <strong>${bat1.runs} runs</strong> (${bat1.balls}b, SR ${bat1.sr})` : 'No batting stats yet'}</div>
+          <div style="font-size:14px;color:var(--secondary)">${bat1 ? `${esc(bat1.teamName)} · <strong style="color:var(--text)">${bat1.runs} runs</strong> (${bat1.balls}b, SR ${bat1.sr})` : 'No batting stats yet'}</div>
         </div>
         <div class="cap-card cap-bowl">
-          <div style="font-size:11px;font-weight:800;text-transform:uppercase">🎯 Best Bowler (Purple Cap)</div>
+          <div style="font-family:var(--font-display);font-size:15px;font-weight:800;text-transform:uppercase;color:#7EB0FF">Purple Cap · Best Bowler</div>
           <div class="cap-name">${bowl1 ? esc(bowl1.name) : '—'}</div>
-          <div style="font-size:12px;color:var(--muted)">${bowl1 ? `${esc(bowl1.teamName)} · <strong>${bowl1.wickets} wkts</strong> (Econ ${bowl1.econ})` : 'No bowling stats yet'}</div>
+          <div style="font-size:14px;color:var(--secondary)">${bowl1 ? `${esc(bowl1.teamName)} · <strong style="color:var(--text)">${bowl1.wickets} wkts</strong> (Econ ${bowl1.econ})` : 'No bowling stats yet'}</div>
         </div>`;
       }
 
       const mvpTb = document.getElementById('mvpTableBody');
       if (mvpTb) {
         mvpTb.innerHTML = byMvp.length ? byMvp.slice(0, 10).map((p, i) => `<tr>
-        <td class="stat-mono">${i + 1}</td><td style="font-weight:700">${esc(p.name)}</td>
-        <td style="font-size:12px;color:var(--muted)">${esc(p.teamName)}</td>
+        <td class="stat-mono sticky-col">${i + 1}</td><td style="font-weight:700">${esc(p.name)}</td>
+        <td style="font-size:14px;color:var(--secondary)">${esc(p.teamName)}</td>
         <td class="stat-mono">${p.runs}</td><td class="stat-mono">${p.wickets}</td>
         <td class="stat-mono">${p.fieldTotal}</td>
         <td class="stat-mono">${p.avgPi}</td>
-        <td class="stat-mono" style="color:var(--gold)">${p.mvpDisp}</td>
-      </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:1.5rem">Score a match to see MVP 2.0 rankings!</td></tr>';
+        <td class="stat-mono" style="color:var(--yellow)">${p.mvpDisp}</td>
+      </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--secondary);padding:20px">Score a match to see MVP 2.0 rankings.</td></tr>';
       }
 
       const batTb = document.getElementById('topBatBody');
       if (batTb) {
         batTb.innerHTML = byBat.length ? byBat.slice(0, 10).map(p => `<tr>
-        <td style="font-weight:700">${esc(p.name)}</td><td class="stat-mono">${p.innings}</td>
+        <td class="sticky-col" style="font-weight:700">${esc(p.name)}</td><td class="stat-mono">${p.innings}</td>
         <td class="stat-mono">${p.runs}</td><td class="stat-mono">${p.hsDisp}</td>
         <td class="stat-mono">${p.fours}/${p.sixes}</td><td class="stat-mono">${p.sr}</td>
-      </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1.25rem">No batting data yet.</td></tr>';
+      </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--secondary);padding:20px">No batting data yet.</td></tr>';
       }
 
       const bowlTb = document.getElementById('topBowlBody');
       if (bowlTb) {
         bowlTb.innerHTML = byBowl.length ? byBowl.slice(0, 10).map(p => `<tr>
-        <td style="font-weight:700">${esc(p.name)}</td><td class="stat-mono">${ovStr(p.bowlBalls)}</td>
+        <td class="sticky-col" style="font-weight:700">${esc(p.name)}</td><td class="stat-mono">${ovStr(p.bowlBalls)}</td>
         <td class="stat-mono">${p.runsConceded}</td><td class="stat-mono">${p.wickets}</td>
         <td class="stat-mono">${p.bbi}</td><td class="stat-mono">${p.econ}</td>
-      </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1.25rem">No bowling data yet.</td></tr>';
+      </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--secondary);padding:20px">No bowling data yet.</td></tr>';
       }
     }
 
@@ -3342,8 +5989,8 @@
         .sort((a, b) => b.mvp - a.mvp || b.runs - a.runs || b.wickets - a.wickets);
 
       tb.innerHTML = filtered.map(p => `<tr>
-      <td style="font-weight:700">${esc(p.name)}</td>
-      <td style="font-size:12px;color:var(--muted)">${esc(p.teamName)}</td>
+      <td class="sticky-col" style="font-weight:700">${esc(p.name)}</td>
+      <td style="font-size:14px;color:var(--secondary)">${esc(p.teamName)}</td>
       <td class="stat-mono">${p.matchCount}</td>
       <td class="stat-mono">${p.runs} (${p.balls})</td>
       <td class="stat-mono">${p.hsDisp}</td>
@@ -3354,7 +6001,7 @@
       <td class="stat-mono">${p.wickets}</td>
       <td class="stat-mono">${p.econ}</td>
       <td class="stat-mono">${p.fieldTotal}</td>
-      <td class="stat-mono" style="color:var(--gold)">${p.mvpDisp}</td>
+      <td class="stat-mono" style="color:var(--yellow)">${p.mvpDisp}</td>
     </tr>`).join('');
     };
 
@@ -3398,6 +6045,9 @@
     }
 
   </script>
-<script src="cricforge-motion.js"></script>
+  <script src="cricforge-motion.js"></script>
+
+
 </body>
+
 </html>

@@ -1,450 +1,1337 @@
+<!-- login.html -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CricForge — Official Desk &amp; Umpire Sign In</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="cricforge-ui.css">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Syne:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cricforge-ui.css">
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg: #082436;
-    --surface: #082436;
-    --surface2: #082436;
-    --gold: #FFFFFF;
-    --gold-hi: #10B981;
-    --lime: #FF7A2F;
-    --platinum: #FFFFFF;
-    --text: #FFFFFF;
-    --muted: rgba(255, 255, 255, 0.70);
-    --border: rgba(255, 255, 255, 0.22);
-    --border-gold: rgba(255, 255, 255, 0.34);
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  ::selection { background: #082436; color: #FFFFFF; }
-  input, textarea, select { caret-color: #10B981; }
-  :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
-  body {
-    background: var(--bg);
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    min-height: 100vh;
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    padding: 1.5rem 1.25rem 1.15rem;
-    color: var(--text);
-    -webkit-font-smoothing: antialiased;
-    position: relative; overflow-x: hidden;
-  }
-  .bg-ambient {
-    position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background: #082436;
-  }
-  .wrap {
-    position: relative; z-index: 2; width: 100%; max-width: 440px; margin: auto 0;
-    animation: panelIn 320ms var(--ease-out) both;
-  }
-  @keyframes panelIn {
-    from { opacity: 0; transform: translateY(10px) scale(0.985); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  .brand { text-align: center; margin-bottom: 1.25rem; }
-  .brand-mark {
-    width: 40px; height: 40px; margin: 0 auto 0.65rem; border-radius: 11px;
-    background: var(--surface2); border: 1px solid var(--border-gold);
-    display: flex; align-items: center; justify-content: center; color: var(--gold-hi);
-  }
-  .brand h1 {
-    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.85rem;
-    letter-spacing: -0.025em; color: var(--platinum); line-height: 1.1;
-  }
-  .brand p {
-    margin-top: 0.35rem; font-size: 0.74rem; color: var(--muted);
-    letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;
-  }
-  .card {
-    background: #082436; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 16px;
-    padding: 1.55rem 1.65rem;
-    box-shadow: none;
-  }
-  .public-row {
-    display: flex; flex-wrap: wrap; gap: 8px;
-  }
-  .public-tile {
-    flex: 1 1 120px; min-height: 44px; padding: 0.6rem 0.65rem;
-    background: #082436; color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 10px; font-family: inherit;
-    font-size: 0.76rem; font-weight: 600; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    text-decoration: none; text-align: center;
-    transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
-  }
-  .public-tile:hover { background: #082436; border-color: #10B981; color: #10B981; }
-  .public-tile:active { transform: scale(0.97); }
-  @media(max-width:420px) { .public-row { flex-direction: column; } .public-tile { font-size: 0.82rem; } }
-  .role-tabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
-    background: #082436; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 1.35rem;
-  }
-  .role-tab {
-    padding: 0.65rem 0.5rem; border-radius: 8px; border: 1px solid transparent;
-    background: transparent; color: var(--muted); font-family: inherit;
-    font-size: 0.8rem; font-weight: 600; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
-  }
-  .role-tab.active {
-    background: #082436; border-color: #10B981; color: #10B981;
-  }
-  .role-hint {
-    font-size: 0.8rem; color: var(--muted); line-height: 1.55; margin-bottom: 1.25rem;
-    padding: 0.75rem 0.9rem; border-radius: 10px;
-    background: #082436; border: 1px solid var(--border);
-  }
-  .role-hint strong { color: var(--platinum); font-weight: 600; }
-  .field { margin-bottom: 1rem; }
-  .field label {
-    display: block; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em;
-    color: var(--muted); margin-bottom: 0.45rem;
-  }
-  .field input {
-    width: 100%; padding: 0.82rem 0.95rem; background: var(--bg);
-    border: 1px solid var(--border); border-radius: 10px; font-size: 0.92rem;
-    font-family: inherit; color: var(--platinum); outline: none;
-    transition: border-color 160ms ease, box-shadow 160ms ease;
-  }
-  .field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12); }
-  .btn-primary {
-    width: 100%; min-height: 46px; padding: 0.85rem 1rem;
-    background: #10B981;
-    border: 1px solid #10B981; border-radius: 11px; font-family: inherit; font-size: 0.9rem;
-    font-weight: 700; color: #042419; cursor: pointer; margin-top: 0.35rem;
-    transition: transform 140ms var(--ease-out), filter 160ms ease, border-color 160ms ease;
-  }
-  .btn-primary:hover { background: #FFFFFF; border-color: #10B981; box-shadow: none; }
-  .btn-primary:active:not(:disabled) { transform: scale(0.975); }
-  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-ghost {
-    width: 100%; min-height: 44px; padding: 0.75rem 1rem;
-    background: #082436; color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 11px; font-family: inherit;
-    font-size: 0.84rem; font-weight: 600; cursor: pointer; margin-top: 0.65rem;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    text-decoration: none;
-    transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
-  }
-  .btn-ghost:hover { background: #082436; border-color: #10B981; color: #10B981; }
-  .btn-ghost:active { transform: scale(0.98); }
-  .error {
-    display: none; background: #082436; border: 1px solid #FFFFFF;
-    color: #FFFFFF; border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.8rem; font-weight: 500;
-    margin-bottom: 1rem; line-height: 1.45;
-  }
-  .divider { display: flex; align-items: center; gap: 0.9rem; margin: 1.35rem 0 0.9rem; }
-  .divider span { font-size: 0.7rem; color: var(--muted); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; }
-  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-  .spinner {
-    display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(8, 36, 54, 0.25);
-    border-top-color: #082436; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .site-footer {
-    width: 100%; max-width: 540px; border-top: 1px solid var(--border); padding-top: 0.9rem;
-    position: relative; z-index: 2; margin-top: 2rem; text-align: center; font-size: 0.78rem; color: var(--muted);
-    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 18px;
-  }
-  .site-footer strong { color: var(--platinum); font-weight: 600; }
-  .footer-link { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; font-weight: 500; transition: color 150ms ease; }
-  .footer-link:hover { color: var(--gold-hi); }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CricForge — Official Desk & Umpire Sign In</title>
+  <meta name="theme-color" content="#141312">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="cricforge-ui.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="cricforge-ui.css">
+  <style data-stitch-css-vh="d87420686577fc86===">
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #141312;
+      --surface-lowest: #0F0E0D;
+      --surface: #1C1B1A;
+      --surface-container: #211F1E;
+      --surface2: #2B2A28;
+      --surface-highest: #363433;
+      --gold: #FFB59F;
+      --gold-hi: #FFE2DA;
+      --primary-container: #B4431F;
+      --on-primary-container: #FFE2DA;
+      --secondary: #80D5CB;
+      --secondary-container: #007068;
+      --on-secondary-container: #9AF0E5;
+      --platinum: #E6E2DF;
+      --text: #E6E2DF;
+      --muted: #DFC0B7;
+      --outline: #A68B83;
+      --border: #58423B;
+      --border-gold: #FFB59F;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    ::selection {
+      background: #FFB59F;
+      color: #141312;
+    }
+
+    input,
+    textarea,
+    select {
+      caret-color: #FFB59F;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 16px 20px;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: clip;
+    }
+
+    .bg-ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: #141312;
+      background-image:
+        radial-gradient(ellipse 70% 50% at 15% 0%, rgba(180, 67, 31, 0.16) 0%, transparent 70%),
+        radial-gradient(ellipse 65% 45% at 85% 100%, rgba(0, 112, 104, 0.13) 0%, transparent 70%),
+        linear-gradient(rgba(230, 226, 223, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(230, 226, 223, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 468px;
+      margin: auto 0;
+    }
+
+    .login-brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .login-brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .login-brand-logo {
+      height: 44px;
+      width: auto;
+      max-width: 190px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-lowest);
+      object-fit: contain;
+      display: block;
+    }
+
+    .login-brand-fallback {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .login-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--secondary);
+    }
+
+    .login-brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--secondary);
+    }
+
+    .login-bug {
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--primary-container);
+      border-radius: 8px;
+      padding: 24px 22px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+    }
+
+    .public-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .public-tile {
+      flex: 1 1 130px;
+      min-height: 44px;
+      padding: 10px 12px;
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      text-align: center;
+      transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .public-tile:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--surface-highest);
+    }
+
+    .role-tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+      gap: 6px;
+      padding: 4px;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+
+    .role-tab {
+      position: relative;
+      z-index: 1;
+      min-height: 44px;
+      align-self: stretch;
+      padding: 8px 10px;
+      line-height: 1.15;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .role-tab:hover:not(.active) {
+      color: var(--text);
+    }
+
+    .role-tab.active {
+      background: var(--primary-container);
+      border-color: rgba(255, 181, 159, 0.3);
+      color: var(--on-primary-container);
+    }
+
+    .role-tabs.cf-glide-ready .role-tab.active {
+      background: transparent;
+      border-color: transparent;
+      color: var(--on-primary-container);
+    }
+
+    @media(max-width:420px) {
+      .public-row {
+        flex-direction: column;
+      }
+
+      .public-tile {
+        flex: 0 0 auto;
+      }
+
+      .role-tab {
+        font-size: 14px;
+        padding: 8px 6px;
+      }
+    }
+
+    .role-hint {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--secondary-container);
+    }
+
+    .role-hint strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .field input::placeholder {
+      color: var(--outline);
+    }
+
+    .field input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 181, 159, 0.14);
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      background: var(--primary-container);
+      border: 1px solid rgba(255, 181, 159, 0.25);
+      border-radius: 6px;
+      font-family: 'Public Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0.01em;
+      color: var(--on-primary-container);
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 150ms var(--ease-out);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #932C07;
+      border-color: var(--gold);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--surface-highest);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error {
+      display: none;
+      background: rgba(147, 0, 10, 0.28);
+      border: 1px solid #FFB4AB;
+      border-left: 4px solid #FFB4AB;
+      color: #FFDAD6;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .cred-help-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--outline);
+      line-height: 1.45;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0 12px;
+    }
+
+    .divider span {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      color: var(--outline);
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 226, 218, 0.28);
+      border-top-color: #FFE2DA;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .site-footer {
+      width: 100%;
+      max-width: 540px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      position: relative;
+      z-index: 2;
+      margin-top: 24px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px 16px;
+    }
+
+    .site-footer strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--gold);
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #141312;
+      --surface-lowest: #0F0E0D;
+      --surface: #1C1B1A;
+      --surface-container: #211F1E;
+      --surface2: #2B2A28;
+      --surface-highest: #363433;
+      --gold: #FFB59F;
+      --gold-hi: #FFE2DA;
+      --primary-container: #B4431F;
+      --on-primary-container: #FFE2DA;
+      --secondary: #80D5CB;
+      --secondary-container: #007068;
+      --on-secondary-container: #9AF0E5;
+      --platinum: #E6E2DF;
+      --text: #E6E2DF;
+      --muted: #DFC0B7;
+      --outline: #A68B83;
+      --border: #58423B;
+      --border-gold: #FFB59F;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    ::selection {
+      background: #FFB59F;
+      color: #141312;
+    }
+
+    input,
+    textarea,
+    select {
+      caret-color: #FFB59F;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 884px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 16px 20px;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: clip;
+    }
+
+    .bg-ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: #141312;
+      background-image:
+        radial-gradient(ellipse 70% 50% at 15% 0%, rgba(180, 67, 31, 0.16) 0%, transparent 70%),
+        radial-gradient(ellipse 65% 45% at 85% 100%, rgba(0, 112, 104, 0.13) 0%, transparent 70%),
+        linear-gradient(rgba(230, 226, 223, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(230, 226, 223, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 468px;
+      margin: auto 0;
+    }
+
+    .login-brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .login-brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .login-brand-logo {
+      height: 44px;
+      width: auto;
+      max-width: 190px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-lowest);
+      object-fit: contain;
+      display: block;
+    }
+
+    .login-brand-fallback {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .login-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--secondary);
+    }
+
+    .login-brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--secondary);
+    }
+
+    .login-bug {
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--primary-container);
+      border-radius: 8px;
+      padding: 24px 22px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+    }
+
+    .public-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .public-tile {
+      flex: 1 1 130px;
+      min-height: 44px;
+      padding: 10px 12px;
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      text-align: center;
+      transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .public-tile:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--surface-highest);
+    }
+
+    .role-tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+      gap: 6px;
+      padding: 4px;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+
+    .role-tab {
+      position: relative;
+      z-index: 1;
+      min-height: 44px;
+      align-self: stretch;
+      padding: 8px 10px;
+      line-height: 1.15;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .role-tab:hover:not(.active) {
+      color: var(--text);
+    }
+
+    .role-tab.active {
+      background: var(--primary-container);
+      border-color: rgba(255, 181, 159, 0.3);
+      color: var(--on-primary-container);
+    }
+
+    .role-tabs.cf-glide-ready .role-tab.active {
+      background: transparent;
+      border-color: transparent;
+      color: var(--on-primary-container);
+    }
+
+    @media(max-width:420px) {
+      .public-row {
+        flex-direction: column;
+      }
+
+      .public-tile {
+        flex: 0 0 auto;
+      }
+
+      .role-tab {
+        font-size: 14px;
+        padding: 8px 6px;
+      }
+    }
+
+    .role-hint {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--secondary-container);
+    }
+
+    .role-hint strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .field input::placeholder {
+      color: var(--outline);
+    }
+
+    .field input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 181, 159, 0.14);
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      background: var(--primary-container);
+      border: 1px solid rgba(255, 181, 159, 0.25);
+      border-radius: 6px;
+      font-family: 'Public Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0.01em;
+      color: var(--on-primary-container);
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 150ms var(--ease-out);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #932C07;
+      border-color: var(--gold);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--surface-highest);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error {
+      display: none;
+      background: rgba(147, 0, 10, 0.28);
+      border: 1px solid #FFB4AB;
+      border-left: 4px solid #FFB4AB;
+      color: #FFDAD6;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .cred-help-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--outline);
+      line-height: 1.45;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0 12px;
+    }
+
+    .divider span {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      color: var(--outline);
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 226, 218, 0.28);
+      border-top-color: #FFE2DA;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .site-footer {
+      width: 100%;
+      max-width: 540px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      position: relative;
+      z-index: 2;
+      margin-top: 24px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px 16px;
+    }
+
+    .site-footer strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--gold);
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<a href="#mainContent" class="cf-skip-link">Skip to content</a>
-<div class="bg-ambient"></div>
+  <a href="#mainContent" class="cf-skip-link">Skip to content</a>
+  <div class="bg-ambient"></div>
 
-<div class="wrap" id="mainContent" role="main" tabindex="-1">
-  <div class="brand cf-reveal-lead">
-    <div class="brand-mark">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-    </div>
-    <h1>CricForge</h1>
-    <p>Step Into Control · Official Access</p>
-  </div>
-
-  <div class="card cf-reveal-stage">
-    <div class="role-tabs">
-      <button type="button" class="role-tab active" id="tabMaster" onclick="setLoginRole('admin')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-        Master / Owner Desk
-      </button>
-      <button type="button" class="role-tab" id="tabUmpire" onclick="setLoginRole('umpire')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        Umpire Login
-      </button>
+  <div class="wrap" id="mainContent" role="main" tabindex="-1">
+    <div class="login-brand-bar">
+      <a href="index.html" class="login-brand-link" aria-label="CricForge Home">
+        <img
+          src="https://lh3.googleusercontent.com/aida/ALJJyrBOJAgFuc2dF-FVqhdyz8f0CCrG4Im70M_OeT0yqFmkVI_1AEIswcB9TfceSK3NH5ybHkO_dVmeUuyG_1WQXV62uyntDDDRknZw9YmVwreftw3LqbHM6WQY9_IFcH0TA_1QW0_VRb3HEusUywUY0XO4Y-JzsICv6TTnQCjExMdLkD7Pp9w2a3OMenbI9yiFV26gjhCrAGPfVURsHxFgQnyRsV6IWzJ-oemA7UXPzj-BLL_RU-nKfryuDVAp-t7hWVRnesY"
+          alt="CricForge illustrative lettering logo" class="login-brand-logo"
+          onerror='if(!this.dataset.fb){this.dataset.fb="1";this.src="assets/cricforge-logo.png";}else{this.style.display="none";this.nextElementSibling.style.display="inline-block";}'
+          data-stitch-original-src="a8115b8cca68f14e===../images/cricforge_lettering_logo.jpg">
+        <span class="login-brand-fallback" style="display:none">CricForge</span>
+      </a>
+      <span class="login-brand-pill">
+        <span class="login-brand-dot" aria-hidden="true"></span>
+        Matchday Command
+      </span>
     </div>
 
-    <div class="role-hint" id="roleHint">
-      <strong>Master &amp; Owner Desk:</strong> Sign in with your Master or Organiser credentials to manage teams, logos, auction floor, and private links.
+    <div class="cf-score-bug login-bug">
+      <span class="cf-bug-tag is-yellow">CRICFORGE</span>
+      <span class="cf-bug-cell cf-bug-grow">
+        <span class="cf-bug-name">Official Desk Sign In</span>
+        <span class="cf-bug-meta">Organiser & Umpire Access</span>
+      </span>
     </div>
 
-    <div class="error" id="errMsg"></div>
-
-    <div class="field">
-      <label for="uname" id="unameLabel">Official Username</label>
-      <input type="text" id="uname" placeholder="Enter username (e.g. khush)" autocomplete="username">
-    </div>
-    <div class="field">
-      <label for="pwd">Password</label>
-      <div style="position:relative">
-        <input type="password" id="pwd" placeholder="Enter password" autocomplete="current-password" style="padding-right:2.85rem" onkeydown="if(event.key==='Enter')doLogin()">
-        <button type="button" id="pwdToggleBtn" aria-label="Toggle password visibility" onclick="togglePwdVis()" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+    <div class="card">
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" id="tabMaster" onclick='setLoginRole("admin")'>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path>
+          </svg>
+          Master / Owner Desk
+        </button>
+        <button type="button" class="role-tab" id="tabUmpire" onclick='setLoginRole("umpire")'>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          Umpire Login
         </button>
       </div>
-    </div>
 
-    <button class="btn-primary" data-magnetic id="loginBtn" onclick="doLogin()">Enter Tournament Desk</button>
+      <div class="role-hint" id="roleHint">
+        <strong>Master & Owner Desk:</strong> Sign in with your Master or Organiser credentials to manage teams,
+        logos, auction floor, and private links.
+      </div>
 
-    <div id="googleWrap">
-      <button class="btn-ghost" id="googleBtn" onclick="doGoogleLogin()">
-        <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.47h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.91a8.78 8.78 0 0 0 2.69-6.6z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.2l-2.91-2.26a5.52 5.52 0 0 1-8.08-2.9H1.03v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.64a5.4 5.4 0 0 1 0-3.28V5.03H1.03a9 9 0 0 0 0 7.94l2.94-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35L15 2.4A9 9 0 0 0 1.03 5.03l2.94 2.33c.69-2.07 2.62-3.78 5.03-3.78z"/></svg>
-        Sign In with Google
-      </button>
-    </div>
+      <div class="error" id="errMsg" role="alert" aria-live="polite"></div>
 
-    <div class="divider" id="publicRowDiv" style="margin:1.1rem 0 0.75rem"><span>Platform Navigation</span></div>
-    <div class="public-row" id="publicRowLinks">
-      <a href="register.html" id="publicRegTile" class="public-tile" style="display:none">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-        Register
-      </a>
-      <a href="register.html?tab=status" id="publicStatusTile" class="public-tile" style="display:none">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6.5 16c.5-1.5 1.8-2 2.5-2s2 .5 2.5 2"/><line x1="14.5" y1="9" x2="18.5" y2="9"/></svg>
-        Check Status
-      </a>
-      <a href="index.html?viewer=1" id="publicViewerTile" class="public-tile">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-        Platform Home
-      </a>
+      <div class="field">
+        <label for="uname" id="unameLabel">Official Username</label>
+        <input type="text" id="uname" placeholder="Enter user ID (e.g. org-a7k2)" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="pwd">Password</label>
+        <div style="position:relative">
+          <input type="password" id="pwd" placeholder="Enter password" autocomplete="current-password"
+            style="padding-right:3rem" onkeydown='if(event.key==="Enter")doLogin()'>
+          <button type="button" id="pwdToggleBtn" aria-label="Toggle password visibility" aria-pressed="false"
+            onclick="togglePwdVis()"
+            style="position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="loginBtn" onclick="doLogin()">Enter Tournament Desk</button>
+
+      <div id="googleWrap">
+        <button class="btn-ghost" id="googleBtn" onclick="doGoogleLogin()">
+          <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
+            <path fill="#4285F4"
+              d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.47h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.91a8.78 8.78 0 0 0 2.69-6.6z">
+            </path>
+            <path fill="#34A853"
+              d="M9 18c2.43 0 4.47-.8 5.96-2.2l-2.91-2.26a5.52 5.52 0 0 1-8.08-2.9H1.03v2.33A9 9 0 0 0 9 18z"></path>
+            <path fill="#FBBC05" d="M3.97 10.64a5.4 5.4 0 0 1 0-3.28V5.03H1.03a9 9 0 0 0 0 7.94l2.94-2.33z"></path>
+            <path fill="#EA4335"
+              d="M9 3.58c1.32 0 2.5.45 3.44 1.35L15 2.4A9 9 0 0 0 1.03 5.03l2.94 2.33c.69-2.07 2.62-3.78 5.03-3.78z">
+            </path>
+          </svg>
+          Sign In with Google
+        </button>
+      </div>
+
+      <div class="divider" id="publicRowDiv" style="margin:1.1rem 0 0.75rem"><span>Platform Navigation</span></div>
+      <div class="public-row" id="publicRowLinks">
+        <a href="register.html" id="publicRegTile" class="public-tile" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <line x1="19" y1="8" x2="19" y2="14"></line>
+            <line x1="22" y1="11" x2="16" y2="11"></line>
+          </svg>
+          Register
+        </a>
+        <a href="register.html?tab=status" id="publicStatusTile" class="public-tile" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <circle cx="9" cy="11" r="2.2"></circle>
+            <path d="M6.5 16c.5-1.5 1.8-2 2.5-2s2 .5 2.5 2"></path>
+            <line x1="14.5" y1="9" x2="18.5" y2="9"></line>
+          </svg>
+          Check Status
+        </a>
+        <a href="index.html?viewer=1" id="publicViewerTile" class="public-tile">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          Platform Home
+        </a>
+      </div>
+      <p class="cred-help-note">Need credentials or password reset? Contact your tournament organiser or master desk.
+      </p>
     </div>
   </div>
-</div>
 
-<footer class="site-footer" style="margin-top:1.1rem">
-  <span>For more queries, enquire at</span>
-  <a class="footer-link" href="mailto:khushjain8419@gmail.com">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-    khushjain8419@gmail.com
-  </a>
-</footer>
+  <footer class="site-footer" style="margin-top:1.1rem">
+    <span>For more queries, enquire at</span>
+    <a class="footer-link" href="mailto:khushjain8419@gmail.com">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+      </svg>
+      khushjain8419@gmail.com
+    </a>
+  </footer>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyCcnwWCrx74Z_HSZaO5d3r8nkuzqX0Y8HU",
-    authDomain: "liveauction-5f69a.firebaseapp.com",
-    projectId: "liveauction-5f69a",
-    storageBucket: "liveauction-5f69a.firebasestorage.app",
-    messagingSenderId: "1090117671517",
-    appId: "1:1090117671517:web:dd0ea582d0e0f810d34bb4",
-    measurementId: "G-YP9TC288YK"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-  const MASTER_EMAIL = 'khushjain8419@gmail.com';
-  const UMPIRE_EMAIL = 'umpire@cricforge.app';
-  const params = new URLSearchParams(window.location.search);
-  const _nextParam = params.get('next');
-  const _tenantParam = (params.get('t') || '').trim();
-  let activeRole = params.get('role') === 'umpire' ? 'umpire' : 'admin';
-  const _preU = (params.get('u') || '').trim();
-
-  if (_tenantParam && _tenantParam !== 'main') {
-    const regT = document.getElementById('publicRegTile');
-    const stT = document.getElementById('publicStatusTile');
-    const vwT = document.getElementById('publicViewerTile');
-    const divT = document.getElementById('publicRowDiv');
-    if (regT) { regT.style.display = 'flex'; regT.href = `register.html?t=${encodeURIComponent(_tenantParam)}`; }
-    if (stT) { stT.style.display = 'flex'; stT.href = `register.html?t=${encodeURIComponent(_tenantParam)}&tab=status`; }
-    if (vwT) vwT.style.display = 'none';
-    if (divT) divT.innerHTML = '<span>Tournament Player Links</span>';
-  }
-
-  window.setLoginRole = (role) => {
-    activeRole = role === 'umpire' ? 'umpire' : 'admin';
-    document.getElementById('tabMaster').classList.toggle('active', activeRole === 'admin');
-    document.getElementById('tabUmpire').classList.toggle('active', activeRole === 'umpire');
-    document.getElementById('googleWrap').style.display = activeRole === 'admin' ? 'block' : 'none';
-    const hint = document.getElementById('roleHint');
-    const uname = document.getElementById('uname');
-    const btn = document.getElementById('loginBtn');
-    document.getElementById('errMsg').style.display = 'none';
-    if (activeRole === 'umpire') {
-      hint.innerHTML = '<strong>Match Officials Only:</strong> Direct access to Live Scoring &amp; Match Center. Auction controls stay locked.';
-      uname.placeholder = 'Enter umpire ID (e.g. umpire or umpire-...)';
-      btn.textContent = 'Enter Match Center';
-    } else {
-      hint.innerHTML = '<strong>Master &amp; Owner Desk:</strong> Sign in with your Master or Organiser credentials (e.g. org-xxxx) to manage players, logos, and your tournament auction.';
-      uname.placeholder = 'Enter user ID (e.g. khush or org-...)';
-      btn.textContent = 'Enter Tournament Desk';
-    }
-  };
-  setLoginRole(activeRole);
-  if (_preU) document.getElementById('uname').value = _preU;
-
-  function resolveLoginEmail(rawName) {
-    const low = String(rawName || '').trim().toLowerCase();
-    const emailMap = {
-      'khush': MASTER_EMAIL,
-      'khushjain8419@gmail.com': MASTER_EMAIL,
-      'umpire': UMPIRE_EMAIL,
-      'umpire@cricforge.app': UMPIRE_EMAIL
+    const firebaseConfig = {
+      apiKey: "AIzaSyCcnwWCrx74Z_HSZaO5d3r8nkuzqX0Y8HU",
+      authDomain: "liveauction-5f69a.firebaseapp.com",
+      projectId: "liveauction-5f69a",
+      storageBucket: "liveauction-5f69a.firebasestorage.app",
+      messagingSenderId: "1090117671517",
+      appId: "1:1090117671517:web:dd0ea582d0e0f810d34bb4",
+      measurementId: "G-YP9TC288YK"
     };
-    if (emailMap[low]) return emailMap[low];
-    if (/^[a-z0-9][a-z0-9._-]{1,35}$/.test(low)) return `${low}@cricforge.app`;
-    if (/^[a-z0-9._-]+@cricforge\.app$/.test(low)) return low;
-    return '';
-  }
 
-  window.doLogin = async function() {
-    const uname = document.getElementById('uname').value.trim();
-    const pwd = document.getElementById('pwd').value;
-    const btn = document.getElementById('loginBtn');
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-    if (!uname || !pwd) { showErr('Please enter your username and password.'); return; }
+    const MASTER_EMAIL = 'khushjain8419@gmail.com';
+    const UMPIRE_EMAIL = 'umpire@cricforge.app';
+    const params = new URLSearchParams(window.location.search);
+    const _nextParam = params.get('next');
+    const _tenantParam = (params.get('t') || '').trim();
+    let activeRole = params.get('role') === 'umpire' ? 'umpire' : 'admin';
+    const _preU = (params.get('u') || '').trim();
 
-    const email = resolveLoginEmail(uname);
-    if (!email) { showErr('Unrecognized user ID or email.'); return; }
-    if (activeRole === 'admin' && email === UMPIRE_EMAIL) {
-      showErr('Please switch to the Umpire Login tab for umpire credentials.'); return;
+    if (_tenantParam && _tenantParam !== 'main') {
+      const regT = document.getElementById('publicRegTile');
+      const stT = document.getElementById('publicStatusTile');
+      const vwT = document.getElementById('publicViewerTile');
+      const divT = document.getElementById('publicRowDiv');
+      if (regT) { regT.style.display = 'flex'; regT.href = `register.html?t=${encodeURIComponent(_tenantParam)}`; }
+      if (stT) { stT.style.display = 'flex'; stT.href = `register.html?t=${encodeURIComponent(_tenantParam)}&tab=status`; }
+      if (vwT) vwT.style.display = 'none';
+      if (divT) divT.innerHTML = '<span>Tournament Player Links</span>';
     }
 
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>Verifying credentials...';
-
-    try {
-      await auth.signOut();
-      const cred = await signInWithEmailAndPassword(auth, email, pwd);
-      if (email === MASTER_EMAIL) {
-        const dest = _nextParam === 'scoring.html'
-          ? (_tenantParam ? `scoring.html?t=${encodeURIComponent(_tenantParam)}` : 'scoring.html')
-          : (_tenantParam ? `index.html?t=${encodeURIComponent(_tenantParam)}&admin=1` : 'index.html?admin=1');
-        window.location.href = dest;
-        return;
+    window.setLoginRole = (role) => {
+      activeRole = role === 'umpire' ? 'umpire' : 'admin';
+      document.getElementById('tabMaster').classList.toggle('active', activeRole === 'admin');
+      document.getElementById('tabUmpire').classList.toggle('active', activeRole === 'umpire');
+      document.getElementById('googleWrap').style.display = activeRole === 'admin' ? 'block' : 'none';
+      const hint = document.getElementById('roleHint');
+      const uname = document.getElementById('uname');
+      const btn = document.getElementById('loginBtn');
+      document.getElementById('errMsg').style.display = 'none';
+      if (activeRole === 'umpire') {
+        hint.innerHTML = '<strong>Match Officials Only:</strong> Direct access to Live Scoring & Match Center. Auction controls stay locked.';
+        uname.placeholder = 'Enter umpire ID (e.g. umpire or umpire-...)';
+        btn.textContent = 'Enter Match Center';
+      } else {
+        hint.innerHTML = '<strong>Master & Owner Desk:</strong> Sign in with your Organiser or Master credentials (e.g. org-a7k2) to manage players, logos, and your tournament auction.';
+        uname.placeholder = 'Enter user ID (e.g. org-a7k2)';
+        btn.textContent = 'Enter Tournament Desk';
       }
-      if (activeRole === 'admin') {
-        const orgSnap = await getDoc(doc(db, 'orgUsers', cred.user.uid));
-        if (orgSnap.exists() && orgSnap.data().active === true) {
-          const tid = String(orgSnap.data().tenantId || '').trim();
-          const tSnap = tid ? await getDoc(doc(db, 'tenants', tid)) : null;
-          if (tSnap && tSnap.exists() && tSnap.data().active === true) {
-            window.location.href = _nextParam === 'scoring.html'
-              ? `scoring.html?t=${encodeURIComponent(tid)}`
-              : `index.html?t=${encodeURIComponent(tid)}&admin=1`;
+    };
+    setLoginRole(activeRole);
+    if (_preU) document.getElementById('uname').value = _preU;
+
+    function resolveLoginEmail(rawName) {
+      const low = String(rawName || '').trim().toLowerCase();
+      const emailMap = {
+        'khush': MASTER_EMAIL,
+        'khushjain8419@gmail.com': MASTER_EMAIL,
+        'umpire': UMPIRE_EMAIL,
+        'umpire@cricforge.app': UMPIRE_EMAIL
+      };
+      if (emailMap[low]) return emailMap[low];
+      if (/^[a-z0-9][a-z0-9._-]{1,35}$/.test(low)) return `${low}@cricforge.app`;
+      if (/^[a-z0-9._-]+@cricforge\.app$/.test(low)) return low;
+      return '';
+    }
+
+    window.doLogin = async function () {
+      const uname = document.getElementById('uname').value.trim();
+      const pwd = document.getElementById('pwd').value;
+      const btn = document.getElementById('loginBtn');
+
+      if (!uname || !pwd) { showErr('Please enter your username and password.'); return; }
+
+      const email = resolveLoginEmail(uname);
+      if (!email) { showErr('Unrecognized user ID or email.'); return; }
+      if (activeRole === 'admin' && email === UMPIRE_EMAIL) {
+        showErr('Please switch to the Umpire Login tab for umpire credentials.'); return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Verifying credentials...';
+
+      try {
+        await auth.signOut();
+        const cred = await signInWithEmailAndPassword(auth, email, pwd);
+        if (email === MASTER_EMAIL) {
+          const dest = _nextParam === 'scoring.html'
+            ? (_tenantParam ? `scoring.html?t=${encodeURIComponent(_tenantParam)}` : 'scoring.html')
+            : (_tenantParam ? `index.html?t=${encodeURIComponent(_tenantParam)}&admin=1` : 'index.html?admin=1');
+          window.location.href = dest;
+          return;
+        }
+        if (activeRole === 'admin') {
+          const orgSnap = await getDoc(doc(db, 'orgUsers', cred.user.uid));
+          if (orgSnap.exists() && orgSnap.data().active === true) {
+            const tid = String(orgSnap.data().tenantId || '').trim();
+            const tSnap = tid ? await getDoc(doc(db, 'tenants', tid)) : null;
+            if (tSnap && tSnap.exists() && tSnap.data().active === true) {
+              window.location.href = _nextParam === 'scoring.html'
+                ? `scoring.html?t=${encodeURIComponent(tid)}`
+                : `index.html?t=${encodeURIComponent(tid)}&admin=1`;
+              return;
+            }
+            await auth.signOut().catch(() => { });
+            showErr('This client tournament is currently paused by Master Admin.');
+            btn.disabled = false;
+            btn.textContent = 'Enter Tournament Desk';
             return;
           }
-          await auth.signOut().catch(() => {});
-          showErr('This client tournament is currently paused by Master Admin.');
+          await auth.signOut().catch(() => { });
+          showErr('No active organiser tournament found for this ID. Use Umpire Login for scorer accounts.');
           btn.disabled = false;
           btn.textContent = 'Enter Tournament Desk';
           return;
         }
-        await auth.signOut().catch(() => {});
-        showErr('No active organiser tournament found for this ID. Use Umpire Login for scorer accounts.');
+        if (email === UMPIRE_EMAIL) {
+          window.location.href = 'scoring.html';
+          return;
+        }
+        let uSnap = null;
+        try {
+          uSnap = await getDoc(doc(db, 'umpires', cred.user.uid));
+        } catch (fsErr) {
+          await auth.signOut().catch(() => { });
+          showErr('Could not verify umpire authorization: ' + (fsErr && fsErr.message ? fsErr.message : 'Check connection'));
+          btn.disabled = false;
+          btn.textContent = 'Enter Match Center';
+          return;
+        }
+        if (uSnap && uSnap.exists() && uSnap.data().active === true) {
+          const uTid = String(uSnap.data().tenantId || 'main').trim();
+          window.location.href = (uTid && uTid !== 'main') ? `scoring.html?t=${encodeURIComponent(uTid)}` : 'scoring.html';
+        } else {
+          await auth.signOut().catch(() => { });
+          showErr('This umpire account is not active or has been revoked.');
+          btn.disabled = false;
+          btn.textContent = 'Enter Match Center';
+        }
+      } catch (e) {
+        let msg = 'Invalid credentials. Please verify your username and password.';
+        if (e?.code === 'auth/user-not-found') msg = 'Account not configured yet in Firebase Authentication.';
+        else if (e?.code === 'auth/wrong-password' || e?.code === 'auth/invalid-credential') msg = 'Incorrect password. Please try again.';
+        else if (e?.code === 'auth/too-many-requests') msg = 'Too many failed attempts. Please wait a moment.';
+        else if (e?.code === 'auth/network-request-failed') msg = 'Network error. Please check your connection.';
+        showErr(msg);
         btn.disabled = false;
-        btn.textContent = 'Enter Tournament Desk';
-        return;
+        btn.textContent = activeRole === 'umpire' ? 'Enter Match Center' : 'Enter Tournament Desk';
       }
-      if (email === UMPIRE_EMAIL) {
-        window.location.href = 'scoring.html';
-        return;
-      }
-      let uSnap = null;
+    };
+
+    window.doGoogleLogin = async function () {
+      const provider = new GoogleAuthProvider();
+      const btn = document.getElementById('googleBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Authenticating...';
+      const googleSvg = '<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.47h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.91a8.78 8.78 0 0 0 2.69-6.6z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.2l-2.91-2.26a5.52 5.52 0 0 1-8.08-2.9H1.03v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.64a5.4 5.4 0 0 1 0-3.28V5.03H1.03a9 9 0 0 0 0 7.94l2.94-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35L15 2.4A9 9 0 0 0 1.03 5.03l2.94 2.33c.69-2.07 2.62-3.78 5.03-3.78z"/></svg> Sign In with Google';
+
       try {
-        uSnap = await getDoc(doc(db, 'umpires', cred.user.uid));
-      } catch (fsErr) {
-        await auth.signOut().catch(() => {});
-        showErr('Could not verify umpire authorization: ' + (fsErr && fsErr.message ? fsErr.message : 'Check connection'));
-        btn.disabled = false;
-        btn.textContent = 'Enter Match Center';
-        return;
-      }
-      if (uSnap && uSnap.exists() && uSnap.data().active === true) {
-        const uTid = String(uSnap.data().tenantId || 'main').trim();
-        window.location.href = (uTid && uTid !== 'main') ? `scoring.html?t=${encodeURIComponent(uTid)}` : 'scoring.html';
-      } else {
-        await auth.signOut().catch(() => {});
-        showErr('This umpire account is not active or has been revoked.');
-        btn.disabled = false;
-        btn.textContent = 'Enter Match Center';
-      }
-    } catch(e) {
-      let msg = 'Invalid credentials. Please verify your username and password.';
-      if (e?.code === 'auth/user-not-found') msg = 'Account not configured yet in Firebase Authentication.';
-      else if (e?.code === 'auth/wrong-password' || e?.code === 'auth/invalid-credential') msg = 'Incorrect password. Please try again.';
-      else if (e?.code === 'auth/too-many-requests') msg = 'Too many failed attempts. Please wait a moment.';
-      else if (e?.code === 'auth/network-request-failed') msg = 'Network error. Please check your connection.';
-      showErr(msg);
-      btn.disabled = false;
-      btn.textContent = activeRole === 'umpire' ? 'Enter Match Center' : 'Enter Tournament Desk';
-    }
-  };
-
-  window.doGoogleLogin = async function() {
-    const provider = new GoogleAuthProvider();
-    const btn = document.getElementById('googleBtn');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>Authenticating...';
-    const googleSvg = '<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.47h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.91a8.78 8.78 0 0 0 2.69-6.6z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.2l-2.91-2.26a5.52 5.52 0 0 1-8.08-2.9H1.03v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.64a5.4 5.4 0 0 1 0-3.28V5.03H1.03a9 9 0 0 0 0 7.94l2.94-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35L15 2.4A9 9 0 0 0 1.03 5.03l2.94 2.33c.69-2.07 2.62-3.78 5.03-3.78z"/></svg> Sign In with Google';
-
-    try {
-      const result = await signInWithPopup(auth, provider);
-      if (result.user.email === MASTER_EMAIL) {
-        window.location.href = _nextParam === 'scoring.html' ? 'scoring.html' : 'index.html?admin=1';
-      } else {
-        await auth.signOut();
-        showErr('Unauthorized Google account. Master Desk is restricted to Khush Jain.');
+        const result = await signInWithPopup(auth, provider);
+        if (result.user.email === MASTER_EMAIL) {
+          window.location.href = _nextParam === 'scoring.html' ? 'scoring.html' : 'index.html?admin=1';
+        } else {
+          await auth.signOut();
+          showErr('Unauthorized Google account. Master Desk is restricted to Khush Jain.');
+          btn.disabled = false;
+          btn.innerHTML = googleSvg;
+        }
+      } catch (e) {
+        if (e?.code === 'auth/unauthorized-domain') {
+          showErr(`Domain "${window.location.hostname}" is not authorized for Google Sign-In. Use Username & Password above.`);
+        } else if (e?.code === 'auth/popup-closed-by-user') {
+          showErr('Google sign-in popup was closed.');
+        } else {
+          showErr('Google sign-in failed.');
+        }
         btn.disabled = false;
         btn.innerHTML = googleSvg;
       }
-    } catch(e) {
-      if (e?.code === 'auth/unauthorized-domain') {
-        showErr(`Domain "${window.location.hostname}" is not authorized for Google Sign-In. Use Username & Password above.`);
-      } else if (e?.code === 'auth/popup-closed-by-user') {
-        showErr('Google sign-in popup was closed.');
-      } else {
-        showErr('Google sign-in failed.');
-      }
-      btn.disabled = false;
-      btn.innerHTML = googleSvg;
-    }
-  };
+    };
 
-  function showErr(msg) {
-    const el = document.getElementById('errMsg');
-    el.textContent = msg;
-    el.style.display = 'block';
-  }
-  window.togglePwdVis = () => {
-    const inp = document.getElementById('pwd');
-    const btn = document.getElementById('pwdToggleBtn');
-    const show = inp.type === 'password';
-    inp.type = show ? 'text' : 'password';
-    btn.style.color = show ? 'var(--gold-hi)' : 'var(--muted)';
-  };
-</script>
-<script src="cricforge-motion.js"></script>
+    function showErr(msg) {
+      const el = document.getElementById('errMsg');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+    window.togglePwdVis = () => {
+      const inp = document.getElementById('pwd');
+      const btn = document.getElementById('pwdToggleBtn');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.style.color = show ? 'var(--gold-hi)' : 'var(--muted)';
+      btn.innerHTML = show
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    };
+  </script>
+  <script src="cricforge-motion.js"></script>
+
+
 </body>
+
 </html>
