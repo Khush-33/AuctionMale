@@ -5209,10 +5209,15 @@
                     data-stitch-original-src="a8115b8cca68f14e===../images/cricforge_lettering_logo.jpg">
                 </a>
 
-                <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg">
-                  <a href="#features"
-                    onclick="if(window.setPublicTab)setPublicTab('overview',{skipScroll:true})"
-                    class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change whitespace-nowrap">Features</a>
+                <nav aria-label="Primary" class="cf-stitch-nav hidden lg:flex items-center gap-gutter-lg">
+                  <button type="button" id="stitchTabOverview"
+                    onclick="if(window.setPublicTab)setPublicTab('overview')"
+                    aria-pressed="true"
+                    class="cf-stitch-tab active font-label text-label-md whitespace-nowrap">Overview</button>
+                  <button type="button" id="stitchTabFeatures"
+                    onclick="if(window.setPublicTab)setPublicTab('features')"
+                    aria-pressed="false"
+                    class="cf-stitch-tab font-label text-label-md whitespace-nowrap">Features</button>
                   <a href="#auction-demo"
                     onclick="if(window.setPublicTab)setPublicTab('overview',{skipScroll:true})"
                     class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change whitespace-nowrap">Live
@@ -5223,7 +5228,7 @@
                   <a href="#match-center"
                     onclick="if(window.setPublicTab)setPublicTab('overview',{skipScroll:true})"
                     class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change whitespace-nowrap">Scoring
-                    & NRR</a>
+                    &amp; NRR</a>
                   <a href="#saasPlansSection" onclick="if(window.scrollToPricing)scrollToPricing()"
                     class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change whitespace-nowrap">Pricing</a>
                   <a href="#organizers"
@@ -5236,7 +5241,7 @@
                     class="hidden sm:inline-flex lg:hidden items-center justify-center gap-1.5 px-3 py-gutter-sm rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-md hover:opacity-90 transition-opacity cursor-pointer border-0 whitespace-nowrap">Broadcast</button>
                   <a href="#auction-demo"
                     onclick="if(window.setPublicTab)setPublicTab('overview',{skipScroll:true})"
-                    class="hidden lg:inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high transition-colors duration-state-change whitespace-nowrap">Try
+                    class="cf-stitch-try-btn items-center justify-center px-gutter-md py-gutter-sm rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high transition-colors duration-state-change whitespace-nowrap">Try
                     Auction</a>
                   <a href="login.html?role=admin"
                     class="inline-flex items-center justify-center px-3 py-gutter-sm rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high transition-colors duration-state-change whitespace-nowrap">Login</a>
@@ -5244,6 +5249,12 @@
                     class="inline-flex items-center justify-center px-3.5 md:px-gutter-lg py-gutter-sm rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-md md:text-label-lg hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary transition-opacity duration-state-change ease-state-change whitespace-nowrap">Launch
                     Tournament</a>
                 </div>
+              </div>
+              <div class="cf-stitch-mob-tabs" role="tablist" aria-label="Page Views">
+                <button type="button" id="stitchMobTabOverview" class="cf-stitch-mob-tab active" aria-pressed="true"
+                  onclick="if(window.setPublicTab)setPublicTab('overview')">Overview</button>
+                <button type="button" id="stitchMobTabFeatures" class="cf-stitch-mob-tab" aria-pressed="false"
+                  onclick="if(window.setPublicTab)setPublicTab('features')">Features &amp; FAQs</button>
               </div>
             </header>
 
@@ -5567,7 +5578,7 @@
                     </div>
                     <button type="button" onclick="if(window.setPublicTab)setPublicTab('features')"
                       class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-md hover:border-dark-primary hover:text-dark-primary transition-colors cursor-pointer">
-                      <span>Full 8-Step Guide & FAQs</span>
+                      <span>Platform Specification &amp; FAQs</span>
                       <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
                     </button>
                   </div>
@@ -6136,8 +6147,8 @@
                       <div class="text-4xl text-dark-secondary">✓</div>
                       <h3 class="font-headline text-headline-md text-dark-on-surface mt-2">Enquiry Received</h3>
                       <div id="enqRefBadge" class="min-done-ref"></div>
-                      <p class="font-body text-body-sm text-dark-on-surface-variant max-w-md mx-auto mb-4">Your
-                        tournament details have been sent to the CricForge Desk. We will contact you shortly on email
+                      <p id="enqDoneDesc" class="font-body text-body-sm text-dark-on-surface-variant max-w-md mx-auto mb-4">Your
+                        tournament details have been received by the CricForge Desk. We will contact you shortly on email
                         and WhatsApp.</p>
                       <button type="button"
                         class="px-gutter-lg py-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg cursor-pointer"
@@ -6149,366 +6160,240 @@
             </div><!-- /#minOverviewPane -->
           </div><!-- /#stitchLandingRoot -->
 
-          <!-- FEATURES & STEP-BY-STEP GUIDE + FAQS TAB -->
+          <!-- FEATURES & SPECIFICATION + FAQS TAB -->
           <div id="minFeaturesPane" class="cf-feat-shell" style="display:none">
             <div class="cf-feat-hero">
               <div>
-                <div class="cf-feat-kicker">Complete Tournament Guide · Step by Step</div>
-                <h1 class="cf-feat-h1">How CricForge Runs Your League, <em>From Zero to Champion.</em></h1>
+                <div class="cf-feat-kicker">Platform Overview</div>
+                <h1 class="cf-feat-h1">Structured infrastructure for every stage <em>of your tournament.</em></h1>
                 <p class="cf-feat-lead">
-                  Imagine organising a cricket league like setting up a big board game with friends — except every
-                  player photo, coin bid, match score, and winner trophy certificate calculates itself automatically.
-                  Follow these 8 simple steps to see every detail.
+                  An end-to-end operational workflow covering tenant isolation, player registration, live franchise
+                  bidding, matchday scoring, standings, and official exports.
                 </p>
-                <div class="cf-feat-story-chip">
-                  <span>Story Example Throughout:</span>
-                  <strong>Sunil Premier League (SPL) · 6 Teams · Umpire Kiran · Player Aarav</strong>
-                </div>
               </div>
               <div class="cf-feat-hero-pills">
                 <button type="button" class="min-cta-primary"
-                  onclick="scrollToEnquiry('Championship Suite')">Rent Your
-                  League →</button>
+                  onclick="scrollToEnquiry('Championship Suite')">Request Workspace →</button>
                 <button type="button" class="min-cta-secondary"
-                  onclick="jumpFeatureStep('featuresFaqSection')">Jump to
-                  FAQs</button>
+                  onclick="jumpFeatureStep('featuresFaqSection')">View FAQs</button>
               </div>
             </div>
 
             <div class="cf-feat-layout">
-              <nav class="cf-feat-rail" id="cfFeatRail" aria-label="Feature Steps">
-                <div class="cf-feat-rail-hdr">8-Step League Journey</div>
+              <nav class="cf-feat-rail" id="cfFeatRail" aria-label="Platform Capabilities">
+                <div class="cf-feat-rail-hdr">Workflow Index</div>
                 <button type="button" class="cf-feat-nav-btn active" data-step="feat-step-1"
-                  onclick="jumpFeatureStep('feat-step-1', this)"><span class="cf-feat-nav-num">01</span> Private
-                  Tournament Room</button>
+                  onclick="jumpFeatureStep('feat-step-1', this)"><span class="cf-feat-nav-num">01</span> Tenant
+                  Isolation</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-2"
                   onclick="jumpFeatureStep('feat-step-2', this)"><span class="cf-feat-nav-num">02</span> Player
-                  Registration Form</button>
+                  Registration</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-3"
-                  onclick="jumpFeatureStep('feat-step-3', this)"><span class="cf-feat-nav-num">03</span> Approve
-                  &
-                  Edit Links</button>
+                  onclick="jumpFeatureStep('feat-step-3', this)"><span class="cf-feat-nav-num">03</span> Review &amp;
+                  Resubmission</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-4"
-                  onclick="jumpFeatureStep('feat-step-4', this)"><span class="cf-feat-nav-num">04</span> Teams,
-                  Rules
-                  & Budget Guard</button>
+                  onclick="jumpFeatureStep('feat-step-4', this)"><span class="cf-feat-nav-num">04</span> Franchises
+                  &amp; Rules</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-5"
                   onclick="jumpFeatureStep('feat-step-5', this)"><span class="cf-feat-nav-num">05</span> Live 3D
-                  Auction
-                  Stage</button>
+                  Auction</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-6"
-                  onclick="jumpFeatureStep('feat-step-6', this)"><span class="cf-feat-nav-num">06</span> Umpire
-                  Live
-                  Ball Scorer</button>
+                  onclick="jumpFeatureStep('feat-step-6', this)"><span class="cf-feat-nav-num">06</span> Live Ball
+                  Scoring</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-7"
-                  onclick="jumpFeatureStep('feat-step-7', this)"><span class="cf-feat-nav-num">07</span> Points
-                  Table,
-                  NRR & MVP</button>
+                  onclick="jumpFeatureStep('feat-step-7', this)"><span class="cf-feat-nav-num">07</span> Standings,
+                  NRR &amp; MVP</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-8"
-                  onclick="jumpFeatureStep('feat-step-8', this)"><span class="cf-feat-nav-num">08</span> Squads
-                  PDFs
-                  & Slide Deck</button>
+                  onclick="jumpFeatureStep('feat-step-8', this)"><span class="cf-feat-nav-num">08</span> Reports &amp;
+                  Exports</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="featuresFaqSection"
                   onclick="jumpFeatureStep('featuresFaqSection', this)"><span class="cf-feat-nav-num">FAQ</span>
-                  Common
-                  Questions</button>
+                  Common Questions</button>
               </nav>
 
               <div class="cf-feat-stream">
                 <article class="cf-feat-card" id="feat-step-1">
                   <div class="cf-feat-card-top">
-                    <span class="cf-feat-step-pill">STEP 01</span>
-                    <span class="cf-feat-card-tag">Locked Private Workspace</span>
+                    <span class="cf-feat-step-pill">01</span>
+                    <span class="cf-feat-card-tag">Multi-Tenant Architecture</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Get Your Own Private Tournament Building</h2>
+                  <h2 class="cf-feat-card-h3">Isolated Tournament Workspaces</h2>
                   <p class="cf-feat-simple">
-                    Think of CricForge like a hotel with locked private rooms. When you rent CricForge, we hand you keys
-                    to your very own room. Nobody from another cricket tournament can peek at your players, money, or
-                    matches — and you never bump into theirs!
+                    Each tournament operates within an independent workspace with dedicated credentials, scoped URLs,
+                    and separated data boundaries across registrations, auctions, and match records.
                   </p>
-                  <div class="cf-feat-details-lbl">Every Minute Detail Included</div>
+                  <div class="cf-feat-details-lbl">Core Capabilities</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Unique Tournament ID & Links:</strong> Every league gets its own private web links
-                      tagged with <code>?t=...</code> for registration, live auction TV, and live match scores.</li>
-                    <li><strong>Own Organiser Login:</strong> System generates a private User ID & Password
-                      (<code>org-...</code>) exclusively for your league desk.</li>
-                    <li><strong>Custom Name & Badge Logo:</strong> Type your league name anytime and upload your own
-                      tournament crest — it updates every header, portal, PDF, and 3D stage screen.</li>
-                    <li><strong>Zero Cross-League Leak:</strong> Public visitors on CricForge cannot see client teams or
-                      rosters unless you specifically send them your tournament's broadcast link.</li>
+                    <li><strong>Tenant-Scoped Routing:</strong> Dedicated <code>?t=...</code> parameters separate
+                      registration, auction broadcast, and live match scoring per league.</li>
+                    <li><strong>Credentialed Desk Access:</strong> Individual organiser logins (<code>org-...</code>)
+                      restrict administrative controls to the assigned league.</li>
+                    <li><strong>League Brand Configuration:</strong> Editable tournament title and emblem sync across
+                      headers, portals, the auction screen, and PDF exports.</li>
+                    <li><strong>Access Boundaries:</strong> Public visitors cannot browse private client rosters or
+                      team purses unless granted a shared broadcast link.</li>
                   </ul>
-                  <div class="cf-feat-example">
-                    <div class="cf-feat-ex-k">Dummy Example · Sunil Premier League</div>
-                    <div class="cf-feat-ex-v">
-                      Sunil submits the rental form and gets login <code>org-s8p2</code> plus tournament ID
-                      <code>t-spl26</code>. He uploads the SPL golden trophy logo once, and instantly all his links like
-                      <code>register.html?t=t-spl26</code> display &#34;Sunil Premier League&#34; at the top.
-                    </div>
-                  </div>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-2">
                   <div class="cf-feat-card-top">
-                    <span class="cf-feat-step-pill">STEP 02</span>
-                    <span class="cf-feat-card-tag">4-Step Player Form</span>
+                    <span class="cf-feat-step-pill">02</span>
+                    <span class="cf-feat-card-tag">Structured Intake</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Players Sign Up From Their Phone in 60 Seconds</h2>
+                  <h2 class="cf-feat-card-h3">Mobile-First Player Registration</h2>
                   <p class="cf-feat-simple">
-                    No messy WhatsApp groups or paper forms! You send one secret registration link to your WhatsApp
-                    group. Each player opens it on their phone and follows 4 easy numbered screens — almost like
-                    ordering pizza online.
+                    A guided four-step intake portal validates player identity, kit specifications, portrait media,
+                    and payment verification directly in any mobile or desktop browser.
                   </p>
-                  <div class="cf-feat-details-lbl">Every Minute Detail Included</div>
+                  <div class="cf-feat-details-lbl">Core Capabilities</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>One Phone = One Entry Guard:</strong> Automatically strips <code>+91</code> or leading
-                      <code>0</code> so the same 10-digit mobile number cannot register twice by mistake.
-                    </li>
-                    <li><strong>Cricket Profile & Kit Details:</strong> Captures Age, Role (<strong>Batsmen / Bowler
-                        / All-rounder</strong>), Jersey Size (<strong>XS to 3XL</strong>), Jersey Number, and CricHeroes
-                      link.</li>
-                    <li><strong>Mandatory Crisp Photo:</strong> Players cannot move past Step 3 or submit without
-                      uploading a portrait photograph — auto-shrunk fast for smooth loading.</li>
-                    <li><strong>Optional UPI Pay QR & Slip Upload:</strong> Organiser can upload a payment QR image
-                      right on the desk; players scan & upload proof before receiving a <code>REF-XXXX</code>
-                      ticket.</li>
+                    <li><strong>Duplicate Number Protection:</strong> Normalizes country prefixes and leading zeros on
+                      10-digit mobile numbers to enforce one entry per player.</li>
+                    <li><strong>Complete Player Metadata:</strong> Captures age, primary role (Batsmen, Bowler,
+                      All-rounder), jersey size, jersey number, and profile links.</li>
+                    <li><strong>Mandatory Portrait Upload:</strong> Enforces client-side image compression and aspect
+                      validation before progression to final review.</li>
+                    <li><strong>UPI Payment Verification:</strong> Displays organiser-uploaded QR codes and records
+                      transaction references alongside an automated ticket ID.</li>
                   </ul>
-                  <div class="cf-feat-example">
-                    <div class="cf-feat-ex-k">Dummy Example · Aarav Registers</div>
-                    <div class="cf-feat-ex-v">
-                      14-year-old <strong>Aarav</strong> taps <code>register.html?t=t-spl26</code>. In Step 1 he enters
-                      name & mobile <code>9876543210</code>. In Step 2 he chooses <strong>Batsmen · Jersey #18 ·
-                        Size L</strong>. Step 3 asks for his photo — without it, Next is blocked! After uploading his
-                      selfie, Step 4 hands him receipt <code>REF-K9P2</code>.
-                    </div>
-                  </div>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-3">
                   <div class="cf-feat-card-top">
-                    <span class="cf-feat-step-pill">STEP 03</span>
-                    <span class="cf-feat-card-tag">Approval & Editable Resubmit</span>
+                    <span class="cf-feat-step-pill">03</span>
+                    <span class="cf-feat-card-tag">Vetting &amp; Pool Control</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Approve Players or Let Them Fix Mistakes Easily</h2>
+                  <h2 class="cf-feat-card-h3">Approval Queue and Editable Resubmissions</h2>
                   <p class="cf-feat-simple">
-                    You are the boss checking tickets at the gate. Every player who submits pops up on your screen with
-                    their photo. If everything looks good, click Approve! If someone uploaded a dark photo, you can send
-                    their form back with a note so they fix just that mistake.
+                    Organisers audit submitted profiles from a filtered review desk, assign sequential auction IDs upon
+                    approval, or issue targeted correction links for incomplete entries.
                   </p>
-                  <div class="cf-feat-details-lbl">Every Minute Detail Included</div>
+                  <div class="cf-feat-details-lbl">Core Capabilities</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Three Organized Buckets:</strong> Switch cleanly between <strong>Pending</strong>,
-                      <strong>Approved</strong>, and <strong>Rejected</strong> tabs with live badge counters.
-                    </li>
-                    <li><strong>Auto Pool Numbers:</strong> Clicking <strong>Approve</strong> assigns the next available
-                      Player Pool number (<code>#1, #2, #3...</code>) and puts them straight onto the Auction Floor.
-                    </li>
-                    <li><strong>Reject With Edit Link:</strong> Choose whether a rejection is final OR tick
-                      <em>&#34;Allow
-                        Edit&#34;</em> to copy a one-click <code>?tab=edit&phone=...</code> URL showing your reason
-                      banner.
-                    </li>
-                    <li><strong>Bulk Clean & Icon Tag:</strong> Mark star players with a gold <strong>Icon</strong>
-                      badge, add late walk-ins manually, or multi-delete players while remaining IDs neatly re-number
-                      (<code>1..N</code>).</li>
+                    <li><strong>Status Queues:</strong> Separates incoming applications across Pending, Approved, and
+                      Rejected tabs with live counters.</li>
+                    <li><strong>Sequential Pool Assignment:</strong> Approving an entry generates the next available
+                      auction lot ID and syncs the player into the active pool.</li>
+                    <li><strong>Editable Rejection Links:</strong> Optionally generates a pre-filled
+                      <code>?tab=edit&amp;phone=...</code> link displaying the organiser's note for resubmission.</li>
+                    <li><strong>Bulk Roster Management:</strong> Supports Icon tier tagging, direct manual entry, and
+                      automatic sequential re-numbering after deletions.</li>
                   </ul>
-                  <div class="cf-feat-example">
-                    <div class="cf-feat-ex-k">Dummy Example · Fixing a Blurry Photo</div>
-                    <div class="cf-feat-ex-v">
-                      Oops — Aarav uploaded a blurry photo! Organiser Sunil taps <strong>Reject</strong>, picks
-                      <em>&#34;Photo unclear&#34;</em>, keeps <strong>Allow Edit</strong> ON, and sends Aarav the copied
-                      edit
-                      link. Aarav opens it, sees <em>&#34;Reason: Photo unclear&#34;</em>, uploads a bright photo, hits
-                      <strong>Resubmit Updated Application</strong>, and gets approved as <strong>Pool #1</strong>!
-                    </div>
-                  </div>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-4">
                   <div class="cf-feat-card-top">
-                    <span class="cf-feat-step-pill">STEP 04</span>
-                    <span class="cf-feat-card-tag">Rulebook & Purse Guard</span>
+                    <span class="cf-feat-step-pill">04</span>
+                    <span class="cf-feat-card-tag">Governance &amp; Purse Math</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Build Franchise Teams & Protect Their Wallets</h2>
+                  <h2 class="cf-feat-card-h3">Franchise Configuration and Reserve Guardrails</h2>
                   <p class="cf-feat-simple">
-                    Before the bidding battle begins, each team captain needs a piggy bank and clear rules — just like
-                    setting the starting cash in Monopoly. CricForge even includes a smart math guard so a captain never
-                    accidentally spends all their coins before buying a full team!
+                    Standardized financial rules define purse ceilings, category caps, and automated reserve checks so
+                    every franchise maintains enough budget to complete its squad.
                   </p>
-                  <div class="cf-feat-details-lbl">Every Minute Detail Included</div>
+                  <div class="cf-feat-details-lbl">Core Capabilities</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Custom Franchise Cards:</strong> Add team name, owner name, starting budget (e.g.
-                      <code>₹8,000</code>), and upload each team's logo badge.
-                    </li>
-                    <li><strong>Configurable Constitution:</strong> Set <strong>Squad Size</strong>, <strong>Normal
-                        Base</strong>, <strong>Icon Base</strong>, <strong>Min Reserve per empty slot</strong>,
-                      <strong>Normal Max Cap</strong>, and <strong>Icon Max Cap</strong>.
-                    </li>
-                    <li><strong>Max Safe Bid Math Protection:</strong> Automatically locks out bids that would leave too
-                      little money to fill the remaining empty seats in a team's squad.</li>
-                    <li><strong>One-Time Team Top-Up:</strong> Running a custom bonus round? Admins can grant a
-                      controlled one-time top-up amount cleanly when needed.</li>
+                    <li><strong>Franchise Profiles:</strong> Stores team names, owners, crests, starting budgets, and
+                      live role-balance breakdowns.</li>
+                    <li><strong>Auction Constitution:</strong> Configures Normal Base, Icon Base, Start Budget, Normal
+                      Max Cap, Icon Max Cap, and top-up amounts.</li>
+                    <li><strong>Max Safe Bid Engine:</strong> Calculates remaining purse minus the minimum reserve
+                      required for unfilled slots, bounded by category limits.</li>
+                    <li><strong>Controlled Purse Top-Ups:</strong> Records administrator-approved budget additions with
+                      instant ledger recalculation across all panels.</li>
                   </ul>
-                  <div class="cf-feat-example">
-                    <div class="cf-feat-ex-k">Dummy Example · Smart Wallet Math (Explained Simply)</div>
-                    <div class="cf-feat-ex-v">
-                      Suppose each SPL team must buy <strong>8 players</strong> and keep at least <code>₹200</code>
-                      saved for every empty spot. <strong>Mumbai Tigers</strong> has <code>₹3,000</code> left and
-                      already owns 2 players, so they need <strong>6 more</strong>. Counting today's player
-                      (<code>1</code>) + <strong>5 empty spots left later</strong> → they must save
-                      <code>5 × ₹200 = ₹1,000</code>! So CricForge shows their <strong>Max Safe Bid = ₹2,000</strong>
-                      and blocks going higher.
-                    </div>
-                  </div>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-5">
                   <div class="cf-feat-card-top">
-                    <span class="cf-feat-step-pill">STEP 05</span>
-                    <span class="cf-feat-card-tag">3D Stadium Broadcast Room</span>
+                    <span class="cf-feat-step-pill">05</span>
+                    <span class="cf-feat-card-tag">Real-Time Broadcast</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Host an IPL-Style Live 3D Auction on Phones & Big Screens</h2>
+                  <h2 class="cf-feat-card-h3">3D Auction Arena and Live Purse Telemetry</h2>
                   <p class="cf-feat-simple">
-                    This is the most exciting night of the tournament! Every owner sits around a 3D auditorium stage on
-                    screen while players come up on a giant curved screen. Every time a team raises a bid, their glowing
-                    paddle actually lifts into the air and lights turn on!
+                    A synchronized spectator broadcast pairs a responsive 3D auditorium stage with live lot telemetry,
+                    bidding history, franchise desks, and purse safety indicators.
                   </p>
-                  <div class="cf-feat-details-lbl">Every Minute Detail Included</div>
+                  <div class="cf-feat-details-lbl">Core Capabilities</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Live Pre-Show Standby Stage:</strong> Even before player #1 is drawn, spectators opening
-                      your broadcast link see the 3D Auctioneer NPC and seated franchise owner tables.</li>
-                    <li><strong>Real-Time Paddle & Camera Focus:</strong> Bidding turns the arena mood from cool
-                      standby to electric bid energy, rotates camera focus toward the bidding table, and lifts their
-                      team paddle.</li>
-                    <li><strong>Broadcast Telemetry & Player Stats:</strong> Big LED screen shows huge player photo,
-                      Lot <code>#</code>, role, base price, bidding history trail, and live tournament batting/bowling
-                      numbers.</li>
-                    <li><strong>Built-In Broadcast Max Safe Bid Tracker:</strong> Right under the 3D hall, players and
-                      team owners can pick any franchise on phone or laptop to watch live headroom & reserve
-                      guardrails update!</li>
+                    <li><strong>Standby and Active States:</strong> Displays the auctioneer podium and franchise desks
+                      before opening lots and transitions lighting on every bid or sale.</li>
+                    <li><strong>Synchronized Paddle Focus:</strong> Raises the leading team's paddle and shifts arena
+                      camera framing toward the active bidder.</li>
+                    <li><strong>Broadcast Player Screen:</strong> Renders high-contrast lot numbers, portraits, role
+                      tags, category ceilings, and live bid increments.</li>
+                    <li><strong>Live Safe Bid Tracker:</strong> Allows owners and spectators to inspect remaining
+                      purse, slots needed, minimum reserve, and headroom in real time.</li>
                   </ul>
-                  <div class="cf-feat-example">
-                    <div class="cf-feat-ex-k">Dummy Example · Lot #001 Goes Under the Hammer</div>
-                    <div class="cf-feat-ex-v">
-                      Organiser draws Pool <code>#1 Aarav</code> (Base <code>₹200</code>). On spectators' phones,
-                      Aarav's photo lights up the curved 3D screen. <strong>Delhi Lions</strong> bids
-                      <code>₹400</code>
-                      → their red paddle goes up! <strong>Mumbai Tigers</strong> fires back with
-                      <code>₹1,200</code> → spotlights lock onto Mumbai's desk → <strong>HAMMER DOWN:
-                        SOLD!</strong>
-                    </div>
-                  </div>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-6">
                   <div class="cf-feat-card-top">
-                    <span class="cf-feat-step-pill">STEP 06</span>
-                    <span class="cf-feat-card-tag">Matchday Scorer & Offline Sync</span>
+                    <span class="cf-feat-step-pill">06</span>
+                    <span class="cf-feat-card-tag">Matchday Operations</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Score Every Single Ball Live — Even When Signal Drops</h2>
+                  <h2 class="cf-feat-card-h3">Role-Scoped Ball-by-Ball Scoring</h2>
                   <p class="cf-feat-simple">
-                    On match day, the umpire doesn't want auction buttons getting in their way. Your umpire gets a
-                    special Umpire Login that opens ONLY the live scoreboard. Every run, wide, free hit, catch, or
-                    wicket is just one or two giant thumb taps!
+                    Dedicated match officials sign in to an uncluttered, touch-optimized scoring console backed by full
+                    cricket laws and automatic offline persistence.
                   </p>
-                  <div class="cf-feat-details-lbl">Every Minute Detail Included</div>
+                  <div class="cf-feat-details-lbl">Core Capabilities</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Scoped Umpire Keys:</strong> Create IDs like <code>umpire-k7m2</code> with one click;
-                      umpires can score matches for your tournament only — auction data stays safely locked away.</li>
-                    <li><strong>Complete Rules Engine:</strong> One-tap <strong>0–6 runs</strong>,
-                      <strong>Wide</strong>, <strong>No Ball</strong> (auto-triggers <strong>FREE HIT</strong> rule
-                      guard next ball!), <strong>Byes / Leg Byes</strong>, <strong>Swap Strike</strong>, and
-                      <strong>Undo</strong>.
-                    </li>
-                    <li><strong>3-Step Wicket Wizard + Retire Hurt:</strong> Pick Who's Out → Dismissal (Bowled,
-                      Caught, LBW, Run Out + runs, Stumped, Hit Wicket, Retired Out) & Fielder → Next Batter;
-                      plus <strong>Retired Hurt (Not Out)</strong> so injured batters can return!</li>
-                    <li><strong>Zero-Loss Offline Queue:</strong> If ground internet drops mid-over, every ball saves
-                      safely inside the browser (<code>Offline · Queued locally</code>) and auto-syncs the moment
-                      Wi-Fi/5G returns.</li>
+                    <li><strong>Scoped Umpire Keys:</strong> Generated <code>umpire-...</code> credentials grant
+                      scoring access exclusively without exposing auction or roster controls.</li>
+                    <li><strong>Laws of Cricket Engine:</strong> Tracks runs, Wides, No Balls with automated
+                      <code>FREE HIT</code> restrictions, Byes, Leg Byes, strike rotation, and Undo.</li>
+                    <li><strong>Dismissal and Retire Hurt Flow:</strong> Captures all standard dismissal modes,
+                      credited fielders, incoming batters, and Retire Hurt returns.</li>
+                    <li><strong>Offline Delivery Queue:</strong> Persists ball states locally when connectivity drops
+                      and synchronizes automatically once online.</li>
                   </ul>
-                  <div class="cf-feat-example">
-                    <div class="cf-feat-ex-k">Dummy Example · A Thrilling Last Over</div>
-                    <div class="cf-feat-ex-v">
-                      Umpire <strong>Kiran</strong> signs in as <code>umpire-k7m2</code>, picks 5-over format & toss
-                      winner, and sets openers. Bowler bowls a <strong>No Ball + 4</strong> → Kiran taps
-                      <code>NB</code> → chooses <code>NB + 4 off bat</code> → total jumps <code>+5</code> and
-                      a yellow <strong>FREE HIT</strong> alert turns ON (even blocking LBW/Bowled dismissals on that
-                      ball!).
-                    </div>
-                  </div>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-7">
                   <div class="cf-feat-card-top">
-                    <span class="cf-feat-step-pill">STEP 07</span>
-                    <span class="cf-feat-card-tag">Standings, NRR & Smart MVP 2.0</span>
+                    <span class="cf-feat-step-pill">07</span>
+                    <span class="cf-feat-card-tag">Automated Analytics</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Automatic Points Table, Net Run Rate & Match Heroes</h2>
+                  <h2 class="cf-feat-card-h3">Points Tables, Net Run Rate, and MVP Ranking</h2>
                   <p class="cf-feat-simple">
-                    Nobody likes sitting with a calculator after matches trying to figure out Net Run Rate! The second a
-                    match finishes, CricForge recalculates who moved up the leaderboard, grades every player's
-                    performance, and crowns the Player of the Match.
+                    Completed fixtures immediately update league tables, Net Run Rate tie-breakers, knockout brackets,
+                    and composite player impact rankings.
                   </p>
-                  <div class="cf-feat-details-lbl">Every Minute Detail Included</div>
+                  <div class="cf-feat-details-lbl">Core Capabilities</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Combined or Group Tables:</strong> Run one single league table OR split into
-                      <strong>Group A / Group B / C / D</strong> with automatic qualification cutoff lines & last-5
-                      W/L badges.
-                    </li>
-                    <li><strong>Exact Official NRR Math:</strong> Calculates
-                      <code>(Runs Scored / Overs Faced) - (Runs Conceded / Overs Bowled)</code>, correctly using full
-                      allotted overs when a team gets bowled out all-out!
-                    </li>
-                    <li><strong>Knockout Tracking & Full Scorecards:</strong> Schedule Quarter-Finals, Semi-Finals,
-                      and Finals alongside complete Fall-of-Wickets & ball-by-ball over timelines.</li>
-                    <li><strong>MVP 2.0 & Player Analytics:</strong> Ranks Orange Cap runs, Purple Cap wickets,
-                      economy, strike rate, catches/stumpings, and high-pressure Performance Index (<code>PI</code>)
-                      leaders.</li>
+                    <li><strong>Single and Group Formats:</strong> Supports unified league tables or multi-group pools
+                      with qualification cutoffs and recent form badges.</li>
+                    <li><strong>Standard NRR Precision:</strong> Computes net run rate accurately across completed and
+                      all-out innings using full allotted overs.</li>
+                    <li><strong>Match Records and Scorecards:</strong> Generates full batting, bowling, fall of
+                      wickets, and over-by-over timelines for every fixture.</li>
+                    <li><strong>Player Leaderboards:</strong> Aggregates runs, wickets, strike rates, economy, fielding
+                      contributions, and MVP Performance Index scores.</li>
                   </ul>
-                  <div class="cf-feat-example">
-                    <div class="cf-feat-ex-k">Dummy Example · Breaking a Tie With NRR</div>
-                    <div class="cf-feat-ex-v">
-                      After league games, <strong>Mumbai Tigers</strong> and <strong>Delhi Lions</strong> both sit on
-                      <strong>6 Points</strong>. Mumbai scored fast and bowled teams out cheaply, so CricForge ranks
-                      Mumbai <code>#1 (+1.420 NRR)</code> above Delhi <code>#2 (+0.890 NRR)</code>, while
-                      <strong>Aarav</strong> tops the MVP table after hitting <code>42(19)</code> + 2 catches!
-                    </div>
-                  </div>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-8">
                   <div class="cf-feat-card-top">
-                    <span class="cf-feat-step-pill">STEP 08</span>
-                    <span class="cf-feat-card-tag">PDF & Presentation Exports</span>
+                    <span class="cf-feat-step-pill">08</span>
+                    <span class="cf-feat-card-tag">Document Generation</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Download Matching PDFs & Slide Decks in One Click</h2>
+                  <h2 class="cf-feat-card-h3">Branded PDF Reports and Presentation Decks</h2>
                   <p class="cf-feat-simple">
-                    Once every player is bought, you shouldn't have to type names into PowerPoint or Excel at
-                    midnight!
-                    Click a single button at the bottom of your Admin Desk to export gorgeous dark-themed PDFs and
-                    presentations matching your league brand.
+                    Export complete tournament registries, franchise squad books, and branded presentation slides
+                    directly from the operations toolbar.
                   </p>
-                  <div class="cf-feat-details-lbl">Every Minute Detail Included</div>
+                  <div class="cf-feat-details-lbl">Core Capabilities</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>All Squads Master PDF:</strong> Generates <code>CricForge_All_Squads.pdf</code> with
-                      every franchise table, team logo, remaining purse, italic editorial headers, and player breakdown.
-                    </li>
-                    <li><strong>Full Player Directory PDF:</strong> Exports <code>CricForge_Players_Directory.pdf</code>
-                      cleanly organized with photos/roles/pricing across your entire tournament roster.</li>
-                    <li><strong>Auto 5+ Slide PPTX Deck:</strong> Click <strong>PPT</strong> to build a ready-to-present
-                      PowerPoint deck with your tournament logo, team logos, and player showcase slides.</li>
-                    <li><strong>Live Spectator Ready Anytime:</strong> Shareable broadcast & match links update
-                      dynamically without needing re-exports during play.</li>
+                    <li><strong>Consolidated Squads PDF:</strong> Produces <code>CricForge_All_Squads.pdf</code> with
+                      standings summaries, team crests, purses, and full rosters.</li>
+                    <li><strong>Player Directory PDF:</strong> Exports <code>CricForge_Players_Directory.pdf</code>
+                      covering registration details, tiers, base prices, and sold values.</li>
+                    <li><strong>Automated PowerPoint Deck:</strong> Builds a multi-slide presentation incorporating
+                      tournament branding, franchise logos, and drafted players.</li>
+                    <li><strong>Live Spectator Links:</strong> Provides shareable read-only views for real-time auction
+                      broadcasting and live match scorecards.</li>
                   </ul>
-                  <div class="cf-feat-example">
-                    <div class="cf-feat-ex-k">Dummy Example · Sharing Final Squads Instantly</div>
-                    <div class="cf-feat-ex-v">
-                      Right as the final gavel slams for SPL, Sunil taps <strong>Download All Squads PDF</strong>.
-                      Within 2 seconds, <code>CricForge_All_Squads.pdf</code> saves to his phone containing all 6 teams,
-                      their custom logos, Aarav's price, and budgets — ready to drop into the captains' group
-                      chat!
-                    </div>
-                  </div>
                 </article>
               </div>
             </div>
@@ -6516,117 +6401,106 @@
             <!-- FREQUENTLY ASKED QUESTIONS -->
             <section class="cf-faq-section" id="featuresFaqSection" aria-label="Frequently Asked Questions">
               <div class="cf-faq-head">
-                <div class="cf-feat-kicker">Got Questions? Clear Answers</div>
-                <h2 class="min-section-h2">Frequently Asked <em>Questions.</em></h2>
-                <p class="min-section-p" style="max-width:56ch">Straightforward answers for tournament organisers,
-                  franchise owners, umpires, and players.</p>
+                <div class="cf-feat-kicker">Documentation</div>
+                <h2 class="min-section-h2">Frequently asked questions</h2>
+                <p class="min-section-p" style="max-width:56ch">Key operational details for tournament organisers,
+                  franchise owners, officials, and participants.</p>
               </div>
 
               <div class="cf-faq-list" id="cfFaqList">
                 <div class="cf-faq-item open">
                   <button type="button" class="cf-faq-trigger" aria-expanded="true" onclick="toggleFaqItem(this)">
-                    <span>1. Do players, umpires, or owners need to download an app from the App Store / Play
-                      Store?</span>
+                    <span>Do players, umpires, or owners need to install a native mobile app?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    No! Everything runs directly inside Chrome, Safari, or any mobile or laptop browser. Simply send the
-                    share link on WhatsApp and anyone can register, watch the 3D auction, or check live scores in one
-                    tap.
+                    No. Every workflow runs directly inside standard desktop and mobile web browsers via shareable
+                    tenant links, with zero App Store or Play Store installation required.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>2. Can another tournament organiser see my players, logos, or team budgets?</span>
+                    <span>How is data isolated between different tournaments on CricForge?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    Never. Each rented tournament receives its own locked database workspace and unique
-                    <code>?t=...</code> tenant portal ID. Spectators cannot access your private roster without the
-                    specific broadcast link you share.
+                    Each provisioned tournament receives an independent cloud partition, dedicated organiser
+                    credentials, and a scoped <code>?t=...</code> workspace identifier. Private rosters, budgets, and
+                    registrations remain inaccessible to other leagues and unauthorized viewers.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>3. What happens if a player makes a typo or uploads the wrong photo during
-                      registration?</span>
+                    <span>Can a player correct a mistake after submitting their registration?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    As the organiser, click <strong>Reject</strong> on their pending card, enter a reason (for example,
-                    <em>&#34;Wrong jersey number&#34;</em>), and keep <strong>Allow player to edit &
-                      resubmit</strong>
-                    enabled. CricForge creates a dedicated edit link so the player can fix and resubmit their exact
-                    application using their original mobile slot.
+                    Yes. When rejecting an application from the Pending queue, the organiser can enable the editable
+                    resubmission option and include a reason. The system generates a dedicated
+                    <code>?tab=edit&amp;phone=...</code> URL so the applicant can update and resubmit their entry.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>4. How does the Max Safe Bid guardrail prevent a team from running out of money?</span>
+                    <span>How are Min Reserve and Max Safe Bid computed during the auction?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    Suppose a team still needs <code>5</code> more players after this pick, and your league minimum
-                    reserve is <code>₹200</code> per player. CricForge holds back <code>5 × ₹200 = ₹1,000</code> in
-                    reserve so that team can always afford to finish its squad — and blocks any bid above their
-                    remaining budget minus reserve (and category cap).
+                    Min Reserve multiplies the remaining empty squad slots after the current lot by the league's Normal
+                    Base price. Max Safe Bid subtracts that reserve from the franchise's remaining purse and applies
+                    the active category ceiling so teams never run short of funds to finish their roster.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>5. If I give an umpire login credentials, can they change auction prices or delete
-                      teams?</span>
+                    <span>What permissions do umpire credentials grant?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    No. Umpire credentials (<code>umpire-...</code>) are strictly scoped to live match scoring for your
-                    single tournament. They cannot open auction gavel controls, approve player registrations, export
-                    private organiser data, or view other tournaments.
+                    Umpire accounts (<code>umpire-...</code>) are restricted strictly to live match scoring within their
+                    assigned tournament. Officials cannot view registration contacts, modify auction pricing, edit
+                    franchises, or access other leagues.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>6. What happens if stadium mobile internet cuts out while the umpire is scoring?</span>
+                    <span>What happens if network connectivity drops during live scoring?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    Every ball delivery stays queued safely on the umpire's device (`Offline · Queued locally` badge
-                    appears cleanly in the header). As soon as network signal returns, the queued match state syncs
-                    straight to the cloud without losing a single run.
+                    Recorded deliveries are queued locally on the device, indicated by an
+                    <code>Offline · Queued locally</code> status banner, and synchronize automatically to the cloud once
+                    connectivity is restored.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>7. How does the Free Hit and Retired Hurt logic work in live scoring?</span>
+                    <span>Does the scorer enforce Free Hit rules and Retire Hurt returns?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    Recording a <strong>No Ball</strong> automatically activates a <strong>FREE HIT</strong> on the next
-                    delivery — blocking Bowled, Caught, LBW, or Stumped dismissals so only Run Out or Retired Out are
-                    permitted. If a player cramps up, <strong>Retire Hurt</strong> keeps them Not Out so they can return
-                    to bat later in the same innings.
+                    Yes. Logging a No Ball arms the Free Hit guard for the subsequent legal delivery, restricting
+                    dismissals to Run Out or Retired Out. Marking a batter Retired Hurt keeps them Not Out and available
+                    to resume batting later in the innings.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>8. What is the difference between Single Season Pass (₹1,999) and Championship Suite
-                      (₹3,999)?</span>
+                    <span>How do Single Season Pass, Championship Suite, and Academy &amp; Network differ?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    <strong>Single Season Pass (₹1,999 / tournament)</strong> is tailored for weekend cups &
-                    box-cricket leagues (1 scoped umpire login, player registration + Pay QR, Live Auction Floor &
-                    Squads PDF). <strong>Championship Suite (₹3,999 / season)</strong> adds unlimited teams &
-                    bulk roster tools, custom league name/logo across private portals, full Live Ball-by-Ball Scorer
-                    & MVP 2.0, plus branded Squads & Players PDFs. Multi-tournament academies can request custom
-                    pricing under <strong>Academy & Network</strong>.
+                    Single Season Pass covers standard single-event registration, auction floor operations, one umpire
+                    key, and Squads PDF export. Championship Suite expands support to unlimited franchises, custom
+                    tournament branding across all portals, full live scoring with MVP rankings, and all PDF/PPTX
+                    exports, while Academy &amp; Network offers custom multi-league deployments.
                   </div>
                 </div>
               </div>
@@ -6634,16 +6508,15 @@
               <div class="cf-feat-cta-bar">
                 <div>
                   <div
-                    style="font-family:var(--font-display);font-size:24px;font-weight:800;text-transform:uppercase;color:#FFFFFF">
-                    Ready to run your own tournament?</div>
-                  <div style="font-size:14px;color:var(--muted);margin-top:4px">Tell us your team count and auction date
-                    — we will configure your isolated workspace.</div>
+                    style="font-family:var(--font-display);font-size:22px;font-weight:600;letter-spacing:-0.015em;color:#FFFFFF">
+                    Provision an isolated workspace for your next tournament.</div>
+                  <div style="font-size:14px;color:var(--line-hi);margin-top:4px">Share your schedule and team count to
+                    initialize registration, auction, and scoring portals.</div>
                 </div>
                 <div style="display:flex;gap:10px;flex-wrap:wrap">
                   <button type="button" class="min-cta-primary"
-                    onclick="scrollToEnquiry('Championship Suite')">Rent
-                    CricForge Now →</button>
-                  <button type="button" class="min-cta-secondary" onclick="scrollToPricing()">Compare Plans</button>
+                    onclick="scrollToEnquiry('Championship Suite')">Request Workspace →</button>
+                  <button type="button" class="min-cta-secondary" onclick="scrollToPricing()">View Pricing</button>
                 </div>
               </div>
             </section>
@@ -6929,7 +6802,7 @@
         </div>
         <div class="card" id="editRulesCard" style="display:none">
           <div class="ed-title">Edit Governance Rules</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px">
+          <div class="cf-modal-grid-2" style="max-width:520px">
             <div class="fr"><label>Normal Base (₹)</label><input id="ru-normal" type="number"></div>
             <div class="fr"><label>Icon Base (₹)</label><input id="ru-icon" type="number"></div>
             <div class="fr"><label>Start Budget (₹)</label><input id="ru-budget" type="number"></div>
@@ -6938,6 +6811,17 @@
             <div class="fr"><label>Top-up Amount (₹)</label><input id="ru-topup" type="number"></div>
           </div>
           <button class="btn btn-p" style="margin-top:8px" onclick="saveRules()">Save Rules</button>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="ed-title">General Rules</div>
+          <div style="font-size:14px;color:var(--muted);line-height:1.95">
+            &bull; Auctioneer draws any player ID &mdash; that player is immediately put up for auction.<br>
+            &bull; Icon players (⭐) have a higher base price and max bid cap.<br>
+            &bull; Each team gets <strong style="color:var(--text)">exactly one</strong> top-up for the entire auction.<br>
+            &bull; A team cannot bid if the amount exceeds their remaining budget.<br>
+            &bull; Bids are capped at the max bid limit for the player type.<br>
+            &bull; Sold players can only be re-auctioned by unselling them manually.
+          </div>
         </div>
       </div>
     </div>
@@ -7382,7 +7266,7 @@
         onclick="closeModal('addPlayerModal')">✕</button>
       <h3 id="playerModalTitle">Add Player</h3>
       <div class="fr"><label>Full Name *</label><input id="pName" placeholder="Enter full name"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="cf-modal-grid-2">
         <div class="fr"><label>Age</label><input id="pAge" type="number" placeholder="Age"></div>
         <div class="fr"><label>Role</label><select id="pRole">
             <option>Batsmen</option>
@@ -7390,7 +7274,7 @@
             <option>All-rounder</option>
           </select></div>
       </div>
-      <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px">
+      <div class="cf-modal-grid-3">
         <div class="fr"><label>Mobile</label><input id="pMobile" type="tel" placeholder="10-digit"></div>
         <div class="fr"><label>Jersey Size</label><select id="pJerseySize">
             <option value>—</option>
@@ -7528,7 +7412,7 @@
         <label>Official Name / Pitch Label (Optional)</label>
         <input id="umpLabelInp" placeholder="e.g. Ground A Umpire or Rahul">
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="cf-modal-grid-2">
         <div class="fr" style="margin-bottom:12px">
           <label>Umpire Login ID *</label>
           <div style="display:flex;gap:6px">
@@ -7584,7 +7468,7 @@
       <h3>Add Client Tournament</h3>
       <p style="font-size:14px;color:var(--muted);margin-bottom:14px">Provision a completely isolated tournament
         workspace with system-generated organiser credentials and separate registration, auction, and scoring links.</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="cf-modal-grid-2">
         <div class="fr" style="margin-bottom:12px">
           <label>Organiser / Client Name *</label>
           <input id="tournOwnerInp" placeholder="e.g. Siddharth Patil">
@@ -7594,7 +7478,7 @@
           <input id="tournNameInp" maxlength="80" placeholder="e.g. Premier Box League">
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="cf-modal-grid-2">
         <div class="fr" style="margin-bottom:12px">
           <label>Organiser User ID *</label>
           <div style="display:flex;gap:6px">
@@ -7672,7 +7556,7 @@
             <option value="Academy & Network">Academy & Network (Custom)</option>
           </select>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="cf-modal-grid-2">
           <div class="fr"><label>Organiser Name *</label><input id="rentOrgNameInp" placeholder="e.g. Rohan Verma">
           </div>
           <div class="fr"><label>WhatsApp / Mobile * <span class="cf-live-hint" id="rentPhoneHint"
@@ -7681,7 +7565,7 @@
         </div>
         <div class="fr"><label>Proposed Tournament Name *</label><input id="rentTournNameInp" maxlength="100"
             placeholder="e.g. Pune Premier Cup 2026"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="cf-modal-grid-2">
           <div class="fr"><label>Estimated Teams</label><input id="rentTeamsInp" type="number" min="2" max="64"
               value="8"></div>
           <div class="fr"><label>Expected Start Date</label><input id="rentDateInp" type="date"></div>
@@ -7855,8 +7739,15 @@
     // HELPERS
     // ═══════════════════════════════════════════════════════
     const fmt = n => '₹' + Number(n).toLocaleString('en-IN');
+    const effSquadSize = () => {
+      const rSq = S().rules && Number(S().rules.squadSize);
+      return Math.max(1, Number.isFinite(rSq) && rSq > 0 ? rSq : Number(DEF().squadSize || 8));
+    };
     const effBase = p => p.basePrice > 0 ? p.basePrice : (p.icon ? S().rules.iconBase : S().rules.normalBase);
-    const effMax = p => p.icon ? S().rules.maxIcon : S().rules.maxNormal;
+    const effMax = p => {
+      const cap = Number(p.icon ? S().rules.maxIcon : S().rules.maxNormal) || 0;
+      return p.basePrice > 0 ? Math.max(Number(p.basePrice), cap) : cap;
+    };
     const roleBadge = r => {
       const isMale = gender === 'male';
       if (r === 'Batsmen') return `<span class="badge ${isMale ? 'b-blue' : 'b-pink'}">${r}</span>`;
@@ -7864,8 +7755,9 @@
       return `<span class="badge b-green">${r}</span>`;
     };
     const iconBadge = p => p.icon ? '<span class="badge b-gold">⭐</span>' : '<span style="font-size:12px;color:var(--muted)">—</span>';
-    const teamSpent = tid => S().players.filter(p => p.team === tid).reduce((s, p) => s + (p.soldPrice || 0), 0);
-    const teamRem = t => t.budget - teamSpent(t.id);
+    const isPlayerOnTeam = (p, tid) => p && p.team !== null && p.team !== undefined && p.team !== '' && String(p.team) === String(tid);
+    const teamSpent = tid => S().players.filter(p => isPlayerOnTeam(p, tid)).reduce((s, p) => s + (Number(p.soldPrice) || 0), 0);
+    const teamRem = t => Number(t.budget || 0) - teamSpent(t.id);
     const getSold = () => S().players.filter(p => p.team);
     const getUnsold = () => S().players.filter(p => !p.team);
     const accentColor = () => gender === 'male' ? 'var(--m-accent2)' : 'var(--f-accent2)';
@@ -8615,12 +8507,16 @@
     window.saveRules = async () => {
       if (!isAdmin) { showMsg('Admin only', 'err'); return }
       const r = S().rules;
-      r.normalBase = parseInt(document.getElementById('ru-normal').value) || 100;
-      r.iconBase = parseInt(document.getElementById('ru-icon').value) || 200;
-      r.startBudget = parseInt(document.getElementById('ru-budget').value) || 8000;
-      r.maxNormal = parseInt(document.getElementById('ru-maxnormal').value) || 1000;
-      r.maxIcon = parseInt(document.getElementById('ru-maxicon').value) || 2000;
-      r.topupAmt = parseInt(document.getElementById('ru-topup').value) || 1000;
+      const readRuleNum = (id, fb) => {
+        const v = parseInt(document.getElementById(id)?.value, 10);
+        return Number.isFinite(v) && v >= 0 ? v : fb;
+      };
+      r.normalBase = readRuleNum('ru-normal', 100);
+      r.iconBase = readRuleNum('ru-icon', 200);
+      r.startBudget = readRuleNum('ru-budget', 8000);
+      r.maxNormal = readRuleNum('ru-maxnormal', 1000);
+      r.maxIcon = readRuleNum('ru-maxicon', 2000);
+      r.topupAmt = readRuleNum('ru-topup', 1000);
       await saveToFirestore(); showMsg('Rules saved!', 'ok'); renderAll();
     };
 
@@ -8632,16 +8528,22 @@
       const ftPane = document.getElementById('minFeaturesPane');
       const bOv = document.getElementById('minTabOverview');
       const bFt = document.getElementById('minTabFeatures');
+      const sOv = document.getElementById('stitchTabOverview');
+      const sFt = document.getElementById('stitchTabFeatures');
+      const mOv = document.getElementById('stitchMobTabOverview');
+      const mFt = document.getElementById('stitchMobTabFeatures');
       if (ovPane) ovPane.style.display = next === 'overview' ? 'block' : 'none';
       if (ftPane) ftPane.style.display = next === 'features' ? 'block' : 'none';
-      if (bOv) {
-        bOv.classList.toggle('active', next === 'overview');
-        bOv.setAttribute('aria-pressed', next === 'overview' ? 'true' : 'false');
-      }
-      if (bFt) {
-        bFt.classList.toggle('active', next === 'features');
-        bFt.setAttribute('aria-pressed', next === 'features' ? 'true' : 'false');
-      }
+      [bOv, sOv, mOv].forEach(el => {
+        if (!el) return;
+        el.classList.toggle('active', next === 'overview');
+        el.setAttribute('aria-pressed', next === 'overview' ? 'true' : 'false');
+      });
+      [bFt, sFt, mFt].forEach(el => {
+        if (!el) return;
+        el.classList.toggle('active', next === 'features');
+        el.setAttribute('aria-pressed', next === 'features' ? 'true' : 'false');
+      });
       if (!opts.skipHistory) {
         try {
           const u = new URL(window.location.href);
@@ -8761,45 +8663,78 @@
       if (btn) { btn.disabled = true; btn.textContent = 'Sending Enquiry...'; }
 
       try {
-        const res = await fetch('/api/rental-enquiry', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ fullName, email, mobile, tournamentName, teamsCount, packageName, requirements })
-        });
-        const payload = await res.json().catch(() => ({}));
-        if (!res.ok || !payload.ok) {
-          throw new Error(payload.error || `Server error (${res.status}). Unable to send enquiry.`);
+        let refCode = `CF-ENQ-${Math.floor(100000 + Math.random() * 900000)}`;
+        let emailDispatched = false;
+        let firestoreSaved = false;
+
+        try {
+          const res = await fetch('/api/rental-enquiry', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fullName, email, mobile, tournamentName, teamsCount, packageName, requirements })
+          });
+          const payload = await res.json().catch(() => ({}));
+          if (res.ok && payload.ok) {
+            emailDispatched = true;
+            if (payload.refCode) refCode = payload.refCode;
+          } else if (res.status === 400 || res.status === 429) {
+            throw new Error(payload.error || 'Please verify your enquiry details and try again.');
+          }
+          // For static/local servers (405/404) or unconfigured email (503), fall through cleanly to Firestore Desk persistence.
+        } catch (apiErr) {
+          if (apiErr && apiErr.message && !/fetch|network|json|method/i.test(apiErr.message)) {
+            throw apiErr;
+          }
         }
 
-        const refCode = payload.refCode || `CF-ENQ-${Math.floor(100000 + Math.random() * 900000)}`;
+        const saveToDesk = async () => {
+          await setDoc(doc(db, 'rentalRequests', `rent_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`), {
+            refCode,
+            plan: packageName,
+            organizerName: fullName.slice(0, 100),
+            email,
+            phone: mobile,
+            tournamentName: tournamentName.slice(0, 100),
+            teamsCount,
+            notes: requirements,
+            source: emailDispatched ? 'landing-enquiry+email' : 'landing-enquiry',
+            status: 'pending',
+            createdAt: Date.now()
+          });
+          firestoreSaved = true;
+        };
+
+        if (emailDispatched) {
+          try { await saveToDesk(); } catch { }
+        } else {
+          if (!/^[6-9]\d{9}$/.test(mobile)) {
+            throw new Error('Please enter a valid 10-digit WhatsApp / mobile number (starting with 6-9), or email khushjain8419@gmail.com.');
+          }
+          await saveToDesk();
+        }
+
+        if (!emailDispatched && !firestoreSaved) {
+          throw new Error('Unable to record enquiry right now. Please try again or email khushjain8419@gmail.com.');
+        }
+
         try {
           sessionStorage.setItem('cf_enq_last_key', dedupKey);
           sessionStorage.setItem('cf_enq_last_ts', String(Date.now()));
         } catch { }
 
-        // Mirror lead to Firestore asynchronously without blocking confirmation UI
-        try {
-          setDoc(doc(db, 'rentalRequests', `rent_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`), {
-            refCode,
-            plan: packageName,
-            organizerName: fullName,
-            email,
-            phone: mobile,
-            tournamentName,
-            teamsCount,
-            notes: requirements,
-            status: 'pending',
-            createdAt: Date.now()
-          }).catch(() => { });
-        } catch { }
-
         const formWrap = document.getElementById('rentalEnquiryForm');
         const doneWrap = document.getElementById('enqDoneWrap');
         const refBadge = document.getElementById('enqRefBadge');
+        const doneDesc = document.getElementById('enqDoneDesc');
         if (refBadge) refBadge.textContent = refCode;
+        if (doneDesc) {
+          doneDesc.textContent = emailDispatched
+            ? 'Your tournament details have been emailed to the CricForge Desk and queued for onboarding. We will contact you shortly on email and WhatsApp.'
+            : 'Your tournament details have been saved in the CricForge Desk onboarding queue (keep your reference code above). We will contact you shortly on email and WhatsApp.';
+        }
         if (formWrap) formWrap.style.display = 'none';
         if (doneWrap) doneWrap.style.display = 'block';
-        showMsg('Enquiry sent! We will reach out shortly.', 'ok');
+        showMsg('Enquiry received! CricForge Desk will reach out shortly.', 'ok');
       } catch (err) {
         setStatus(err && err.message ? err.message : 'Unable to send enquiry right now. Please try again or email khushjain8419@gmail.com.');
       } finally {
@@ -9100,10 +9035,9 @@
         g.innerHTML = `<p style="color:var(--muted);font-size:13px">${isAdmin ? 'No franchises yet. Click + Add Team to create one.' : 'No franchises yet.'}</p>`;
         return;
       }
-      const defSquad = Math.max(1, Number(DEF().squadSize || 12));
-      const baseP = Number(DEF().basePrice || 0);
+      const defSquad = effSquadSize();
       g.innerHTML = S().teams.map(t => {
-        const tp = S().players.filter(p => p.team === t.id);
+        const tp = S().players.filter(p => isPlayerOnTeam(p, t.id));
         const sp = teamSpent(t.id), rem = teamRem(t), cnt = tp.length;
         const pct = Math.min(Math.round(sp / Math.max(1, t.budget) * 100), 100);
         const batCnt = tp.filter(p => p.role === 'Batsmen').length;
@@ -9113,8 +9047,8 @@
         const allW = cnt ? Math.round((allCnt / cnt) * 100) : 0;
         const bowlW = cnt ? Math.max(0, 100 - batW - allW) : 0;
         const avgSpend = cnt > 0 ? Math.round(sp / cnt) : 0;
-        const slotsLeft = Math.max(0, defSquad - cnt);
-        const maxSafeBid = slotsLeft > 0 ? Math.max(0, rem - Math.max(0, slotsLeft - 1) * baseP) : 0;
+        const safeInfo = computeTeamSafeBid(t, false);
+        const maxSafeBid = safeInfo.full ? 0 : Math.max(0, safeInfo.capped);
         const isSel = showRemove && _selTeamIds.has(String(t.id));
         return `<div class="tcard${isSel ? ' sel-team' : ''}" ${showRemove ? `onclick="toggleTeamSelect(${t.id}, !document.getElementById('tcb_${t.id}').checked)" style="cursor:pointer"` : ''}>
       <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:6px">
@@ -9164,7 +9098,7 @@
       if (!players.length || !teams.length) return false;
       const drawnCount = (S().auctionState && Array.isArray(S().auctionState.drawn)) ? S().auctionState.drawn.length : 0;
       const allAssignedOrDrawn = players.every(p => p.team) || drawnCount >= players.length;
-      const allSquadsFull = teams.every(t => players.filter(p => p.team === t.id).length >= DEF().squadSize);
+      const allSquadsFull = teams.every(t => players.filter(p => isPlayerOnTeam(p, t.id)).length >= effSquadSize());
       return allAssignedOrDrawn || allSquadsFull;
     }
 
@@ -9195,8 +9129,8 @@
       const idx = Math.min(S().sqTab || 0, S().teams.length - 1);
       tabs.innerHTML = S().teams.map((t, i) => `<div class="tt ${i === idx ? 'active' : ''}" onclick="S_sqTab(${i})">${t.name}</div>`).join('');
       if (window.CricForgeUI) { window.CricForgeUI.registerGlide(tabs, 'sub'); window.CricForgeUI.refreshGlides(); }
-      const t = S().teams[idx], tp = S().players.filter(p => p.team === t.id), sp = teamSpent(t.id), rem = teamRem(t), icons = tp.filter(p => p.icon).length;
-      const defSquad = Math.max(1, Number(DEF().squadSize || 12));
+      const t = S().teams[idx], tp = S().players.filter(p => isPlayerOnTeam(p, t.id)), sp = teamSpent(t.id), rem = teamRem(t), icons = tp.filter(p => p.icon).length;
+      const defSquad = effSquadSize();
       const sqBat = tp.filter(p => p.role === 'Batsmen').length;
       const sqBowl = tp.filter(p => p.role === 'Bowler').length;
       const sqAll = Math.max(0, tp.length - sqBat - sqBowl);
@@ -9271,12 +9205,13 @@
       const calcSel = document.getElementById('calcTeam');
       if (calcSel) {
         const prev = calcSel.value;
+        const sqCap = effSquadSize();
         calcSel.innerHTML = '<option value="">Select team...</option>' + S().teams.map(t => {
-          const have = S().players.filter(p => p.team === t.id).length;
-          return `<option value="${t.id}">${t.name} — ${have}/${DEF().squadSize} — ${fmt(teamRem(t))} left</option>`;
+          const have = S().players.filter(pl => isPlayerOnTeam(pl, t.id)).length;
+          return `<option value="${t.id}">${escHtml(t.name)} — ${have}/${sqCap} — ${fmt(teamRem(t))} left</option>`;
         }).join('');
-        if (prev) calcSel.value = prev;
-        if (prev) calcMaxBid();
+        if (prev && S().teams.some(t => String(t.id) === String(prev))) calcSel.value = prev;
+        calcMaxBid();
       }
 
       if (!isAdmin) {
@@ -9353,8 +9288,10 @@
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         ${S().teams.map(t => {
         const rem = teamRem(t), ok = rem >= bid;
-        return `<div class="tpill ${as.sel === t.id ? 'sel ' + gender : ''} ${!ok ? 'noaff' : ''}" onclick="selTeam(${t.id})">
-            <span>${t.name}</span><span style="font-size:14px;opacity:.8">${fmt(rem)}</span></div>`;
+        const sInfo = computeTeamSafeBid(t, !!p.icon);
+        const safeTag = sInfo.full ? 'Squad Full' : `Safe ${fmt(Math.max(0, sInfo.capped))} · Reserve ${fmt(sInfo.reserve)}`;
+        return `<div class="tpill ${String(as.sel) === String(t.id) ? 'sel ' + gender : ''} ${!ok ? 'noaff' : ''}" title="${escHtml(safeTag)}" onclick="selTeam(${t.id})">
+            <span>${escHtml(t.name)}</span><span style="font-size:14px;opacity:.8">${fmt(rem)}</span></div>`;
       }).join('')}
       </div>
     </div>
@@ -9469,18 +9406,18 @@
           : 'Franchise Auction Desks · No Franchises Added Yet';
       }
       if (ownersGrid) {
-        const defSq = Math.max(1, Number(DEF().squadSize || 12));
+        const defSq = effSquadSize();
         const teamBrandPalette = (window.CricForgeUI && Array.isArray(window.CricForgeUI.TEAM_BRANDS) && window.CricForgeUI.TEAM_BRANDS.length)
           ? window.CricForgeUI.TEAM_BRANDS
           : [
-            { css: '#FFB59F', bg: '#1C1B1A' },
-            { css: '#006EA5', bg: '#1C1B1A' },
-            { css: '#80D5CB', bg: '#1C1B1A' },
-            { css: '#93000A', bg: '#1C1B1A' },
-            { css: '#FFB59F', bg: '#1C1B1A' },
-            { css: '#91CDFF', bg: '#1C1B1A' },
-            { css: '#DFC0B7', bg: '#1C1B1A' },
-            { css: '#FFE2DA', bg: '#1C1B1A' }
+            { css: '#3B82F6', bg: '#091B3D' },
+            { css: '#F5C451', bg: '#1B1A26' },
+            { css: '#A855F7', bg: '#190E36' },
+            { css: '#F43F5E', bg: '#260E24' },
+            { css: '#22D3EE', bg: '#072038' },
+            { css: '#FB923C', bg: '#211328' },
+            { css: '#F472B6', bg: '#210F2E' },
+            { css: '#34D399', bg: '#07222B' }
           ];
         ownersGrid.innerHTML = teamsList.length
           ? teamsList.map((t, tIdx) => {
@@ -9492,7 +9429,7 @@
             const abbr = words.length > 1
               ? (words[0][0] + words[1][0]).toUpperCase()
               : String(t.name || 'TM').slice(0, 3).toUpperCase();
-            const cnt = S().players.filter(pl => pl.team === t.id).length;
+            const cnt = S().players.filter(pl => isPlayerOnTeam(pl, t.id)).length;
             const totalBgt = Math.max(1, Number(t.budget || 1));
             const rem = teamRem(t);
             const remPct = Math.max(0, Math.min(100, Math.round((rem / totalBgt) * 100)));
@@ -9568,9 +9505,10 @@
         if (!teamsList.length) {
           lvCalcSel.innerHTML = '<option value="">No teams yet</option>';
         } else {
+          const sqCap = effSquadSize();
           lvCalcSel.innerHTML = teamsList.map(tm => {
-            const have = S().players.filter(pl => pl.team === tm.id).length;
-            return `<option value="${tm.id}">${escHtml(tm.name)} (${have}/${DEF().squadSize})</option>`;
+            const have = S().players.filter(pl => isPlayerOnTeam(pl, tm.id)).length;
+            return `<option value="${tm.id}">${escHtml(tm.name)} (${have}/${sqCap})</option>`;
           }).join('');
           if (prevLvTid && teamsList.some(tm => String(tm.id) === String(prevLvTid))) {
             lvCalcSel.value = prevLvTid;
@@ -10011,31 +9949,36 @@
     // MAX BID CALCULATOR (SHARED BY ADMIN FLOOR & LIVE BROADCAST)
     // ═══════════════════════════════════════════════════════
     function computeTeamSafeBid(t, isIcon) {
-      const squadCap = Math.max(1, Number(DEF().squadSize || 12));
-      const alreadyHave = S().players.filter(p => p.team === t.id).length;
-      const playersLeft = squadCap - alreadyHave;
+      const squadCap = effSquadSize();
+      const alreadyHave = S().players.filter(p => isPlayerOnTeam(p, t.id)).length;
+      const playersLeft = Math.max(0, squadCap - alreadyHave);
       const rem = teamRem(t);
-      const normalBase = Number(S().rules.normalBase || 0);
-      const capLimit = Number(isIcon ? S().rules.maxIcon : S().rules.maxNormal);
+      const rawNormalBase = S().rules && S().rules.normalBase !== undefined && S().rules.normalBase !== null ? Number(S().rules.normalBase) : 100;
+      const normalBase = Number.isFinite(rawNormalBase) ? Math.max(0, rawNormalBase) : 100;
+      const rawIconBase = S().rules && S().rules.iconBase !== undefined && S().rules.iconBase !== null ? Number(S().rules.iconBase) : 200;
+      const iconBase = Number.isFinite(rawIconBase) ? Math.max(0, rawIconBase) : 200;
+      const rawCap = isIcon ? (S().rules && S().rules.maxIcon) : (S().rules && S().rules.maxNormal);
+      const capLimit = Number.isFinite(Number(rawCap)) ? Math.max(0, Number(rawCap)) : (isIcon ? 2000 : 1000);
+      const minBidNeeded = isIcon ? iconBase : normalBase;
       if (playersLeft <= 0) {
-        return { squadCap, alreadyHave, playersLeft: 0, rem, reserve: 0, maxSafe: 0, capLimit, capped: 0, full: true, normalBase };
+        return { squadCap, alreadyHave, playersLeft: 0, rem, reserve: 0, maxSafe: 0, capLimit, capped: 0, full: true, normalBase, minBidNeeded };
       }
       const reserve = Math.max(0, (playersLeft - 1) * normalBase);
       const maxSafe = rem - reserve;
       const capped = Math.min(maxSafe, capLimit);
-      return { squadCap, alreadyHave, playersLeft, rem, reserve, maxSafe, capLimit, capped, full: false, normalBase };
+      return { squadCap, alreadyHave, playersLeft, rem, reserve, maxSafe, capLimit, capped, full: false, normalBase, minBidNeeded };
     }
 
     window.calcMaxBid = () => {
       const squadSizeTextEl = document.getElementById('calcSquadSizeText');
-      if (squadSizeTextEl) squadSizeTextEl.textContent = DEF().squadSize;
-      const tid = parseInt(document.getElementById('calcTeam').value) || 0;
+      if (squadSizeTextEl) squadSizeTextEl.textContent = `Squad Size: ${effSquadSize()}`;
+      const tid = document.getElementById('calcTeam').value;
       const elIcon = document.getElementById('calcIsIcon');
       const isIcon = elIcon ? (elIcon.type === 'checkbox' ? elIcon.checked : elIcon.value === '1') : false;
       const res = document.getElementById('calcResult');
       const dispEl = document.getElementById('calcPlayersLeftDisplay');
       if (!tid) { res.style.display = 'none'; if (dispEl) dispEl.textContent = '—'; return }
-      const t = S().teams.find(x => x.id === tid); if (!t) { res.style.display = 'none'; return }
+      const t = S().teams.find(x => String(x.id) === String(tid)); if (!t) { res.style.display = 'none'; if (dispEl) dispEl.textContent = '—'; return }
       const st = computeTeamSafeBid(t, isIcon);
       if (dispEl) dispEl.textContent = st.full ? 'Squad Full!' : `${st.playersLeft} player${st.playersLeft > 1 ? 's' : ''}`;
       if (st.full) {
@@ -10052,12 +9995,14 @@
       document.getElementById('calcReserve').textContent = fmt(st.reserve);
       document.getElementById('calcMaxBidVal').textContent = st.capped > 0 ? fmt(st.capped) : '₹0 (Budget too low!)';
       document.getElementById('calcMaxBidVal').style.color = st.capped <= 0 ? 'var(--red)' : accentColor();
-      const capLabel = isIcon ? `${fmt(S().rules.maxIcon)} icon cap` : `${fmt(S().rules.maxNormal)} normal cap`;
+      const capLabel = isIcon ? `${fmt(st.capLimit)} icon cap` : `${fmt(st.capLimit)} normal cap`;
       document.getElementById('calcNote').textContent = st.capped <= 0
         ? `⚠️ Cannot afford! Budget ${fmt(st.rem)} with ${st.playersLeft - 1} more player(s) still needed.`
-        : st.capped >= st.capLimit
-          ? `✅ Capped at ${fmt(st.capLimit)} (${capLabel}). ${fmt(st.reserve)} reserved for ${st.playersLeft - 1} more player(s). Team has ${st.alreadyHave}/${st.squadCap} players.`
-          : `✅ Max safe bid: ${fmt(st.capped)}. ${fmt(st.reserve)} reserved for ${st.playersLeft - 1} more player(s) at ${fmt(st.normalBase)} each. Team has ${st.alreadyHave}/${st.squadCap} players.`;
+        : st.capped < st.minBidNeeded
+          ? `⚠️ Only ${fmt(st.capped)} above ${fmt(st.reserve)} reserve — below ${fmt(st.minBidNeeded)} base price!`
+          : st.capped >= st.capLimit
+            ? `✅ Capped at ${fmt(st.capLimit)} (${capLabel}). ${fmt(st.reserve)} reserved for ${st.playersLeft - 1} more player(s). Team has ${st.alreadyHave}/${st.squadCap} players.`
+            : `✅ Max safe bid: ${fmt(st.capped)}. ${fmt(st.reserve)} reserved for ${st.playersLeft - 1} more player(s) at ${fmt(st.normalBase)} each. Team has ${st.alreadyHave}/${st.squadCap} players.`;
     };
     window.updateCalc = window.calcMaxBid;
 
@@ -10067,15 +10012,15 @@
       const grid = document.getElementById('lvCalcResult');
       const noteEl = document.getElementById('lvCalcNote');
       if (!sel || !grid || !noteEl) return;
-      const tid = parseInt(sel.value) || 0;
-      const t = S().teams.find(x => x.id === tid);
+      const tid = sel.value;
+      const t = tid ? S().teams.find(x => String(x.id) === String(tid)) : null;
       if (!t) {
         grid.style.display = 'none';
         noteEl.textContent = 'Select a franchise above to track remaining purse, reserve & max safe bid.';
         return;
       }
       const as = S().auctionState || {};
-      const curP = as.currentId ? S().players.find(x => x.id === as.currentId) : null;
+      const curP = as.currentId ? S().players.find(x => String(x.id) === String(as.currentId)) : null;
       const modeVal = iconSel ? iconSel.value : 'auto';
       const isIcon = modeVal === 'auto' ? !!(curP && curP.icon) : modeVal === '1';
       const st = computeTeamSafeBid(t, isIcon);
@@ -10099,6 +10044,8 @@
       const tagTxt = isIcon ? 'Icon' : 'Normal';
       if (st.capped <= 0) {
         noteEl.textContent = `⚠ Purse ${fmt(st.rem)} cannot cover ${fmt(st.reserve)} needed for ${st.playersLeft - 1} remaining slot(s).`;
+      } else if (st.capped < st.minBidNeeded) {
+        noteEl.textContent = `⚠ Only ${fmt(st.capped)} above ${fmt(st.reserve)} reserve — below ${fmt(st.minBidNeeded)} ${tagTxt} base price.`;
       } else if (curP && curBid > 0) {
         if (curBid <= st.capped) {
           noteEl.textContent = `✓ Safe for current lot (${tagTxt}) · ${fmt(st.capped - curBid)} headroom left above ${fmt(curBid)}.`;
@@ -10248,65 +10195,39 @@
       } else {
         siEl.innerHTML = `<div style="padding:6px 0;font-size:14px;color:var(--muted);font-weight:600">Unsold — Available for auction</div>${tsHtml}${chHtml}`;
       }
-      // Animated stats + SVG performance chart
+      // Live match telemetry (shown only when real tournament match stats exist; no synthetic scout/value index)
       const anEl = document.getElementById('pcard-analytics');
       if (anEl) {
         const hasMatchStats = !!(ts && (ts.runs > 0 || ts.wickets > 0 || ts.mvp > 0 || ts.balls > 0));
-        const rStr = String(p.role || 'All-rounder').toLowerCase();
-        const roleBat = rStr.includes('bat') ? 86 : rStr.includes('all') ? 76 : 38;
-        const roleBowl = rStr.includes('bowl') ? 86 : rStr.includes('all') ? 74 : 30;
-        const batScore = hasMatchStats ? Math.min(99, Math.max(30, Math.round(35 + (ts.runs || 0) * 1.15))) : Math.min(99, roleBat + (p.icon ? 9 : 0));
-        const bowlScore = hasMatchStats ? Math.min(99, Math.max(25, Math.round(28 + (ts.wickets || 0) * 18))) : Math.min(99, roleBowl + (p.icon ? 8 : 0));
-        const impactScore = hasMatchStats ? Math.min(99, Math.max(35, Math.round(32 + Number(ts.mvp || 0) * 14))) : Math.min(99, Math.round((batScore + bowlScore) / 2 + (p.icon ? 10 : 0)));
-        const baseVal = Math.max(100, Number(effBase(p) || 100));
-        const peakVal = p.team && p.soldPrice ? Number(p.soldPrice) : Number(effMax(p) || baseVal * 3);
-        const valMult = (peakVal / baseVal).toFixed(1);
-        const srVal = hasMatchStats && ts.balls > 0 ? Math.round((ts.runs / ts.balls) * 100) : (rStr.includes('bat') ? 138 : rStr.includes('all') ? 128 : 104);
-        const batBarPx = Math.round((batScore / 100) * 170);
-        const bowlBarPx = Math.round((bowlScore / 100) * 170);
-        const impBarPx = Math.round((impactScore / 100) * 170);
-        anEl.innerHTML = `<div class="cf-pcard-charts">
-          <div class="cf-pcard-charts-hdr">
-            <span>${hasMatchStats ? 'LIVE TOURNAMENT TELEMETRY' : 'SCOUTING & VALUE INDEX'}</span>
-            <span>${p.team && p.soldPrice ? `${valMult}x BASE` : `UP TO ${valMult}x`}</span>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px;text-align:center">
-            <div style="padding:6px 4px;border:1px solid var(--line);border-radius:2px"><div style="font-size:14px;color:var(--muted)">${hasMatchStats ? 'Runs' : 'Bat Rtg'}</div><div id="pcardStatA" style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:#80D5CB">0</div></div>
-            <div style="padding:6px 4px;border:1px solid var(--line);border-radius:2px"><div style="font-size:14px;color:var(--muted)">${hasMatchStats ? 'Wickets' : 'Bowl Rtg'}</div><div id="pcardStatB" style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:#FFB59F">0</div></div>
-            <div style="padding:6px 4px;border:1px solid var(--line);border-radius:2px"><div style="font-size:14px;color:var(--muted)">${hasMatchStats ? 'Strike Rate' : 'Impact'}</div><div id="pcardStatC" style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:#FFFFFF">0</div></div>
-          </div>
-          <div class="cf-stat-bar-row"><div class="cf-stat-bar-lbl"><span>Batting Threat</span><span>${batScore}%</span></div><div class="cf-stat-bar-track"><div class="cf-stat-bar-fill" data-target-w="${batScore}%" style="width:0%;background:#80D5CB"></div></div></div>
-          <div class="cf-stat-bar-row"><div class="cf-stat-bar-lbl"><span>Bowling Control</span><span>${bowlScore}%</span></div><div class="cf-stat-bar-track"><div class="cf-stat-bar-fill" data-target-w="${bowlScore}%" style="width:0%;background:#FFB59F"></div></div></div>
-          <div class="cf-stat-bar-row"><div class="cf-stat-bar-lbl"><span>All-Round Impact</span><span>${impactScore}%</span></div><div class="cf-stat-bar-track"><div class="cf-stat-bar-fill" data-target-w="${impactScore}%" style="width:0%;background:#006EA5"></div></div></div>
-          <div class="cf-pcard-svg-wrap">
-            <svg viewBox="0 0 240 52" width="100%" height="52" aria-label="Player attribute bar chart" style="display:block;overflow:visible">
-              <text x="0" y="13" fill="#FFFFFF" font-size="11" font-family="Outfit, sans-serif" font-weight="700">BAT</text>
-              <rect x="44" y="6" width="170" height="8" rx="1" fill="#141312" stroke="#58423B"/>
-              <rect x="44" y="6" width="${batBarPx}" height="8" rx="1" fill="#80D5CB"/>
-              <text x="0" y="30" fill="#FFFFFF" font-size="11" font-family="Outfit, sans-serif" font-weight="700">BWL</text>
-              <rect x="44" y="23" width="170" height="8" rx="1" fill="#141312" stroke="#58423B"/>
-              <rect x="44" y="23" width="${bowlBarPx}" height="8" rx="1" fill="#FFB59F"/>
-              <text x="0" y="47" fill="#FFFFFF" font-size="11" font-family="Outfit, sans-serif" font-weight="700">IMP</text>
-              <rect x="44" y="40" width="170" height="8" rx="1" fill="#141312" stroke="#58423B"/>
-              <rect x="44" y="40" width="${impBarPx}" height="8" rx="1" fill="#006EA5"/>
-            </svg>
-          </div>
-        </div>`;
-        const expandBars = () => {
-          anEl.querySelectorAll('.cf-stat-bar-fill').forEach(el => {
-            el.style.width = el.dataset.targetW || '0%';
-          });
-        };
-        requestAnimationFrame(expandBars);
-        setTimeout(expandBars, 60);
-        if (window.CricForgeUI && window.CricForgeUI.animateCounter) {
-          window.CricForgeUI.animateCounter(document.getElementById('pcardStatA'), hasMatchStats ? (ts.runs || 0) : batScore, null, 460);
-          window.CricForgeUI.animateCounter(document.getElementById('pcardStatB'), hasMatchStats ? (ts.wickets || 0) : bowlScore, null, 460);
-          window.CricForgeUI.animateCounter(document.getElementById('pcardStatC'), hasMatchStats ? srVal : impactScore, null, 460);
+        if (!hasMatchStats) {
+          anEl.innerHTML = '';
+          anEl.style.display = 'none';
         } else {
-          document.getElementById('pcardStatA').textContent = hasMatchStats ? (ts.runs || 0) : batScore;
-          document.getElementById('pcardStatB').textContent = hasMatchStats ? (ts.wickets || 0) : bowlScore;
-          document.getElementById('pcardStatC').textContent = hasMatchStats ? srVal : impactScore;
+          anEl.style.display = 'block';
+          const baseVal = Math.max(100, Number(effBase(p) || 100));
+          const peakVal = p.team && p.soldPrice ? Number(p.soldPrice) : Number(effMax(p) || baseVal * 3);
+          const valMult = (peakVal / baseVal).toFixed(1);
+          const srVal = ts.balls > 0 ? Math.round((ts.runs / ts.balls) * 100) : 0;
+          anEl.innerHTML = `<div class="cf-pcard-charts">
+            <div class="cf-pcard-charts-hdr">
+              <span>LIVE TOURNAMENT TELEMETRY</span>
+              <span>${p.team && p.soldPrice ? `${valMult}x BASE` : `UP TO ${valMult}x`}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center">
+              <div style="padding:6px 4px;border:1px solid var(--line);border-radius:2px"><div style="font-size:14px;color:var(--muted)">Runs</div><div id="pcardStatA" style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:#80D5CB">0</div></div>
+              <div style="padding:6px 4px;border:1px solid var(--line);border-radius:2px"><div style="font-size:14px;color:var(--muted)">Wickets</div><div id="pcardStatB" style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:#FFB59F">0</div></div>
+              <div style="padding:6px 4px;border:1px solid var(--line);border-radius:2px"><div style="font-size:14px;color:var(--muted)">Strike Rate</div><div id="pcardStatC" style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:#FFFFFF">0</div></div>
+            </div>
+          </div>`;
+          if (window.CricForgeUI && window.CricForgeUI.animateCounter) {
+            window.CricForgeUI.animateCounter(document.getElementById('pcardStatA'), ts.runs || 0, null, 460);
+            window.CricForgeUI.animateCounter(document.getElementById('pcardStatB'), ts.wickets || 0, null, 460);
+            window.CricForgeUI.animateCounter(document.getElementById('pcardStatC'), srVal, null, 460);
+          } else {
+            document.getElementById('pcardStatA').textContent = ts.runs || 0;
+            document.getElementById('pcardStatB').textContent = ts.wickets || 0;
+            document.getElementById('pcardStatC').textContent = srVal;
+          }
         }
       }
       // Bidding History timeline inside #playerCardModal
@@ -11283,25 +11204,47 @@
       return JsPdfCtor;
     }
 
+    const CF_PDF_THEME = {
+      bg: [20, 19, 18],          // #141312 obsidian
+      surface: [28, 27, 26],     // #1C1B1A charcoal surface
+      surfaceAlt: [33, 31, 30],  // #211F1E alternating row
+      raised: [43, 42, 40],      // #2B2A28 table header / chip
+      line: [88, 66, 59],        // #58423B subtle warm hairline
+      primary: [180, 67, 31],    // #B4431F terracotta primary
+      coral: [255, 181, 159],    // #FFB59F soft coral highlight
+      teal: [128, 213, 203],     // #80D5CB secondary teal
+      tealDeep: [0, 112, 104],   // #007068 deep teal container
+      text: [230, 226, 223],     // #E6E2DF crisp warm text
+      white: [255, 255, 255],
+      muted: [223, 192, 183],    // #DFC0B7 muted warm cream
+      outline: [166, 139, 131]   // #A68B83 dim slate
+    };
+
+    function _pdfImgFormat(dataUrl) {
+      if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) return null;
+      if (dataUrl.startsWith('data:image/png')) return 'PNG';
+      if (dataUrl.startsWith('data:image/jpeg') || dataUrl.startsWith('data:image/jpg')) return 'JPEG';
+      if (dataUrl.startsWith('data:image/webp')) return 'WEBP';
+      return null;
+    }
+
     function paintCricForgePdfPage(docPdf) {
+      const C = CF_PDF_THEME;
       const w = docPdf.internal.pageSize.getWidth();
       const h = docPdf.internal.pageSize.getHeight();
-      docPdf.setFillColor(8, 36, 54);
+      docPdf.setFillColor(...C.bg);
       docPdf.rect(0, 0, w, h, 'F');
-      docPdf.setFillColor(15, 58, 86);
-      docPdf.rect(14, 14, w - 28, h - 28, 'F');
-      docPdf.setDrawColor(46, 92, 122);
-      docPdf.setLineWidth(0.75);
-      docPdf.rect(14, 14, w - 28, h - 28, 'S');
-      docPdf.setFillColor(16, 185, 129);
-      docPdf.rect(14, 14, w - 28, 3, 'F');
-      docPdf.setDrawColor(16, 185, 129);
-      docPdf.setLineWidth(1.2);
-      docPdf.line(14, 24, 34, 24);
-      docPdf.line(w - 34, 24, w - 14, 24);
+      docPdf.setFillColor(...C.primary);
+      docPdf.rect(0, 0, w, 4, 'F');
+      docPdf.setFillColor(...C.teal);
+      docPdf.rect(0, 4, Math.round(w * 0.28), 1.5, 'F');
+      docPdf.setDrawColor(...C.line);
+      docPdf.setLineWidth(0.5);
+      docPdf.rect(18, 18, w - 36, h - 36, 'S');
     }
 
     function createThemedPdf(JsPdfCtor, eyebrow, italicHeading, subtitle, orientation = 'portrait') {
+      const C = CF_PDF_THEME;
       const docPdf = new JsPdfCtor({ orientation, unit: 'pt', format: 'a4' });
       const origAddPage = docPdf.addPage.bind(docPdf);
       docPdf.addPage = (...args) => {
@@ -11311,48 +11254,79 @@
       };
       paintCricForgePdfPage(docPdf);
       const pageW = docPdf.internal.pageSize.getWidth();
-      docPdf.setFillColor(18, 66, 96);
-      docPdf.roundedRect(32, 32, pageW - 64, 74, 6, 6, 'F');
-      docPdf.setDrawColor(16, 185, 129);
-      docPdf.setLineWidth(0.8);
-      docPdf.roundedRect(32, 32, pageW - 64, 74, 6, 6, 'S');
-      docPdf.setFillColor(16, 185, 129);
-      docPdf.rect(32, 32, 4.5, 74, 'F');
+      const tName = (currentTid !== 'main' && currentTenantMeta && currentTenantMeta.tournamentName)
+        ? currentTenantMeta.tournamentName
+        : 'CricForge';
+      const logoUrl = (STATE.male && STATE.male.tournamentLogo) || (currentTenantMeta && currentTenantMeta.tournamentLogo) || '';
+      const imgFmt = _pdfImgFormat(logoUrl);
+      const textMaxW = pageW - 64 - (imgFmt ? 84 : 28);
 
+      docPdf.setFillColor(...C.surface);
+      docPdf.rect(32, 30, pageW - 64, 78, 'F');
+      docPdf.setFillColor(...C.primary);
+      docPdf.rect(32, 30, 4.5, 78, 'F');
+      docPdf.setDrawColor(...C.line);
+      docPdf.setLineWidth(0.75);
+      docPdf.rect(32, 30, pageW - 64, 78, 'S');
+
+      const logoX = pageW - 32 - 64;
+      const logoY = 43;
+      docPdf.setFillColor(...C.bg);
+      docPdf.rect(logoX, logoY, 52, 52, 'F');
+      docPdf.setDrawColor(...C.line);
+      docPdf.rect(logoX, logoY, 52, 52, 'S');
+      let drewLogo = false;
+      if (imgFmt) {
+        try {
+          docPdf.addImage(logoUrl, imgFmt, logoX + 4, logoY + 4, 44, 44);
+          drewLogo = true;
+        } catch { drewLogo = false; }
+      }
+      if (!drewLogo) {
+        docPdf.setFont('times', 'bolditalic');
+        docPdf.setFontSize(16);
+        docPdf.setTextColor(...C.coral);
+        docPdf.text('CF', logoX + 26, logoY + 32, { align: 'center' });
+      }
+
+      const fullEyebrow = (tName && tName.toLowerCase() !== 'cricforge' && !eyebrow.toUpperCase().includes(tName.toUpperCase()))
+        ? `${String(tName).toUpperCase()}  |  ${eyebrow}`
+        : eyebrow;
       docPdf.setFont('helvetica', 'bold');
-      docPdf.setFontSize(8.5);
-      docPdf.setTextColor(255, 255, 255);
-      docPdf.text(eyebrow, 48, 50);
+      docPdf.setFontSize(8);
+      docPdf.setTextColor(...C.coral);
+      docPdf.text(fullEyebrow, 48, 48, { maxWidth: textMaxW });
 
       docPdf.setFont('times', 'bolditalic');
       docPdf.setFontSize(22);
-      docPdf.setTextColor(255, 255, 255);
-      docPdf.text(italicHeading, 48, 76);
+      docPdf.setTextColor(...C.white);
+      docPdf.text(italicHeading, 48, 74, { maxWidth: textMaxW });
 
-      docPdf.setFont('times', 'italic');
-      docPdf.setFontSize(10);
-      docPdf.setTextColor(196, 206, 210);
-      docPdf.text(subtitle, 48, 94);
+      docPdf.setFont('helvetica', 'normal');
+      docPdf.setFontSize(9.5);
+      docPdf.setTextColor(...C.muted);
+      docPdf.text(subtitle, 48, 94, { maxWidth: textMaxW });
       return docPdf;
     }
 
     function stampThemedFooters(docPdf, labelText) {
+      const C = CF_PDF_THEME;
       const pageW = docPdf.internal.pageSize.getWidth();
       const pageH = docPdf.internal.pageSize.getHeight();
       const totalPages = docPdf.getNumberOfPages();
       for (let pg = 1; pg <= totalPages; pg++) {
         docPdf.setPage(pg);
-        docPdf.setDrawColor(46, 92, 122);
-        docPdf.setLineWidth(0.6);
-        docPdf.line(32, pageH - 36, pageW - 32, pageH - 36);
+        docPdf.setDrawColor(...C.line);
+        docPdf.setLineWidth(0.5);
+        docPdf.line(32, pageH - 40, pageW - 32, pageH - 40);
         docPdf.setFont('times', 'italic');
         docPdf.setFontSize(9);
-        docPdf.setTextColor(255, 255, 255);
-        docPdf.text(labelText, 32, pageH - 22);
+        docPdf.setTextColor(...C.coral);
+        docPdf.text(labelText, 32, pageH - 26);
         docPdf.setFont('helvetica', 'normal');
         docPdf.setFontSize(8.5);
-        docPdf.setTextColor(196, 206, 210);
-        docPdf.text(`Page ${pg} of ${totalPages}`, pageW - 32, pageH - 22, { align: 'right' });
+        docPdf.setTextColor(...C.muted);
+        docPdf.text(`Page ${pg} of ${totalPages}`, pageW - 32, pageH - 26, { align: 'right' });
       }
     }
 
@@ -11378,32 +11352,36 @@
           'landscape'
         );
 
+        const C = CF_PDF_THEME;
         const pageW = docPdf.internal.pageSize.getWidth();
         const kpis = [
-          ['Total Players', String(players.length)],
-          ['Icon Stars', String(iconsCnt)],
-          ['Drafted / Sold', String(drafted)],
-          ['Unsold Pool', String(players.length - drafted)]
+          ['Total Players', String(players.length), C.coral],
+          ['Icon Stars', String(iconsCnt), C.primary],
+          ['Drafted / Sold', String(drafted), C.teal],
+          ['Unsold Pool', String(players.length - drafted), C.muted]
         ];
         const cardW = (pageW - 64 - 27) / 4;
-        kpis.forEach(([k, v], idx) => {
+        kpis.forEach(([k, v, barCol], idx) => {
           const x = 32 + idx * (cardW + 9);
-          docPdf.setFillColor(18, 66, 96);
-          docPdf.roundedRect(x, 118, cardW, 40, 4, 4, 'F');
-          docPdf.setDrawColor(46, 92, 122);
-          docPdf.roundedRect(x, 118, cardW, 40, 4, 4, 'S');
+          docPdf.setFillColor(...C.surface);
+          docPdf.rect(x, 120, cardW, 44, 'F');
+          docPdf.setFillColor(...barCol);
+          docPdf.rect(x, 120, cardW, 2.5, 'F');
+          docPdf.setDrawColor(...C.line);
+          docPdf.setLineWidth(0.6);
+          docPdf.rect(x, 120, cardW, 44, 'S');
           docPdf.setFont('helvetica', 'bold');
           docPdf.setFontSize(7.5);
-          docPdf.setTextColor(196, 206, 210);
-          docPdf.text(k.toUpperCase(), x + 10, 132);
-          docPdf.setFont('times', 'bolditalic');
-          docPdf.setFontSize(14);
-          docPdf.setTextColor(255, 255, 255);
-          docPdf.text(v, x + 10, 150);
+          docPdf.setTextColor(...C.muted);
+          docPdf.text(k.toUpperCase(), x + 11, 136);
+          docPdf.setFont('helvetica', 'bold');
+          docPdf.setFontSize(16);
+          docPdf.setTextColor(...C.white);
+          docPdf.text(v, x + 11, 155);
         });
 
         const rows = players.map(p => {
-          const t = S().teams.find(x => x.id === p.team);
+          const t = S().teams.find(x => isPlayerOnTeam(p, x.id));
           const jersey = (p.jerseyNumber !== undefined && p.jerseyNumber !== '' ? '#' + p.jerseyNumber : '-') + (p.jerseySize ? ` (${p.jerseySize})` : '');
           return [
             `#${p.id}`,
@@ -11420,32 +11398,46 @@
         });
 
         docPdf.autoTable({
-          startY: 170,
-          margin: { left: 32, right: 32, bottom: 48 },
+          startY: 176,
+          margin: { left: 32, right: 32, bottom: 52 },
           head: [['ID', 'Player Name', 'Age', 'Mobile', 'Jersey', 'Role', 'Tier', 'Base', 'Sold Price', 'Franchise']],
           body: rows,
           theme: 'grid',
           styles: {
             fontSize: 8.5,
-            cellPadding: 5,
-            fillColor: [8, 36, 54],
-            textColor: [255, 255, 255],
-            lineColor: [46, 92, 122],
-            lineWidth: 0.5
+            cellPadding: 5.5,
+            fillColor: C.surface,
+            textColor: C.text,
+            lineColor: C.line,
+            lineWidth: 0.45
           },
           headStyles: {
-            fillColor: [18, 66, 96],
-            textColor: [255, 255, 255],
-            fontStyle: 'bold'
+            fillColor: C.raised,
+            textColor: C.coral,
+            fontStyle: 'bold',
+            fontSize: 8
           },
-          alternateRowStyles: { fillColor: [15, 58, 86] },
+          alternateRowStyles: { fillColor: C.surfaceAlt },
           columnStyles: {
-            0: { cellWidth: 34, halign: 'center', textColor: [16, 185, 129], fontStyle: 'bold' },
-            1: { fontStyle: 'bolditalic' },
+            0: { cellWidth: 34, halign: 'center', textColor: C.coral, fontStyle: 'bold' },
+            1: { font: 'times', fontStyle: 'bolditalic', textColor: C.white },
             2: { cellWidth: 32, halign: 'center' },
             6: { cellWidth: 52, halign: 'center' },
             7: { cellWidth: 64, halign: 'right' },
-            8: { cellWidth: 68, halign: 'right', textColor: [255, 255, 255], fontStyle: 'bold' }
+            8: { cellWidth: 68, halign: 'right', fontStyle: 'bold' }
+          },
+          didParseCell: (data) => {
+            if (data.section !== 'body') return;
+            if (data.column.index === 6 && data.cell.raw === 'ICON') {
+              data.cell.styles.textColor = C.coral;
+              data.cell.styles.fontStyle = 'bold';
+            }
+            if (data.column.index === 8) {
+              data.cell.styles.textColor = data.cell.raw === '-' ? C.outline : C.teal;
+            }
+            if (data.column.index === 9 && data.cell.raw === 'Unsold') {
+              data.cell.styles.textColor = C.outline;
+            }
           }
         });
 
@@ -11484,93 +11476,107 @@
           'portrait'
         );
 
+        const C = CF_PDF_THEME;
         const pageW = docPdf.internal.pageSize.getWidth();
         const pageH = docPdf.internal.pageSize.getHeight();
-        let curY = 122;
+        let curY = 126;
 
         // Overview Table
         docPdf.setFont('times', 'bolditalic');
-        docPdf.setFontSize(13);
-        docPdf.setTextColor(255, 255, 255);
+        docPdf.setFontSize(13.5);
+        docPdf.setTextColor(...C.coral);
         docPdf.text('Franchise Standings & Squad Overview', 32, curY);
         curY += 10;
 
         const ovHead = isAdmin
           ? [['#', 'Franchise', 'Owner', 'Squad', 'Icons', 'Budget', 'Spent', 'Left']]
           : [['#', 'Franchise', 'Owner', 'Squad Size', 'Icon Stars']];
+        const sqCapPdf = effSquadSize();
         const ovRows = teams.map((t, idx) => {
-          const tp = players.filter(p => p.team === t.id);
+          const tp = players.filter(p => isPlayerOnTeam(p, t.id));
           const icons = tp.filter(p => p.icon).length;
           return isAdmin
-            ? [String(idx + 1), String(t.name || 'Team'), String(t.owner || '-'), `${tp.length}/${DEF().squadSize}`, String(icons), fmtPdf(t.budget), fmtPdf(teamSpent(t.id)), fmtPdf(teamRem(t))]
-            : [String(idx + 1), String(t.name || 'Team'), String(t.owner || '-'), `${tp.length}/${DEF().squadSize}`, String(icons)];
+            ? [String(idx + 1), String(t.name || 'Team'), String(t.owner || '-'), `${tp.length}/${sqCapPdf}`, String(icons), fmtPdf(t.budget), fmtPdf(teamSpent(t.id)), fmtPdf(teamRem(t))]
+            : [String(idx + 1), String(t.name || 'Team'), String(t.owner || '-'), `${tp.length}/${sqCapPdf}`, String(icons)];
         });
 
         docPdf.autoTable({
           startY: curY,
-          margin: { left: 32, right: 32, bottom: 48 },
+          margin: { left: 32, right: 32, bottom: 52 },
           head: ovHead,
           body: ovRows,
           theme: 'grid',
           styles: {
             fontSize: 8.5,
-            cellPadding: 5,
-            fillColor: [8, 36, 54],
-            textColor: [255, 255, 255],
-            lineColor: [46, 92, 122],
-            lineWidth: 0.5
+            cellPadding: 5.5,
+            fillColor: C.surface,
+            textColor: C.text,
+            lineColor: C.line,
+            lineWidth: 0.45
           },
-          headStyles: { fillColor: [18, 66, 96], textColor: [255, 255, 255], fontStyle: 'bold' },
-          alternateRowStyles: { fillColor: [15, 58, 86] },
+          headStyles: { fillColor: C.raised, textColor: C.coral, fontStyle: 'bold', fontSize: 8 },
+          alternateRowStyles: { fillColor: C.surfaceAlt },
           columnStyles: {
-            1: { font: 'times', fontStyle: 'bolditalic', textColor: [255, 255, 255] }
+            0: { cellWidth: 26, halign: 'center', textColor: C.coral, fontStyle: 'bold' },
+            1: { font: 'times', fontStyle: 'bolditalic', textColor: C.white },
+            7: { textColor: C.teal, fontStyle: 'bold' }
           }
         });
 
         curY = (docPdf.lastAutoTable && docPdf.lastAutoTable.finalY ? docPdf.lastAutoTable.finalY : 150) + 22;
 
-        // Every Franchise Squad with rich editorial italic Team Name banner
+        // Every Franchise Squad with rich editorial italic Team Name banner matching the website theme
         teams.forEach((t, tIdx) => {
           const tp = players
-            .filter(p => p.team === t.id)
+            .filter(p => isPlayerOnTeam(p, t.id))
             .slice()
             .sort((a, b) => Number(!!b.icon) - Number(!!a.icon) || (a.id - b.id));
           const icons = tp.filter(p => p.icon).length;
           const sp = teamSpent(t.id);
           const rem = teamRem(t);
+          const tLogoFmt = _pdfImgFormat(t.logo || '');
 
-          if (curY > pageH - 145) {
+          if (curY > pageH - 150) {
             docPdf.addPage();
-            curY = 38;
+            curY = 36;
           }
 
-          docPdf.setFillColor(18, 66, 96);
-          docPdf.roundedRect(32, curY, pageW - 64, 48, 5, 5, 'F');
-          docPdf.setDrawColor(16, 185, 129);
+          docPdf.setFillColor(...C.surface);
+          docPdf.rect(32, curY, pageW - 64, 52, 'F');
+          docPdf.setFillColor(...(tIdx % 2 === 0 ? C.primary : C.tealDeep));
+          docPdf.rect(32, curY, 4.5, 52, 'F');
+          docPdf.setDrawColor(...C.line);
           docPdf.setLineWidth(0.75);
-          docPdf.roundedRect(32, curY, pageW - 64, 48, 5, 5, 'S');
-          docPdf.setFillColor(16, 185, 129);
-          docPdf.rect(32, curY, 4, 48, 'F');
+          docPdf.rect(32, curY, pageW - 64, 52, 'S');
 
+          if (tLogoFmt) {
+            const bx = pageW - 32 - 44;
+            const by = curY + 8;
+            docPdf.setFillColor(...C.bg);
+            docPdf.rect(bx, by, 36, 36, 'F');
+            try { docPdf.addImage(t.logo, tLogoFmt, bx + 2, by + 2, 32, 32); } catch { }
+          }
+
+          const hdrMaxW = pageW - 64 - (tLogoFmt ? 68 : 24);
           docPdf.setFont('times', 'bolditalic');
           docPdf.setFontSize(14.5);
-          docPdf.setTextColor(255, 255, 255);
-          docPdf.text(`${tIdx + 1}.  ${String(t.name || 'Franchise')}`, 46, curY + 20);
+          docPdf.setTextColor(...C.white);
+          docPdf.text(`${tIdx + 1}.  ${String(t.name || 'Franchise')}`, 46, curY + 21, { maxWidth: hdrMaxW });
 
-          docPdf.setFont('times', 'italic');
-          docPdf.setFontSize(9.5);
-          docPdf.setTextColor(196, 206, 210);
+          docPdf.setFont('helvetica', 'normal');
+          docPdf.setFontSize(9);
+          docPdf.setTextColor(...C.muted);
           const metaLine = isAdmin
-            ? `Owner: ${String(t.owner || '-')}   ·   Squad: ${tp.length}/${DEF().squadSize}   ·   Icons: ${icons}   ·   Spent: ${fmtPdf(sp)}   ·   Purse Left: ${fmtPdf(rem)}`
-            : `Owner: ${String(t.owner || '-')}   ·   Confirmed Squad: ${tp.length}/${DEF().squadSize}   ·   Icon Stars: ${icons}`;
-          docPdf.text(metaLine, 46, curY + 37);
+            ? `Owner: ${String(t.owner || '-')}  |  Squad: ${tp.length}/${sqCapPdf}  |  Icons: ${icons}  |  Spent: ${fmtPdf(sp)}  |  Purse Left: ${fmtPdf(rem)}`
+            : `Owner: ${String(t.owner || '-')}  |  Confirmed Squad: ${tp.length}/${sqCapPdf}  |  Icon Stars: ${icons}`;
+          docPdf.text(metaLine, 46, curY + 39, { maxWidth: hdrMaxW });
 
-          curY += 54;
+          curY += 58;
 
           if (!tp.length) {
             docPdf.setFont('times', 'italic');
             docPdf.setFontSize(9.5);
-            docPdf.setTextColor(196, 206, 210);
+            docPdf.setTextColor(...C.outline);
             docPdf.text('No players drafted into this franchise yet.', 44, curY + 12);
             curY += 28;
           } else {
@@ -11587,32 +11593,38 @@
 
             docPdf.autoTable({
               startY: curY,
-              margin: { left: 32, right: 32, bottom: 48 },
+              margin: { left: 32, right: 32, bottom: 52 },
               head: headCols,
               body: rows,
               theme: 'grid',
               styles: {
                 fontSize: 8.5,
-                cellPadding: 4.5,
-                fillColor: [8, 36, 54],
-                textColor: [255, 255, 255],
-                lineColor: [46, 92, 122],
-                lineWidth: 0.5
+                cellPadding: 5,
+                fillColor: C.surface,
+                textColor: C.text,
+                lineColor: C.line,
+                lineWidth: 0.45
               },
-              headStyles: { fillColor: [18, 66, 96], textColor: [255, 255, 255], fontStyle: 'bold' },
-              alternateRowStyles: { fillColor: [15, 58, 86] },
+              headStyles: { fillColor: C.raised, textColor: C.coral, fontStyle: 'bold', fontSize: 8 },
+              alternateRowStyles: { fillColor: C.surfaceAlt },
               columnStyles: isAdmin ? {
                 0: { cellWidth: 24, halign: 'center' },
-                1: { cellWidth: 32, halign: 'center', textColor: [16, 185, 129] },
-                2: { font: 'times', fontStyle: 'bolditalic' },
+                1: { cellWidth: 32, halign: 'center', textColor: C.coral, fontStyle: 'bold' },
+                2: { font: 'times', fontStyle: 'bolditalic', textColor: C.white },
                 5: { cellWidth: 52, halign: 'center' },
                 6: { cellWidth: 64, halign: 'right' },
-                7: { cellWidth: 72, halign: 'right', textColor: [255, 255, 255], fontStyle: 'bold' }
+                7: { cellWidth: 72, halign: 'right', textColor: C.teal, fontStyle: 'bold' }
               } : {
                 0: { cellWidth: 28, halign: 'center' },
-                1: { cellWidth: 36, halign: 'center', textColor: [16, 185, 129] },
-                2: { font: 'times', fontStyle: 'bolditalic' },
+                1: { cellWidth: 36, halign: 'center', textColor: C.coral, fontStyle: 'bold' },
+                2: { font: 'times', fontStyle: 'bolditalic', textColor: C.white },
                 5: { cellWidth: 60, halign: 'center' }
+              },
+              didParseCell: (data) => {
+                if (data.section === 'body' && data.column.index === 5 && data.cell.raw === 'ICON') {
+                  data.cell.styles.textColor = C.coral;
+                  data.cell.styles.fontStyle = 'bold';
+                }
               }
             });
             curY = (docPdf.lastAutoTable && docPdf.lastAutoTable.finalY ? docPdf.lastAutoTable.finalY : curY + 40) + 20;
@@ -11916,7 +11928,7 @@
       if (!wrap) return;
       const scoped = scopedUmpires();
       if (!scoped.length) {
-        wrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:0.75rem;text-align:center;border:1px dashed var(--border);border-radius:10px">No generated umpire logins for this tournament yet. Create one above.</div>`;
+        wrap.innerHTML = `<div style="font-size:14px;color:var(--muted);padding:0.75rem;text-align:center;border:1px dashed var(--border);border-radius:10px">No generated umpire logins for this tournament yet. Create one above.</div>`;
         return;
       }
       wrap.innerHTML = scoped.map((u, idx) => {
@@ -12126,7 +12138,7 @@
       if (badge) badge.textContent = pend.length;
       if (!wrap) return;
       if (!RENTAL_REQS_LIST.length) {
-        wrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:0.65rem;text-align:center;border:1px dashed var(--border);border-radius:10px">No rental inquiries yet. Clients can submit from the SaaS landing page.</div>`;
+        wrap.innerHTML = `<div style="font-size:14px;color:var(--muted);padding:0.65rem;text-align:center;border:1px dashed var(--border);border-radius:10px">No rental inquiries yet. Clients can submit from the SaaS landing page.</div>`;
         return;
       }
       wrap.innerHTML = RENTAL_REQS_LIST.map(r => {
@@ -12326,7 +12338,7 @@
       const wrap = document.getElementById('tournamentsListWrap');
       if (!wrap) return;
       if (!TENANTS_LIST.length) {
-        wrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:0.75rem;text-align:center;border:1px dashed var(--border);border-radius:10px">No client tournaments yet. Generate one above.</div>`;
+        wrap.innerHTML = `<div style="font-size:14px;color:var(--muted);padding:0.75rem;text-align:center;border:1px dashed var(--border);border-radius:10px">No client tournaments yet. Generate one above.</div>`;
         return;
       }
       wrap.innerHTML = TENANTS_LIST.map((t, idx) => {

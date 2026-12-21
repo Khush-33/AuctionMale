@@ -3881,7 +3881,7 @@
           <div class="pill-row" style="margin-bottom:8px">${ovPresets.map(o => `<button type="button" class="pill-choice ${Number(_schedWiz.overs) === o ? 'selected' : ''}" onclick="_schedWiz.overs=${o};renderScheduleWizard()">${o} Ov</button>`).join('')}</div>
           <input id="mOvers" type="number" min="1" max="50" value="${_schedWiz.overs}" oninput="_schedWiz.overs=parseInt(this.value,10)||8" placeholder="Custom overs">
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="cf-modal-grid-2">
           <div class="fr" style="margin:0"><label>Match Title</label><input id="mTitle" value="${esc(_schedWiz.title)}" oninput="_schedWiz.title=this.value"></div>
           <div class="fr" style="margin:0"><label>Date</label><input id="mDate" type="date" value="${esc(_schedWiz.date)}" oninput="_schedWiz.date=this.value"></div>
         </div>
