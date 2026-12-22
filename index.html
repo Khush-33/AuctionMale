@@ -25,8 +25,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&display=swap"
     rel="stylesheet">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
     rel="stylesheet">
 
   <link rel="stylesheet" href="cricforge-ui.css">
@@ -151,7 +150,7 @@
 
     .gender-bar-row1 {
       width: 100%;
-      max-width: 1200px;
+      max-width: 1720px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -194,10 +193,10 @@
       align-items: baseline;
       gap: 8px;
       font-family: 'Outfit', sans-serif;
-      font-weight: 800;
-      font-size: 20px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      font-weight: 700;
+      font-size: 19px;
+      text-transform: none;
+      letter-spacing: -0.015em;
       color: var(--platinum);
     }
 
@@ -221,18 +220,18 @@
       gap: 10px;
     }
 
-    .topbar:not(:has(#umpireNotice[style*=&#34;block&#34;])) {
+    .topbar:not(:has(#umpireNotice[style*=&#34; block&#34; ])) {
       display: none;
     }
 
     .viewer-badge,
     .admin-badge {
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-family: 'Outfit', sans-serif;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
+      font-weight: 600;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
       white-space: nowrap;
       border: 1px solid var(--border);
@@ -273,12 +272,12 @@
       border: 1px solid transparent;
       background: transparent;
       cursor: pointer;
-      font-family: 'Outfit', sans-serif;
-      font-size: 16px;
+      font-family: 'Public Sans', sans-serif;
+      font-size: 15px;
       color: var(--muted);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
       white-space: nowrap;
       flex-shrink: 0;
       min-height: 40px;
@@ -427,30 +426,32 @@
     }
 
     .portal-kicker {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
+      font-weight: 600;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: var(--gold);
     }
 
     .portal-title {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(32px, 4vw, 48px);
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: clamp(32px, 4vw, 46px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      text-transform: none;
       color: var(--text);
-      line-height: 1.02;
+      line-height: 1.05;
     }
 
     .portal-sub {
       font-family: 'Outfit', sans-serif;
-      font-size: 20px;
+      font-size: 19px;
       color: var(--yellow, #FFB59F);
       margin-top: 6px;
-      font-weight: 700;
-      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-transform: none;
     }
 
     .portal-copy {
@@ -472,8 +473,9 @@
     .portal-spec-k {
       font-family: 'Outfit', sans-serif;
       font-size: 16px;
-      font-weight: 800;
-      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-transform: none;
       color: var(--text);
     }
 
@@ -511,11 +513,11 @@
       border: 1px solid var(--gold);
       background: var(--gold);
       color: #141312;
-      font-family: 'Outfit', sans-serif;
-      font-size: 18px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      font-family: 'Public Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0.01em;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -537,11 +539,11 @@
       border: 1px solid var(--border2);
       background: var(--surface);
       color: var(--text);
-      font-family: 'Outfit', sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      font-family: 'Public Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0.01em;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -595,9 +597,9 @@
 
     /* -- MAIN CONTAINER & SURFACES -- */
     .app {
-      max-width: 1200px;
+      max-width: 1720px;
       margin: 0 auto;
-      padding: 24px 20px 48px;
+      padding: clamp(18px, 2.5vw, 32px) clamp(16px, 2.8vw, 48px) 48px;
       position: relative;
       z-index: 2;
     }
@@ -612,13 +614,13 @@
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 6px;
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.09em;
       border: 1px solid var(--border);
     }
 
@@ -660,14 +662,14 @@
       align-items: center;
       gap: 10px;
       font-family: 'Outfit', sans-serif;
-      font-weight: 800;
-      text-transform: uppercase;
+      font-weight: 700;
+      text-transform: none;
       font-size: 20px;
       color: var(--text);
       margin-bottom: 14px;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
-      letter-spacing: 0.02em;
+      letter-spacing: -0.015em;
     }
 
     .card {
@@ -705,13 +707,13 @@
     }
 
     .mc-l {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
       color: var(--muted);
       margin-bottom: 6px;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.10em;
       text-transform: uppercase;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .mc-v {
@@ -858,12 +860,12 @@
       padding: 10px;
       border-bottom: 1px solid var(--border2);
       background: var(--surface2);
-      color: var(--text);
-      font-family: 'Outfit', sans-serif;
-      font-weight: 800;
+      color: var(--muted);
+      font-family: 'Public Sans', sans-serif;
+      font-weight: 600;
       font-size: 14px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.09em;
     }
 
     td {
@@ -889,14 +891,14 @@
       border: 1px solid var(--border2);
       background: var(--surface2);
       cursor: pointer;
-      font-size: 16px;
-      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-family: 'Public Sans', sans-serif;
       color: var(--text);
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
+      letter-spacing: 0.005em;
+      text-transform: none;
       transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
       white-space: nowrap;
-      font-weight: 700;
+      font-weight: 600;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
@@ -1037,9 +1039,10 @@
 
     .modal h3 {
       font-family: 'Outfit', sans-serif;
-      font-size: 24px;
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      text-transform: none;
       margin-bottom: 14px;
       padding-right: 36px;
       color: var(--text);
@@ -1134,9 +1137,10 @@
 
     .pname {
       font-family: 'Outfit', sans-serif;
-      font-size: 36px;
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-transform: none;
       color: var(--text);
       margin-bottom: 4px;
     }
@@ -1239,10 +1243,10 @@
     .tt {
       padding: 8px 14px;
       border-radius: 6px;
-      font-family: 'Outfit', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      text-transform: uppercase;
+      font-family: 'Public Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      text-transform: none;
       cursor: pointer;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -1409,23 +1413,24 @@
     }
 
     .sp-lbl {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       margin-bottom: 10px;
-      font-weight: 800;
+      font-weight: 600;
       color: var(--gold);
     }
 
     .sp-name {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(32px, 5vw, 56px);
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: clamp(30px, 4.4vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-transform: none;
       color: var(--text);
       margin-bottom: 6px;
-      line-height: 1.02;
+      line-height: 1.06;
     }
 
     .sp-sub {
@@ -1494,11 +1499,12 @@
 
     .sp-badge {
       display: inline-block;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 6px;
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 600;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
       margin-bottom: 12px;
       border: 1px solid var(--border2);
@@ -1806,7 +1812,7 @@
 
     .footer-inner {
       width: 100%;
-      max-width: 1200px;
+      max-width: 1720px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -1873,7 +1879,7 @@
 
     .footer-admin-row {
       width: 100%;
-      max-width: 1200px;
+      max-width: 1720px;
       margin: 8px auto 0;
       padding-top: 12px;
       border-top: 1px solid var(--border);
@@ -1901,22 +1907,23 @@
     }
 
     .saas-plans-eyebrow {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.11em;
       color: var(--gold);
       margin-bottom: 4px;
     }
 
     .saas-plans-title {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(24px, 3vw, 36px);
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-transform: none;
       color: var(--text);
-      line-height: 1.05;
+      line-height: 1.1;
     }
 
     .saas-plans-title em {
@@ -1958,13 +1965,13 @@
 
     .plan-badge {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 6px;
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.10em;
       background: var(--gold);
       color: #141312;
       border: 1px solid var(--gold);
@@ -1973,9 +1980,10 @@
 
     .plan-name {
       font-family: 'Outfit', sans-serif;
-      font-size: 24px;
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      text-transform: none;
       color: var(--text);
     }
 
@@ -2019,11 +2027,11 @@
     }
 
     .footer-admin-lbl {
-      font-family: 'Outfit', sans-serif;
-      font-size: 16px;
-      font-weight: 800;
+      font-family: 'Public Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.09em;
       color: var(--muted);
       margin-right: 6px;
     }
@@ -2126,12 +2134,13 @@
 
     .pcard-name {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(24px, 3.5vw, 32px);
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: clamp(24px, 3.2vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      text-transform: none;
       color: var(--text);
       margin-bottom: 4px;
-      line-height: 1.05;
+      line-height: 1.1;
     }
 
     .pcard-meta {
@@ -2366,9 +2375,9 @@
     }
 
     body.cf-public-landing #minFeaturesPane {
-      max-width: 1200px;
+      max-width: min(1760px, 100%);
       margin: 0 auto;
-      padding: 2rem 1rem 4rem;
+      padding: clamp(24px, 3vw, 48px) clamp(16px, 3vw, 56px) 64px;
     }
 
     body.cf-public-landing #heroHeadingHtml {
@@ -2391,6 +2400,7 @@
       border-color: #FFB59F !important;
       color: #FFE2DA !important;
     }
+
     *,
     *::before,
     *::after {
@@ -2511,7 +2521,7 @@
 
     .gender-bar-row1 {
       width: 100%;
-      max-width: 1200px;
+      max-width: 1720px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -2554,10 +2564,10 @@
       align-items: baseline;
       gap: 8px;
       font-family: 'Outfit', sans-serif;
-      font-weight: 800;
-      font-size: 20px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      font-weight: 700;
+      font-size: 19px;
+      text-transform: none;
+      letter-spacing: -0.015em;
       color: var(--platinum);
     }
 
@@ -2587,12 +2597,12 @@
 
     .viewer-badge,
     .admin-badge {
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-family: 'Outfit', sans-serif;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
+      font-weight: 600;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
       white-space: nowrap;
       border: 1px solid var(--border);
@@ -2633,12 +2643,12 @@
       border: 1px solid transparent;
       background: transparent;
       cursor: pointer;
-      font-family: 'Outfit', sans-serif;
-      font-size: 16px;
+      font-family: 'Public Sans', sans-serif;
+      font-size: 15px;
       color: var(--muted);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
       white-space: nowrap;
       flex-shrink: 0;
       min-height: 40px;
@@ -2787,30 +2797,32 @@
     }
 
     .portal-kicker {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
+      font-weight: 600;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: var(--gold);
     }
 
     .portal-title {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(32px, 4vw, 48px);
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: clamp(32px, 4vw, 46px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      text-transform: none;
       color: var(--text);
-      line-height: 1.02;
+      line-height: 1.05;
     }
 
     .portal-sub {
       font-family: 'Outfit', sans-serif;
-      font-size: 20px;
+      font-size: 19px;
       color: var(--yellow, #FFB59F);
       margin-top: 6px;
-      font-weight: 700;
-      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-transform: none;
     }
 
     .portal-copy {
@@ -2832,8 +2844,9 @@
     .portal-spec-k {
       font-family: 'Outfit', sans-serif;
       font-size: 16px;
-      font-weight: 800;
-      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-transform: none;
       color: var(--text);
     }
 
@@ -2871,11 +2884,11 @@
       border: 1px solid var(--gold);
       background: var(--gold);
       color: #141312;
-      font-family: 'Outfit', sans-serif;
-      font-size: 18px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      font-family: 'Public Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0.01em;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -2897,11 +2910,11 @@
       border: 1px solid var(--border2);
       background: var(--surface);
       color: var(--text);
-      font-family: 'Outfit', sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      font-family: 'Public Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0.01em;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -2955,9 +2968,9 @@
 
     /* -- MAIN CONTAINER & SURFACES -- */
     .app {
-      max-width: 1200px;
+      max-width: 1720px;
       margin: 0 auto;
-      padding: 24px 20px 48px;
+      padding: clamp(18px, 2.5vw, 32px) clamp(16px, 2.8vw, 48px) 48px;
       position: relative;
       z-index: 2;
     }
@@ -2972,13 +2985,13 @@
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 6px;
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.09em;
       border: 1px solid var(--border);
     }
 
@@ -3020,14 +3033,14 @@
       align-items: center;
       gap: 10px;
       font-family: 'Outfit', sans-serif;
-      font-weight: 800;
-      text-transform: uppercase;
+      font-weight: 700;
+      text-transform: none;
       font-size: 20px;
       color: var(--text);
       margin-bottom: 14px;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
-      letter-spacing: 0.02em;
+      letter-spacing: -0.015em;
     }
 
     .card {
@@ -3065,13 +3078,13 @@
     }
 
     .mc-l {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
       color: var(--muted);
       margin-bottom: 6px;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.10em;
       text-transform: uppercase;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .mc-v {
@@ -3218,12 +3231,12 @@
       padding: 10px;
       border-bottom: 1px solid var(--border2);
       background: var(--surface2);
-      color: var(--text);
-      font-family: 'Outfit', sans-serif;
-      font-weight: 800;
+      color: var(--muted);
+      font-family: 'Public Sans', sans-serif;
+      font-weight: 600;
       font-size: 14px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.09em;
     }
 
     td {
@@ -3249,14 +3262,14 @@
       border: 1px solid var(--border2);
       background: var(--surface2);
       cursor: pointer;
-      font-size: 16px;
-      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-family: 'Public Sans', sans-serif;
       color: var(--text);
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
+      letter-spacing: 0.005em;
+      text-transform: none;
       transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
       white-space: nowrap;
-      font-weight: 700;
+      font-weight: 600;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
@@ -3397,9 +3410,10 @@
 
     .modal h3 {
       font-family: 'Outfit', sans-serif;
-      font-size: 24px;
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      text-transform: none;
       margin-bottom: 14px;
       padding-right: 36px;
       color: var(--text);
@@ -3494,9 +3508,10 @@
 
     .pname {
       font-family: 'Outfit', sans-serif;
-      font-size: 36px;
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-transform: none;
       color: var(--text);
       margin-bottom: 4px;
     }
@@ -3599,10 +3614,10 @@
     .tt {
       padding: 8px 14px;
       border-radius: 6px;
-      font-family: 'Outfit', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      text-transform: uppercase;
+      font-family: 'Public Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      text-transform: none;
       cursor: pointer;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -3769,23 +3784,24 @@
     }
 
     .sp-lbl {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       margin-bottom: 10px;
-      font-weight: 800;
+      font-weight: 600;
       color: var(--gold);
     }
 
     .sp-name {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(32px, 5vw, 56px);
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: clamp(30px, 4.4vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-transform: none;
       color: var(--text);
       margin-bottom: 6px;
-      line-height: 1.02;
+      line-height: 1.06;
     }
 
     .sp-sub {
@@ -3854,11 +3870,12 @@
 
     .sp-badge {
       display: inline-block;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 6px;
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 600;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
       margin-bottom: 12px;
       border: 1px solid var(--border2);
@@ -4166,7 +4183,7 @@
 
     .footer-inner {
       width: 100%;
-      max-width: 1200px;
+      max-width: 1720px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -4233,7 +4250,7 @@
 
     .footer-admin-row {
       width: 100%;
-      max-width: 1200px;
+      max-width: 1720px;
       margin: 8px auto 0;
       padding-top: 12px;
       border-top: 1px solid var(--border);
@@ -4261,22 +4278,23 @@
     }
 
     .saas-plans-eyebrow {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.11em;
       color: var(--gold);
       margin-bottom: 4px;
     }
 
     .saas-plans-title {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(24px, 3vw, 36px);
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-transform: none;
       color: var(--text);
-      line-height: 1.05;
+      line-height: 1.1;
     }
 
     .saas-plans-title em {
@@ -4318,13 +4336,13 @@
 
     .plan-badge {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 6px;
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.10em;
       background: var(--gold);
       color: #141312;
       border: 1px solid var(--gold);
@@ -4333,9 +4351,10 @@
 
     .plan-name {
       font-family: 'Outfit', sans-serif;
-      font-size: 24px;
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      text-transform: none;
       color: var(--text);
     }
 
@@ -4379,11 +4398,11 @@
     }
 
     .footer-admin-lbl {
-      font-family: 'Outfit', sans-serif;
-      font-size: 16px;
-      font-weight: 800;
+      font-family: 'Public Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.09em;
       color: var(--muted);
       margin-right: 6px;
     }
@@ -4486,12 +4505,13 @@
 
     .pcard-name {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(24px, 3.5vw, 32px);
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: clamp(24px, 3.2vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      text-transform: none;
       color: var(--text);
       margin-bottom: 4px;
-      line-height: 1.05;
+      line-height: 1.1;
     }
 
     .pcard-meta {
@@ -4726,9 +4746,9 @@
     }
 
     body.cf-public-landing #minFeaturesPane {
-      max-width: 1200px;
+      max-width: min(1760px, 100%);
       margin: 0 auto;
-      padding: 2rem 1rem 4rem;
+      padding: clamp(24px, 3vw, 48px) clamp(16px, 3vw, 56px) 64px;
     }
 
     body.cf-public-landing #heroHeadingHtml {
@@ -4761,13 +4781,10 @@
 
   <!-- Loading -->
   <div class="loading-screen" id="loadingScreen" style="transition:opacity 200ms var(--ease-out)">
-    <div
-      style="width:54px;height:54px;border-radius:4px;background:var(--surface);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;color:var(--gold)">
-      CF
-    </div>
+    <img src="assets/cricforge-logo.png" alt="CricForge Logo" class="portal-cricforge-logo" style="height:56px">
     <div class="cf-load-sweep" id="loadSpinner"></div>
     <p
-      style="font-family:'Outfit',sans-serif;font-size:14px;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;font-weight:700">
+      style="font-family:'Public Sans',sans-serif;font-size:14px;color:var(--muted);letter-spacing:0.14em;text-transform:uppercase;font-weight:600">
       Taking the Field</p>
     <div class="cf-skel-stack" aria-hidden="true">
       <div class="cf-skel cf-skel-line"></div>
@@ -4806,21 +4823,11 @@
     <div class="portal-box">
       <div class="portal-left">
         <div>
-          <div class="portal-crest-row">
-            <div class="portal-crest">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <line x1="7" y1="6" x2="7" y2="20" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"></line>
-                <line x1="12" y1="6" x2="12" y2="20" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"></line>
-                <line x1="17" y1="6" x2="17" y2="20" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"></line>
-                <line x1="6" y1="4.5" x2="11.3" y2="4.5" stroke="#FFB59F" stroke-width="2" stroke-linecap="round">
-                </line>
-                <line x1="12.7" y1="4.5" x2="18" y2="4.5" stroke="#FFB59F" stroke-width="2" stroke-linecap="round">
-                </line>
-              </svg>
-            </div>
-            <span class="portal-kicker">Matchday Broadcast Gate</span>
+          <div class="portal-crest-row" style="flex-wrap:wrap">
+            <img src="assets/cricforge-logo.png" alt="CricForge Official Logo" class="portal-cricforge-logo">
+            <span class="portal-kicker" id="portalBrandKicker">Matchday Broadcast Gate</span>
           </div>
-          <div class="portal-title" id="portalBrandTitle">CricForge</div>
+          <div class="portal-title" id="portalBrandTitle" style="display:none">CricForge</div>
           <div class="portal-sub" id="portalBrandSub">Tournament Infrastructure. Built to Rent.</div>
           <p class="portal-copy" id="portalBrandCopy">
             Launch an isolated private workspace for your cricket league — verified player registration, live franchise
@@ -4948,17 +4955,15 @@
       <div class="gender-bar" id="genderBar">
         <div class="gender-bar-row1">
           <div class="gb-left">
-            <div class="brand-mark-sm" id="brandCrestBox">
-              <img
-                src="https://lh3.googleusercontent.com/aida/ALJJyrBOJAgFuc2dF-FVqhdyz8f0CCrG4Im70M_OeT0yqFmkVI_1AEIswcB9TfceSK3NH5ybHkO_dVmeUuyG_1WQXV62uyntDDDRknZw9YmVwreftw3LqbHM6WQY9_IFcH0TA_1QW0_VRb3HEusUywUY0XO4Y-JzsICv6TTnQCjExMdLkD7Pp9w2a3OMenbI9yiFV26gjhCrAGPfVURsHxFgQnyRsV6IWzJ-oemA7UXPzj-BLL_RU-nKfryuDVAp-t7hWVRnesY"
-                alt="CricForge illustrative lettering logo"
-                style="height:100%;width:auto;object-fit:contain;display:block;border-radius:4px;"
-                onerror="this.onerror=null;this.src='assets/cricforge-logo.png';"
-                data-stitch-original-src="a8115b8cca68f14e===../images/cricforge_lettering_logo.jpg">
-            </div>
+            <a href="index.html?viewer=1" class="cf-official-logo-wrap" id="cfHeaderLogoLink"
+              aria-label="CricForge Home">
+              <img src="assets/cricforge-logo.png" alt="CricForge Logo" class="cf-header-logo-img">
+            </a>
+            <div class="brand-mark-sm" id="brandCrestBox" style="display:none"></div>
             <div class="topbar-brand male" id="topbarBrand">
-              <span class="brand-word" id="brandMainTitle">CricForge</span>
-              <span class="brand-div" id="brandSubTitle">Tournament & Auction Hub</span>
+              <span class="brand-word" id="brandMainTitle" style="display:none">CricForge</span>
+              <span class="brand-div" id="brandSubTitle" style="border-left:none;padding-left:0">Tournament & Auction
+                Hub</span>
             </div>
             <span id="roleBadge" class="viewer-badge">Viewer</span>
           </div>
@@ -5050,10 +5055,10 @@
       <div id="shareBroadcastPage" style="display:none">
         <div class="card" style="text-align:center;padding:36px 24px">
           <div
-            style="font-size:14px;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:10px">
+            style="font-family:'Public Sans',sans-serif;font-size:14px;letter-spacing:0.11em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:10px">
             Live Auction Broadcast · Open Access</div>
           <h1
-            style="font-family:'Outfit',sans-serif;font-size:36px;font-weight:800;text-transform:uppercase;color:var(--text);margin-bottom:10px">
+            style="font-family:'Outfit',sans-serif;font-size:34px;font-weight:700;letter-spacing:-0.02em;text-transform:none;color:var(--text);margin-bottom:10px">
             Welcome to the Auction Hall</h1>
           <p style="font-size:16px;color:var(--muted);max-width:52ch;margin:0 auto 20px;line-height:1.55">Watch the
             broadcast screen, live auctioneer floor, and real-time franchise owner paddles as players go under the
@@ -5069,16 +5074,16 @@
         <div id="adminOpsPanel" style="display:none">
           <!-- Master Admin ONLY Client Tournament Switcher & Creator -->
           <div id="masterOpsBar" class="card cf-master-bar" style="display:none">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
               <div>
-                <div class="cf-desk-kicker">Workspace</div>
+                <div class="cf-desk-kicker">Active League</div>
                 <div class="cf-master-title" id="masterContextLabel">Primary Tournament Workspace</div>
               </div>
               <div class="cf-master-controls">
                 <select id="masterTenantSelect" onchange="openClientTenantWorkspace(this.value)"></select>
                 <button type="button" class="btn btn-gold" onclick="openTournamentsModal()">+ Client Tournament</button>
                 <button type="button" class="btn" id="backToMainTenantBtn" style="display:none"
-                  onclick="switchTenant('main')">Return to Main</button>
+                  onclick="switchTenant('main')">Main Desk</button>
               </div>
             </div>
           </div>
@@ -5087,32 +5092,33 @@
           <div id="orgTournamentNameCard" class="card cf-brand-panel" style="display:none">
             <div class="cf-brand-split">
               <div id="orgNameEditWrap">
-                <div class="cf-desk-kicker" style="color:var(--muted);margin-bottom:6px">Tournament Name</div>
+                <div class="cf-desk-kicker" style="color:var(--secondary);margin-bottom:4px">Tournament Name</div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
                   <input id="orgTournNameEditInp" maxlength="80" placeholder="Enter your official tournament name"
                     class="cf-brand-input">
-                  <button type="button" class="btn btn-gold" id="saveTournNameBtn" onclick="saveTournamentName()">Save
-                    Name</button>
+                  <button type="button" class="btn btn-gold" id="saveTournNameBtn"
+                    onclick="saveTournamentName()">Save</button>
                 </div>
               </div>
               <div id="tournLogoSection" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
                 <div id="tournLogoPreviewBox" class="cf-brand-logo-box">
-                  <img id="tournLogoPreviewImg" src="assets/cricforge-logo.png" alt="" style="display:none;width:100%;height:100%;object-fit:contain">
+                  <img id="tournLogoPreviewImg" src="assets/cricforge-logo.png" alt=""
+                    style="display:none;width:100%;height:100%;object-fit:contain">
                   <span id="tournLogoPreviewFb"
-                    style="font-size:14px;color:var(--muted);font-family:'Outfit',sans-serif;font-weight:800">LOGO</span>
+                    style="font-size:14px;color:var(--muted);font-family:'Outfit',sans-serif;font-weight:700">Logo</span>
                 </div>
                 <div>
-                  <div class="cf-desk-kicker" style="color:var(--muted);margin-bottom:4px">Tournament Logo</div>
+                  <div class="cf-desk-kicker" style="color:var(--secondary);margin-bottom:4px">Tournament Crest</div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
                     <label for="tournLogoFile" class="btn"
-                      style="padding:6px 12px;font-size:14px;min-height:40px;cursor:pointer">Upload Logo</label>
+                      style="padding:6px 12px;font-size:14px;min-height:38px;cursor:pointer">Upload logo</label>
                     <input type="file" id="tournLogoFile" accept="image/*" style="display:none"
                       onchange="uploadTournamentLogo(this)">
                     <button type="button" class="btn btn-d" id="removeTournLogoBtn"
-                      style="display:none;padding:6px 12px;font-size:14px;min-height:40px"
+                      style="display:none;padding:6px 12px;font-size:14px;min-height:38px"
                       onclick="removeTournamentLogo()">Remove</button>
                   </div>
-                  <div class="cf-brand-helper">Shown on portals, live broadcast screens & PDF exports.</div>
+                  <div class="cf-brand-helper">Shown cleanly on portals, live stream &amp; PDFs.</div>
                 </div>
               </div>
             </div>
@@ -5129,17 +5135,15 @@
                       <line x1="19" y1="8" x2="19" y2="14"></line>
                       <line x1="22" y1="11" x2="16" y2="11"></line>
                     </svg></span>
-                  <div class="cf-ops-title">Player Registration Link</div>
+                  <div class="cf-ops-title">Player Registration</div>
                 </div>
-                <p class="cf-ops-desc" style="margin-top:8px">Isolated to this tournament only. Players registering here
-                  join this roster only.</p>
+                <p class="cf-ops-desc">Private player sign-up &amp; status link.</p>
               </div>
-              <div style="display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
                 <div class="share-url" id="shareRegUrl"></div>
                 <div class="cf-ops-actions">
-                  <button class="btn btn-gold" onclick="copyShareLink('register')">Copy Registration
-                    Link</button>
-                  <a href="register.html" id="openRegPortalLink" class="btn">Open Portal</a>
+                  <button class="btn btn-gold" onclick="copyShareLink('register')">Copy link</button>
+                  <a href="register.html" id="openRegPortalLink" class="btn">Open portal</a>
                 </div>
               </div>
             </div>
@@ -5153,16 +5157,15 @@
                       <line x1="8" y1="22" x2="16" y2="22"></line>
                       <line x1="12" y1="18" x2="12" y2="22"></line>
                     </svg></span>
-                  <div class="cf-ops-title">Live Auction Broadcast</div>
+                  <div class="cf-ops-title">Live Auction Stage</div>
                 </div>
-                <p class="cf-ops-desc" style="margin-top:8px">Isolated spectator feed for this tournament. Live bids and
-                  gavel slams without sign-in.</p>
+                <p class="cf-ops-desc">Spectator broadcast &amp; live bidding room.</p>
               </div>
-              <div style="display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
                 <div class="share-url" id="shareAuctionUrl"></div>
                 <div class="cf-ops-actions">
-                  <button class="btn btn-gold" onclick="copyShareLink('auction')">Copy Auction Link</button>
-                  <button class="btn" onclick="openLiveView()">Preview Stage</button>
+                  <button class="btn btn-gold" onclick="copyShareLink('auction')">Copy link</button>
+                  <button class="btn" onclick="openLiveView()">Preview stage</button>
                 </div>
               </div>
             </div>
@@ -5176,15 +5179,14 @@
                     </svg></span>
                   <div class="cf-ops-title">Live Match Center</div>
                 </div>
-                <p class="cf-ops-desc" style="margin-top:8px">Ball-by-ball scorecards, Points Table, and MVP standings
-                  isolated to this tournament.</p>
+                <p class="cf-ops-desc">Live scores, standings table &amp; MVPs.</p>
               </div>
-              <div style="display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
                 <div class="share-url" id="shareScoringUrl"></div>
                 <div class="cf-ops-actions">
-                  <button class="btn btn-gold" onclick="copyShareLink('scoring')">Copy Scoring Link</button>
-                  <a href="scoring.html" id="openScorerDashLink" class="btn">Open Scorer</a>
-                  <button type="button" class="btn" onclick="openUmpireModal()">Umpire Credentials</button>
+                  <button class="btn btn-gold" onclick="copyShareLink('scoring')">Copy link</button>
+                  <a href="scoring.html" id="openScorerDashLink" class="btn">Open scorer</a>
+                  <button type="button" class="btn" onclick="openUmpireModal()">Umpires</button>
                 </div>
               </div>
             </div>
@@ -5202,45 +5204,36 @@
                 class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-md md:gap-gutter-lg">
                 <a href="#top" onclick="if(window.setPublicTab)setPublicTab('overview',{skipScroll:true})"
                   class="inline-flex items-center shrink-0" aria-label="CricForge Home">
-                  <img
-                    src="https://lh3.googleusercontent.com/aida/ALJJyrBOJAgFuc2dF-FVqhdyz8f0CCrG4Im70M_OeT0yqFmkVI_1AEIswcB9TfceSK3NH5ybHkO_dVmeUuyG_1WQXV62uyntDDDRknZw9YmVwreftw3LqbHM6WQY9_IFcH0TA_1QW0_VRb3HEusUywUY0XO4Y-JzsICv6TTnQCjExMdLkD7Pp9w2a3OMenbI9yiFV26gjhCrAGPfVURsHxFgQnyRsV6IWzJ-oemA7UXPzj-BLL_RU-nKfryuDVAp-t7hWVRnesY"
-                    onerror="this.onerror=null;this.src='assets/cricforge-logo.png';"
-                    alt="CricForge illustrative lettering logo" class="h-10 md:h-11 w-auto rounded-sm object-contain"
-                    data-stitch-original-src="a8115b8cca68f14e===../images/cricforge_lettering_logo.jpg">
+                  <img src="assets/cricforge-logo.png" alt="CricForge illustrative lettering logo"
+                    class="cf-stitch-nav-logo">
                 </a>
 
                 <nav aria-label="Primary" class="cf-stitch-nav hidden lg:flex items-center gap-gutter-lg">
-                  <button type="button" id="stitchTabOverview"
-                    onclick="if(window.setPublicTab)setPublicTab('overview')"
+                  <button type="button" id="stitchTabOverview" onclick="if(window.setPublicTab)setPublicTab('overview')"
                     aria-pressed="true"
                     class="cf-stitch-tab active font-label text-label-md whitespace-nowrap">Overview</button>
-                  <button type="button" id="stitchTabFeatures"
-                    onclick="if(window.setPublicTab)setPublicTab('features')"
+                  <button type="button" id="stitchTabFeatures" onclick="if(window.setPublicTab)setPublicTab('features')"
                     aria-pressed="false"
                     class="cf-stitch-tab font-label text-label-md whitespace-nowrap">Features</button>
-                  <a href="#auction-demo"
-                    onclick="if(window.setPublicTab)setPublicTab('overview',{skipScroll:true})"
+                  <a href="#auction-demo" onclick="if(window.setPublicTab)setPublicTab('overview',{skipScroll:true})"
                     class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change whitespace-nowrap">Live
                     Auction</a>
                   <button type="button" onclick="if(window.openLiveBroadcastShowcase)openLiveBroadcastShowcase()"
                     class="inline-flex items-center gap-1.5 bg-transparent border-0 p-0 font-label text-label-md text-dark-secondary hover:text-dark-primary transition-colors duration-state-change cursor-pointer whitespace-nowrap"><span
                       class="w-2 h-2 rounded-full bg-dark-secondary inline-block"></span>Live Broadcast</button>
-                  <a href="#match-center"
-                    onclick="if(window.setPublicTab)setPublicTab('overview',{skipScroll:true})"
+                  <a href="#match-center" onclick="if(window.setPublicTab)setPublicTab('overview',{skipScroll:true})"
                     class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change whitespace-nowrap">Scoring
                     &amp; NRR</a>
                   <a href="#saasPlansSection" onclick="if(window.scrollToPricing)scrollToPricing()"
                     class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change whitespace-nowrap">Pricing</a>
-                  <a href="#organizers"
-                    onclick="if(window.setPublicTab)setPublicTab('overview',{skipScroll:true})"
+                  <a href="#organizers" onclick="if(window.setPublicTab)setPublicTab('overview',{skipScroll:true})"
                     class="font-label text-label-md text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change whitespace-nowrap">Leagues</a>
                 </nav>
 
                 <div class="flex items-center gap-gutter-sm shrink-0">
                   <button type="button" onclick="if(window.openLiveBroadcastShowcase)openLiveBroadcastShowcase()"
                     class="hidden sm:inline-flex lg:hidden items-center justify-center gap-1.5 px-3 py-gutter-sm rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-md hover:opacity-90 transition-opacity cursor-pointer border-0 whitespace-nowrap">Broadcast</button>
-                  <a href="#auction-demo"
-                    onclick="if(window.setPublicTab)setPublicTab('overview',{skipScroll:true})"
+                  <a href="#auction-demo" onclick="if(window.setPublicTab)setPublicTab('overview',{skipScroll:true})"
                     class="cf-stitch-try-btn items-center justify-center px-gutter-md py-gutter-sm rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high transition-colors duration-state-change whitespace-nowrap">Try
                     Auction</a>
                   <a href="login.html?role=admin"
@@ -5292,14 +5285,10 @@
                     </div>
 
                     <!-- Illustrative Feature-Driven Lettering Logo -->
-                    <div
-                      class="w-72 sm:w-80 md:w-96 rounded-md overflow-hidden border border-dark-outline-variant/80 bg-dark-surface-container-lowest">
-                      <img
-                        src="https://lh3.googleusercontent.com/aida/ALJJyrBOJAgFuc2dF-FVqhdyz8f0CCrG4Im70M_OeT0yqFmkVI_1AEIswcB9TfceSK3NH5ybHkO_dVmeUuyG_1WQXV62uyntDDDRknZw9YmVwreftw3LqbHM6WQY9_IFcH0TA_1QW0_VRb3HEusUywUY0XO4Y-JzsICv6TTnQCjExMdLkD7Pp9w2a3OMenbI9yiFV26gjhCrAGPfVURsHxFgQnyRsV6IWzJ-oemA7UXPzj-BLL_RU-nKfryuDVAp-t7hWVRnesY"
-                        onerror="this.onerror=null;this.src='assets/cricforge-logo.png';"
+                    <div class="w-72 sm:w-80 md:w-96">
+                      <img src="assets/cricforge-logo.png"
                         alt="CricForge illustrative lettering logo depicting cricket stumps, ball, bat, auction gavel, trophy, and scoreboard"
-                        class="w-full aspect-video object-contain"
-                        data-stitch-original-src="a8115b8cca68f14e===../images/cricforge_lettering_logo.jpg">
+                        class="w-full h-auto object-contain">
                     </div>
 
                     <!-- Headline -->
@@ -5373,14 +5362,14 @@
                   <div class="flex items-center gap-gutter-sm min-w-0">
                     <span role="status"
                       class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-mono text-label-sm uppercase shrink-0">LIVE</span>
-                    <span class="font-mono text-mono-md text-dark-on-surface tabular-nums truncate">DECCAN STRIKERS
-                      184/4 (18.4 ov) vs MUMBAI HARBOUR XI</span>
+                    <span class="font-mono text-mono-md text-dark-on-surface tabular-nums truncate">Deccan Strikers
+                      184/4 (18.4 ov) vs Mumbai Harbour XI</span>
                   </div>
                   <div
-                    class="flex items-center gap-gutter-lg font-mono text-label-sm text-dark-on-surface-variant tabular-nums">
-                    <span>AUCTION ROOM #12: 8 FRANCHISES ACTIVE</span>
+                    class="flex items-center gap-gutter-lg font-label text-label-sm text-dark-on-surface-variant tabular-nums" style="letter-spacing:0.04em">
+                    <span>Auction Room #12 · 8 Franchises Active</span>
                     <span class="hidden sm:inline">•</span>
-                    <span class="hidden sm:inline">NEXT: QUALIFIER 1 AT 19:30 IST</span>
+                    <span class="hidden sm:inline">Next: Qualifier 1 at 19:30 IST</span>
                   </div>
                 </div>
               </section>
@@ -6147,8 +6136,10 @@
                       <div class="text-4xl text-dark-secondary">✓</div>
                       <h3 class="font-headline text-headline-md text-dark-on-surface mt-2">Enquiry Received</h3>
                       <div id="enqRefBadge" class="min-done-ref"></div>
-                      <p id="enqDoneDesc" class="font-body text-body-sm text-dark-on-surface-variant max-w-md mx-auto mb-4">Your
-                        tournament details have been received by the CricForge Desk. We will contact you shortly on email
+                      <p id="enqDoneDesc"
+                        class="font-body text-body-sm text-dark-on-surface-variant max-w-md mx-auto mb-4">Your
+                        tournament details have been received by the CricForge Desk. We will contact you shortly on
+                        email
                         and WhatsApp.</p>
                       <button type="button"
                         class="px-gutter-lg py-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg cursor-pointer"
@@ -6164,235 +6155,186 @@
           <div id="minFeaturesPane" class="cf-feat-shell" style="display:none">
             <div class="cf-feat-hero">
               <div>
-                <div class="cf-feat-kicker">Platform Overview</div>
-                <h1 class="cf-feat-h1">Structured infrastructure for every stage <em>of your tournament.</em></h1>
+                <div class="cf-feat-kicker">How CricForge Works</div>
+                <h1 class="cf-feat-h1">Everything your tournament needs, <em>made simple.</em></h1>
                 <p class="cf-feat-lead">
-                  An end-to-end operational workflow covering tenant isolation, player registration, live franchise
-                  bidding, matchday scoring, standings, and official exports.
+                  Run player sign-ups, live bidding, match scoring, and official reports from one clean place.
                 </p>
               </div>
               <div class="cf-feat-hero-pills">
-                <button type="button" class="min-cta-primary"
-                  onclick="scrollToEnquiry('Championship Suite')">Request Workspace →</button>
-                <button type="button" class="min-cta-secondary"
-                  onclick="jumpFeatureStep('featuresFaqSection')">View FAQs</button>
+                <button type="button" class="min-cta-primary" onclick="scrollToEnquiry('Championship Suite')">Book Your
+                  League →</button>
+                <button type="button" class="min-cta-secondary" onclick="jumpFeatureStep('featuresFaqSection')">Common
+                  Questions</button>
               </div>
             </div>
 
             <div class="cf-feat-layout">
-              <nav class="cf-feat-rail" id="cfFeatRail" aria-label="Platform Capabilities">
-                <div class="cf-feat-rail-hdr">Workflow Index</div>
+              <nav class="cf-feat-rail" id="cfFeatRail" aria-label="Tournament Steps">
+                <div class="cf-feat-rail-hdr">Step by Step</div>
                 <button type="button" class="cf-feat-nav-btn active" data-step="feat-step-1"
-                  onclick="jumpFeatureStep('feat-step-1', this)"><span class="cf-feat-nav-num">01</span> Tenant
-                  Isolation</button>
+                  onclick="jumpFeatureStep('feat-step-1', this)"><span class="cf-feat-nav-num">01</span> Private
+                  League Space</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-2"
                   onclick="jumpFeatureStep('feat-step-2', this)"><span class="cf-feat-nav-num">02</span> Player
-                  Registration</button>
+                  Sign-Up</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-3"
                   onclick="jumpFeatureStep('feat-step-3', this)"><span class="cf-feat-nav-num">03</span> Review &amp;
-                  Resubmission</button>
+                  Fixes</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-4"
-                  onclick="jumpFeatureStep('feat-step-4', this)"><span class="cf-feat-nav-num">04</span> Franchises
-                  &amp; Rules</button>
+                  onclick="jumpFeatureStep('feat-step-4', this)"><span class="cf-feat-nav-num">04</span> Teams &amp;
+                  Budgets</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-5"
                   onclick="jumpFeatureStep('feat-step-5', this)"><span class="cf-feat-nav-num">05</span> Live 3D
                   Auction</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-6"
-                  onclick="jumpFeatureStep('feat-step-6', this)"><span class="cf-feat-nav-num">06</span> Live Ball
+                  onclick="jumpFeatureStep('feat-step-6', this)"><span class="cf-feat-nav-num">06</span> Live Match
                   Scoring</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-7"
-                  onclick="jumpFeatureStep('feat-step-7', this)"><span class="cf-feat-nav-num">07</span> Standings,
-                  NRR &amp; MVP</button>
+                  onclick="jumpFeatureStep('feat-step-7', this)"><span class="cf-feat-nav-num">07</span> Standings
+                  &amp; Awards</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="feat-step-8"
-                  onclick="jumpFeatureStep('feat-step-8', this)"><span class="cf-feat-nav-num">08</span> Reports &amp;
-                  Exports</button>
+                  onclick="jumpFeatureStep('feat-step-8', this)"><span class="cf-feat-nav-num">08</span> PDFs &amp;
+                  Slides</button>
                 <button type="button" class="cf-feat-nav-btn" data-step="featuresFaqSection"
                   onclick="jumpFeatureStep('featuresFaqSection', this)"><span class="cf-feat-nav-num">FAQ</span>
-                  Common Questions</button>
+                  Questions</button>
               </nav>
 
               <div class="cf-feat-stream">
                 <article class="cf-feat-card" id="feat-step-1">
                   <div class="cf-feat-card-top">
                     <span class="cf-feat-step-pill">01</span>
-                    <span class="cf-feat-card-tag">Multi-Tenant Architecture</span>
+                    <span class="cf-feat-card-tag">Privacy</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Isolated Tournament Workspaces</h2>
+                  <h2 class="cf-feat-card-h3">A Private Space for Every League</h2>
                   <p class="cf-feat-simple">
-                    Each tournament operates within an independent workspace with dedicated credentials, scoped URLs,
-                    and separated data boundaries across registrations, auctions, and match records.
+                    Your tournament stays completely separate from every other league on CricForge.
                   </p>
-                  <div class="cf-feat-details-lbl">Core Capabilities</div>
+                  <div class="cf-feat-details-lbl">What you get</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Tenant-Scoped Routing:</strong> Dedicated <code>?t=...</code> parameters separate
-                      registration, auction broadcast, and live match scoring per league.</li>
-                    <li><strong>Credentialed Desk Access:</strong> Individual organiser logins (<code>org-...</code>)
-                      restrict administrative controls to the assigned league.</li>
-                    <li><strong>League Brand Configuration:</strong> Editable tournament title and emblem sync across
-                      headers, portals, the auction screen, and PDF exports.</li>
-                    <li><strong>Access Boundaries:</strong> Public visitors cannot browse private client rosters or
-                      team purses unless granted a shared broadcast link.</li>
+                    <li>Your own private link for players, fans, and officials</li>
+                    <li>Private login so only you manage teams and budgets</li>
+                    <li>Your league name and logo shown across every screen</li>
                   </ul>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-2">
                   <div class="cf-feat-card-top">
                     <span class="cf-feat-step-pill">02</span>
-                    <span class="cf-feat-card-tag">Structured Intake</span>
+                    <span class="cf-feat-card-tag">Registration</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Mobile-First Player Registration</h2>
+                  <h2 class="cf-feat-card-h3">Easy Mobile Player Sign-Up</h2>
                   <p class="cf-feat-simple">
-                    A guided four-step intake portal validates player identity, kit specifications, portrait media,
-                    and payment verification directly in any mobile or desktop browser.
+                    Players fill a quick four-step form on their phone with no app download needed.
                   </p>
-                  <div class="cf-feat-details-lbl">Core Capabilities</div>
+                  <div class="cf-feat-details-lbl">What you get</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Duplicate Number Protection:</strong> Normalizes country prefixes and leading zeros on
-                      10-digit mobile numbers to enforce one entry per player.</li>
-                    <li><strong>Complete Player Metadata:</strong> Captures age, primary role (Batsmen, Bowler,
-                      All-rounder), jersey size, jersey number, and profile links.</li>
-                    <li><strong>Mandatory Portrait Upload:</strong> Enforces client-side image compression and aspect
-                      validation before progression to final review.</li>
-                    <li><strong>UPI Payment Verification:</strong> Displays organiser-uploaded QR codes and records
-                      transaction references alongside an automated ticket ID.</li>
+                    <li>Blocks duplicate sign-ups using each player's phone number</li>
+                    <li>Collects playing role, shirt size, number, and photo</li>
+                    <li>Shows your payment QR code and gives an instant receipt</li>
                   </ul>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-3">
                   <div class="cf-feat-card-top">
                     <span class="cf-feat-step-pill">03</span>
-                    <span class="cf-feat-card-tag">Vetting &amp; Pool Control</span>
+                    <span class="cf-feat-card-tag">Approval</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Approval Queue and Editable Resubmissions</h2>
+                  <h2 class="cf-feat-card-h3">Quick Review and Easy Fixes</h2>
                   <p class="cf-feat-simple">
-                    Organisers audit submitted profiles from a filtered review desk, assign sequential auction IDs upon
-                    approval, or issue targeted correction links for incomplete entries.
+                    Approve players in one click or send a quick fix link if details are missing.
                   </p>
-                  <div class="cf-feat-details-lbl">Core Capabilities</div>
+                  <div class="cf-feat-details-lbl">What you get</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Status Queues:</strong> Separates incoming applications across Pending, Approved, and
-                      Rejected tabs with live counters.</li>
-                    <li><strong>Sequential Pool Assignment:</strong> Approving an entry generates the next available
-                      auction lot ID and syncs the player into the active pool.</li>
-                    <li><strong>Editable Rejection Links:</strong> Optionally generates a pre-filled
-                      <code>?tab=edit&amp;phone=...</code> link displaying the organiser's note for resubmission.</li>
-                    <li><strong>Bulk Roster Management:</strong> Supports Icon tier tagging, direct manual entry, and
-                      automatic sequential re-numbering after deletions.</li>
+                    <li>Clear tabs for waiting, approved, and rejected players</li>
+                    <li>Automatic auction numbers added right when you approve</li>
+                    <li>One-click edit link lets players fix mistakes and resend</li>
                   </ul>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-4">
                   <div class="cf-feat-card-top">
                     <span class="cf-feat-step-pill">04</span>
-                    <span class="cf-feat-card-tag">Governance &amp; Purse Math</span>
+                    <span class="cf-feat-card-tag">Budgets</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Franchise Configuration and Reserve Guardrails</h2>
+                  <h2 class="cf-feat-card-h3">Fair Team Budgets and Rules</h2>
                   <p class="cf-feat-simple">
-                    Standardized financial rules define purse ceilings, category caps, and automated reserve checks so
-                    every franchise maintains enough budget to complete its squad.
+                    Set team spending rules once, and CricForge keeps every franchise budget safe.
                   </p>
-                  <div class="cf-feat-details-lbl">Core Capabilities</div>
+                  <div class="cf-feat-details-lbl">What you get</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Franchise Profiles:</strong> Stores team names, owners, crests, starting budgets, and
-                      live role-balance breakdowns.</li>
-                    <li><strong>Auction Constitution:</strong> Configures Normal Base, Icon Base, Start Budget, Normal
-                      Max Cap, Icon Max Cap, and top-up amounts.</li>
-                    <li><strong>Max Safe Bid Engine:</strong> Calculates remaining purse minus the minimum reserve
-                      required for unfilled slots, bounded by category limits.</li>
-                    <li><strong>Controlled Purse Top-Ups:</strong> Records administrator-approved budget additions with
-                      instant ledger recalculation across all panels.</li>
+                    <li>Store team names, owners, logos, and starting money</li>
+                    <li>Set starting prices and top spending limits per player</li>
+                    <li>Auto-checks keep enough money to fill every squad spot</li>
                   </ul>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-5">
                   <div class="cf-feat-card-top">
                     <span class="cf-feat-step-pill">05</span>
-                    <span class="cf-feat-card-tag">Real-Time Broadcast</span>
+                    <span class="cf-feat-card-tag">Auction</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">3D Auction Arena and Live Purse Telemetry</h2>
+                  <h2 class="cf-feat-card-h3">Live 3D Auction Hall</h2>
                   <p class="cf-feat-simple">
-                    A synchronized spectator broadcast pairs a responsive 3D auditorium stage with live lot telemetry,
-                    bidding history, franchise desks, and purse safety indicators.
+                    Host an exciting big-screen auction where team paddles rise and budgets update live.
                   </p>
-                  <div class="cf-feat-details-lbl">Core Capabilities</div>
+                  <div class="cf-feat-details-lbl">What you get</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Standby and Active States:</strong> Displays the auctioneer podium and franchise desks
-                      before opening lots and transitions lighting on every bid or sale.</li>
-                    <li><strong>Synchronized Paddle Focus:</strong> Raises the leading team's paddle and shifts arena
-                      camera framing toward the active bidder.</li>
-                    <li><strong>Broadcast Player Screen:</strong> Renders high-contrast lot numbers, portraits, role
-                      tags, category ceilings, and live bid increments.</li>
-                    <li><strong>Live Safe Bid Tracker:</strong> Allows owners and spectators to inspect remaining
-                      purse, slots needed, minimum reserve, and headroom in real time.</li>
+                    <li>3D auction room with central podium and branded team desks</li>
+                    <li>Shows player photo, role, and live bid on the main screen</li>
+                    <li>Live safe-bid guide helps owners track their remaining cash</li>
                   </ul>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-6">
                   <div class="cf-feat-card-top">
                     <span class="cf-feat-step-pill">06</span>
-                    <span class="cf-feat-card-tag">Matchday Operations</span>
+                    <span class="cf-feat-card-tag">Scoring</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Role-Scoped Ball-by-Ball Scoring</h2>
+                  <h2 class="cf-feat-card-h3">Simple Ball-by-Ball Scoring</h2>
                   <p class="cf-feat-simple">
-                    Dedicated match officials sign in to an uncluttered, touch-optimized scoring console backed by full
-                    cricket laws and automatic offline persistence.
+                    Umpires get a simple phone screen to score every ball live during the match.
                   </p>
-                  <div class="cf-feat-details-lbl">Core Capabilities</div>
+                  <div class="cf-feat-details-lbl">What you get</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Scoped Umpire Keys:</strong> Generated <code>umpire-...</code> credentials grant
-                      scoring access exclusively without exposing auction or roster controls.</li>
-                    <li><strong>Laws of Cricket Engine:</strong> Tracks runs, Wides, No Balls with automated
-                      <code>FREE HIT</code> restrictions, Byes, Leg Byes, strike rotation, and Undo.</li>
-                    <li><strong>Dismissal and Retire Hurt Flow:</strong> Captures all standard dismissal modes,
-                      credited fielders, incoming batters, and Retire Hurt returns.</li>
-                    <li><strong>Offline Delivery Queue:</strong> Persists ball states locally when connectivity drops
-                      and synchronizes automatically once online.</li>
+                    <li>Special umpire login limited only to match scoring</li>
+                    <li>Handles extras, wickets, Free Hits, and quick Undo</li>
+                    <li>Saves balls safely on the phone if ground internet drops</li>
                   </ul>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-7">
                   <div class="cf-feat-card-top">
                     <span class="cf-feat-step-pill">07</span>
-                    <span class="cf-feat-card-tag">Automated Analytics</span>
+                    <span class="cf-feat-card-tag">Standings</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Points Tables, Net Run Rate, and MVP Ranking</h2>
+                  <h2 class="cf-feat-card-h3">Instant Points Table and Top Players</h2>
                   <p class="cf-feat-simple">
-                    Completed fixtures immediately update league tables, Net Run Rate tie-breakers, knockout brackets,
-                    and composite player impact rankings.
+                    Points tables, Net Run Rate, and MVP awards update as soon as a match ends.
                   </p>
-                  <div class="cf-feat-details-lbl">Core Capabilities</div>
+                  <div class="cf-feat-details-lbl">What you get</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Single and Group Formats:</strong> Supports unified league tables or multi-group pools
-                      with qualification cutoffs and recent form badges.</li>
-                    <li><strong>Standard NRR Precision:</strong> Computes net run rate accurately across completed and
-                      all-out innings using full allotted overs.</li>
-                    <li><strong>Match Records and Scorecards:</strong> Generates full batting, bowling, fall of
-                      wickets, and over-by-over timelines for every fixture.</li>
-                    <li><strong>Player Leaderboards:</strong> Aggregates runs, wickets, strike rates, economy, fielding
-                      contributions, and MVP Performance Index scores.</li>
+                    <li>Supports single league tables or multiple groups</li>
+                    <li>Updates Net Run Rate automatically after every game</li>
+                    <li>Live leaderboards for top batters, bowlers, and MVPs</li>
                   </ul>
                 </article>
 
                 <article class="cf-feat-card" id="feat-step-8">
                   <div class="cf-feat-card-top">
                     <span class="cf-feat-step-pill">08</span>
-                    <span class="cf-feat-card-tag">Document Generation</span>
+                    <span class="cf-feat-card-tag">Reports</span>
                   </div>
-                  <h2 class="cf-feat-card-h3">Branded PDF Reports and Presentation Decks</h2>
+                  <h2 class="cf-feat-card-h3">Ready-Made PDFs and Team Slides</h2>
                   <p class="cf-feat-simple">
-                    Export complete tournament registries, franchise squad books, and branded presentation slides
-                    directly from the operations toolbar.
+                    Download clean squad books, player lists, and presentation slides in one click.
                   </p>
-                  <div class="cf-feat-details-lbl">Core Capabilities</div>
+                  <div class="cf-feat-details-lbl">What you get</div>
                   <ul class="cf-feat-bullets">
-                    <li><strong>Consolidated Squads PDF:</strong> Produces <code>CricForge_All_Squads.pdf</code> with
-                      standings summaries, team crests, purses, and full rosters.</li>
-                    <li><strong>Player Directory PDF:</strong> Exports <code>CricForge_Players_Directory.pdf</code>
-                      covering registration details, tiers, base prices, and sold values.</li>
-                    <li><strong>Automated PowerPoint Deck:</strong> Builds a multi-slide presentation incorporating
-                      tournament branding, franchise logos, and drafted players.</li>
-                    <li><strong>Live Spectator Links:</strong> Provides shareable read-only views for real-time auction
-                      broadcasting and live match scorecards.</li>
+                    <li>Full tournament squad PDF ready to print or share</li>
+                    <li>Complete player list with final auction prices</li>
+                    <li>Branded team slides ready for owners and sponsors</li>
                   </ul>
                 </article>
               </div>
@@ -6401,106 +6343,96 @@
             <!-- FREQUENTLY ASKED QUESTIONS -->
             <section class="cf-faq-section" id="featuresFaqSection" aria-label="Frequently Asked Questions">
               <div class="cf-faq-head">
-                <div class="cf-feat-kicker">Documentation</div>
+                <div class="cf-feat-kicker">Questions &amp; Answers</div>
                 <h2 class="min-section-h2">Frequently asked questions</h2>
-                <p class="min-section-p" style="max-width:56ch">Key operational details for tournament organisers,
-                  franchise owners, officials, and participants.</p>
+                <p class="min-section-p" style="max-width:54ch">Quick, clear answers for tournament organisers, team
+                  owners, umpires, and players.</p>
               </div>
 
               <div class="cf-faq-list" id="cfFaqList">
                 <div class="cf-faq-item open">
                   <button type="button" class="cf-faq-trigger" aria-expanded="true" onclick="toggleFaqItem(this)">
-                    <span>Do players, umpires, or owners need to install a native mobile app?</span>
+                    <span>Do players, team owners, or umpires need to install an app?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    No. Every workflow runs directly inside standard desktop and mobile web browsers via shareable
-                    tenant links, with zero App Store or Play Store installation required.
+                    No. Everything opens directly in any phone or computer browser using your tournament link.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>How is data isolated between different tournaments on CricForge?</span>
+                    <span>Can other leagues see my players or team budgets?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    Each provisioned tournament receives an independent cloud partition, dedicated organiser
-                    credentials, and a scoped <code>?t=...</code> workspace identifier. Private rosters, budgets, and
-                    registrations remain inaccessible to other leagues and unauthorized viewers.
+                    Never. Your league gets its own private workspace, logins, and links that outsiders cannot open.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>Can a player correct a mistake after submitting their registration?</span>
+                    <span>What if a player makes a mistake while signing up?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    Yes. When rejecting an application from the Pending queue, the organiser can enable the editable
-                    resubmission option and include a reason. The system generates a dedicated
-                    <code>?tab=edit&amp;phone=...</code> URL so the applicant can update and resubmit their entry.
+                    You can reject their entry with a short note and send them a personal edit link to fix it and submit
+                    again.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>How are Min Reserve and Max Safe Bid computed during the auction?</span>
+                    <span>How does CricForge stop teams from running out of money?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    Min Reserve multiplies the remaining empty squad slots after the current lot by the league's Normal
-                    Base price. Max Safe Bid subtracts that reserve from the franchise's remaining purse and applies
-                    the active category ceiling so teams never run short of funds to finish their roster.
+                    It automatically locks enough cash for each team's remaining empty slots and shows their safe limit
+                    before every bid.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>What permissions do umpire credentials grant?</span>
+                    <span>Can an umpire change player lists or auction prices?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    Umpire accounts (<code>umpire-...</code>) are restricted strictly to live match scoring within their
-                    assigned tournament. Officials cannot view registration contacts, modify auction pricing, edit
-                    franchises, or access other leagues.
+                    No. Umpire logins only open the live scoring screen and keep all league settings locked.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>What happens if network connectivity drops during live scoring?</span>
+                    <span>What happens if the ground loses internet during a match?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    Recorded deliveries are queued locally on the device, indicated by an
-                    <code>Offline · Queued locally</code> status banner, and synchronize automatically to the cloud once
-                    connectivity is restored.
+                    The scorer saves every ball on the phone and syncs updates automatically when the signal returns.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>Does the scorer enforce Free Hit rules and Retire Hurt returns?</span>
+                    <span>Does scoring handle Free Hits and injured players?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    Yes. Logging a No Ball arms the Free Hit guard for the subsequent legal delivery, restricting
-                    dismissals to Run Out or Retired Out. Marking a batter Retired Hurt keeps them Not Out and available
-                    to resume batting later in the innings.
+                    Yes. After a No Ball, the next ball automatically protects the batter on a Free Hit, and retired
+                    hurt
+                    players can return later.
                   </div>
                 </div>
 
                 <div class="cf-faq-item">
                   <button type="button" class="cf-faq-trigger" aria-expanded="false" onclick="toggleFaqItem(this)">
-                    <span>How do Single Season Pass, Championship Suite, and Academy &amp; Network differ?</span>
+                    <span>Which plan should I pick for my tournament?</span>
                     <span class="cf-faq-ico" aria-hidden="true">+</span>
                   </button>
                   <div class="cf-faq-panel">
-                    Single Season Pass covers standard single-event registration, auction floor operations, one umpire
-                    key, and Squads PDF export. Championship Suite expands support to unlimited franchises, custom
-                    tournament branding across all portals, full live scoring with MVP rankings, and all PDF/PPTX
-                    exports, while Academy &amp; Network offers custom multi-league deployments.
+                    Single Season Pass covers sign-ups and the auction for one event. Championship Suite adds custom
+                    branding, live scoring, MVP charts, and full downloads, while Academy &amp; Network covers multiple
+                    leagues.
                   </div>
                 </div>
               </div>
@@ -6508,15 +6440,15 @@
               <div class="cf-feat-cta-bar">
                 <div>
                   <div
-                    style="font-family:var(--font-display);font-size:22px;font-weight:600;letter-spacing:-0.015em;color:#FFFFFF">
-                    Provision an isolated workspace for your next tournament.</div>
-                  <div style="font-size:14px;color:var(--line-hi);margin-top:4px">Share your schedule and team count to
-                    initialize registration, auction, and scoring portals.</div>
+                    style="font-family:var(--font-display);font-size:22px;font-weight:600;letter-spacing:-0.015em;color:#FAF7F5">
+                    Ready to launch your next cricket season?</div>
+                  <div style="font-size:15px;color:#CFC6BF;margin-top:4px">Share your dates and team count, and we will
+                    set up your private workspace.</div>
                 </div>
                 <div style="display:flex;gap:10px;flex-wrap:wrap">
-                  <button type="button" class="min-cta-primary"
-                    onclick="scrollToEnquiry('Championship Suite')">Request Workspace →</button>
-                  <button type="button" class="min-cta-secondary" onclick="scrollToPricing()">View Pricing</button>
+                  <button type="button" class="min-cta-primary" onclick="scrollToEnquiry('Championship Suite')">Book
+                    Your League →</button>
+                  <button type="button" class="min-cta-secondary" onclick="scrollToPricing()">See Pricing</button>
                 </div>
               </div>
             </section>
@@ -6559,7 +6491,7 @@
         <div id="auctionContent"></div>
         <div class="card" id="calcCard" style="margin-top:20px">
           <div
-            style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:var(--gold)">
+            style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:700;letter-spacing:-0.01em;text-transform:none;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:var(--gold)">
             Max Safe Bid Calculator
             <span
               style="font-family:'Public Sans',sans-serif;font-size:14px;color:var(--muted);font-weight:500;text-transform:none">—
@@ -6654,8 +6586,7 @@
           <div class="cf-bulk-actions">
             <button type="button" class="btn btn-d" id="bulkRemoveSelBtn" disabled
               onclick="bulkRemovePlayers('selected')">Remove Selected</button>
-            <button type="button" class="btn btn-d" id="bulkRemoveAllBtn"
-              onclick="bulkRemovePlayers('all')">Remove All
+            <button type="button" class="btn btn-d" id="bulkRemoveAllBtn" onclick="bulkRemovePlayers('all')">Remove All
               Players</button>
             <button type="button" class="btn" id="exitPlayerRemoveBtn"
               onclick="togglePlayerRemoveMode(false)">Cancel</button>
@@ -6714,8 +6645,7 @@
           <div class="cf-bulk-actions">
             <button type="button" class="btn btn-d" id="bulkRemoveTeamsBtn" disabled
               onclick="bulkRemoveTeams('selected')">Remove Selected</button>
-            <button type="button" class="btn btn-d" id="removeAllTeamsBtn"
-              onclick="bulkRemoveTeams('all')">Remove All
+            <button type="button" class="btn btn-d" id="removeAllTeamsBtn" onclick="bulkRemoveTeams('all')">Remove All
               Teams</button>
             <button type="button" class="btn" id="exitTeamRemoveBtn"
               onclick="toggleTeamRemoveMode(false)">Cancel</button>
@@ -6730,7 +6660,7 @@
           style="display:none;padding:14px 18px;margin-bottom:14px;border-color:var(--gold);background:var(--surface);justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
           <div>
             <div id="squadsPdfBadge"
-              style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--gold)">
+              style="font-family:'Public Sans',sans-serif;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.11em;color:var(--gold)">
               Official Franchise Squads</div>
             <div id="squadsPdfSubtitle" style="font-size:14px;color:var(--text);margin-top:2px">Download a formatted PDF
               of every franchise squad and roster.</div>
@@ -6817,7 +6747,8 @@
           <div style="font-size:14px;color:var(--muted);line-height:1.95">
             &bull; Auctioneer draws any player ID &mdash; that player is immediately put up for auction.<br>
             &bull; Icon players (⭐) have a higher base price and max bid cap.<br>
-            &bull; Each team gets <strong style="color:var(--text)">exactly one</strong> top-up for the entire auction.<br>
+            &bull; Each team gets <strong style="color:var(--text)">exactly one</strong> top-up for the entire
+            auction.<br>
             &bull; A team cannot bid if the amount exceeds their remaining budget.<br>
             &bull; Bids are capped at the max bid limit for the player type.<br>
             &bull; Sold players can only be re-auctioned by unselling them manually.
@@ -6831,6 +6762,8 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-credits">
+        <span class="cf-footer-brand"><img src="assets/cricforge-logo.png" alt="CricForge"
+            class="cf-footer-logo-img"></span>
         <span>For more queries, enquire at</span>
         <a class="footer-link" href="mailto:khushjain8419@gmail.com">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -7011,16 +6944,21 @@
           <div class="lv-arch-logo" id="lvArchLogo" aria-hidden="true"></div>
           <div>
             <div
-              style="font-family:'Outfit',sans-serif;font-size:14px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;margin-bottom:4px">
+              style="font-family:'Public Sans',sans-serif;font-size:14px;letter-spacing:0.09em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;margin-bottom:4px">
               <span class="lv-live-pill" id="lvLiveBadge"><span class="lv-live-rec-dot"
                   id="lvDot2"></span><span>LIVE</span></span>
               <span class="lv-lot-bug" id="lvLotTopBug">LOT #—</span>
-              <span id="lvTitle" style="color:#FFFFFF">Official Broadcast</span>
+              <span id="lvTitle" style="color:#FFFFFF;letter-spacing:0.08em">Official Broadcast</span>
             </div>
-            <div class="lv-arch-title" id="lvTournArchName">CRICFORGE AUCTION</div>
+            <div class="lv-arch-title" id="lvTournArchName">CricForge Auction</div>
           </div>
         </div>
-        <div class="lv-stats" id="lvStats" style="margin-top:0;gap:8px"></div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div class="cf-powered-badge">
+            <img src="assets/cricforge-logo.png" alt="CricForge" class="cf-powered-logo-img">
+          </div>
+          <div class="lv-stats" id="lvStats" style="margin-top:0;gap:8px"></div>
+        </div>
       </div>
 
       <!-- Broadcast Telemetry Bar -->
@@ -7029,12 +6967,13 @@
       <!-- Center Arena Stage + Main Broadcast Player Profile -->
       <div class="lv-stage-center">
         <div class="lv-3d-viewport mood-idle" id="lv3dViewport">
-          <canvas id="lv3dCanvas" role="img" aria-label="3D Live Auction Stage with Auctioneer and Franchise Owner Desks"></canvas>
+          <canvas id="lv3dCanvas" role="img"
+            aria-label="3D Live Auction Stage with Auctioneer and Franchise Owner Desks"></canvas>
           <div class="lv-3d-top-hud">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span class="lv-mood-pill" id="lvLightingPill" aria-live="polite">PRE-AUCTION STANDBY</span>
-              <span class="lv-highest-bidder-bug is-idle" id="lvHighestBidderBug" aria-live="polite">AWAITING OPENING
-                BID</span>
+              <span class="lv-mood-pill" id="lvLightingPill" aria-live="polite">Pre-Auction Standby</span>
+              <span class="lv-highest-bidder-bug is-idle" id="lvHighestBidderBug" aria-live="polite">Awaiting Opening
+                Bid</span>
             </div>
             <span class="lv-cam-hint">3D STAGE</span>
           </div>
@@ -7066,9 +7005,9 @@
 
         <div class="lv-big-screen" id="lvBigScreen" style="margin-top:10px;max-width:1280px;padding:14px 18px">
           <div class="lv-screen-topbar" style="padding-bottom:8px;margin-bottom:10px">
-            <span class="lv-screen-tourn-tag" id="lvScreenTournName">TOURNAMENT MAIN SCREEN</span>
-            <span style="font-family:'Outfit',sans-serif;font-size:14px;color:var(--green);font-weight:800"
-              id="lvScreenStatusTag">FLOOR READY</span>
+            <span class="lv-screen-tourn-tag" id="lvScreenTournName">Tournament Main Screen</span>
+            <span style="font-family:'Public Sans',sans-serif;font-size:14px;letter-spacing:0.10em;text-transform:uppercase;color:var(--green);font-weight:600"
+              id="lvScreenStatusTag">Floor Ready</span>
           </div>
 
           <!-- Idle / Pre-Auction Backdrop -->
@@ -7077,8 +7016,8 @@
               <div class="lv-idle-crest" id="lvIdleCrest" aria-hidden="true"
                 style="width:36px;height:36px;border-radius:2px"></div>
               <div
-                style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:#FFFFFF;max-width:100%;overflow-wrap:break-word;line-height:1.05"
-                id="lvIdleTournName">CRICFORGE AUCTION</div>
+                style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:700;letter-spacing:-0.015em;text-transform:none;color:#FFFFFF;max-width:100%;overflow-wrap:break-word;line-height:1.1"
+                id="lvIdleTournName">CricForge Auction</div>
               <span style="font-size:14px;color:var(--muted)" id="lvIdleSub">Franchise tables seated and ready. Awaiting
                 the opening player draw.</span>
             </div>
@@ -7124,7 +7063,7 @@
             <div id="lv-bid-box"
               style="border-radius:2px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%">
               <div id="lvBidKindLbl"
-                style="font-family:'Outfit',sans-serif;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;font-weight:700">
+                style="font-family:'Public Sans',sans-serif;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:0.11em;margin-bottom:4px;font-weight:600">
                 Current Bid</div>
               <div id="lv-bid-val" class="lv-bid male lv-oversized-bid" style="margin:0;line-height:1"
                 aria-live="polite"></div>
@@ -7207,8 +7146,7 @@
 
   <!-- REJECT / RETURN FOR EDITS REGISTRATION MODAL -->
   <div class="ov" id="rejectModal" onclick="maybeClose('rejectModal',event)">
-    <div class="modal"><button class="cx" aria-label="Close dialog"
-        onclick="closeModal('rejectModal')">✕</button>
+    <div class="modal"><button class="cx" aria-label="Close dialog" onclick="closeModal('rejectModal')">✕</button>
       <h3>Decline or Request Edits</h3>
       <p style="font-size:14px;color:var(--muted);margin-bottom:12px" id="rejectApplicantLabel"></p>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
@@ -7243,7 +7181,7 @@
       <div id="rejectLinkReadyWrap"
         style="display:none;margin-top:14px;padding:14px;border-radius:2px;background:var(--surface2);border:1px solid var(--gold)">
         <div
-          style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;text-transform:uppercase;color:var(--gold);margin-bottom:6px">
+          style="font-family:'Public Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.10em;text-transform:uppercase;color:var(--gold);margin-bottom:6px">
           Editable Request Ready — Send Link To Player</div>
         <input id="rejectEditUrlOut" type="text" readonly onclick="this.select()"
           style="width:100%;padding:10px;border-radius:2px;background:var(--bg);border:1px solid var(--border2);color:#FFFFFF;font-size:16px;margin-bottom:10px">
@@ -7251,8 +7189,7 @@
           <button type="button" class="btn btn-gold" id="copyRejectEditUrlBtn"
             onclick="copyCurrentRejectEditLink()">Copy Edit Link</button>
           <a class="btn" id="openRejectEditUrlLink" href="#" target="_blank" rel="noopener noreferrer">Open Link</a>
-          <button type="button" class="btn" style="margin-left:auto"
-            onclick="closeModal('rejectModal')">Done</button>
+          <button type="button" class="btn" style="margin-left:auto" onclick="closeModal('rejectModal')">Done</button>
         </div>
       </div>
     </div>
@@ -7262,8 +7199,7 @@
 
   <!-- ADD/EDIT PLAYER -->
   <div class="ov" id="addPlayerModal" onclick="maybeClose('addPlayerModal',event)">
-    <div class="modal"><button class="cx" aria-label="Close dialog"
-        onclick="closeModal('addPlayerModal')">✕</button>
+    <div class="modal"><button class="cx" aria-label="Close dialog" onclick="closeModal('addPlayerModal')">✕</button>
       <h3 id="playerModalTitle">Add Player</h3>
       <div class="fr"><label>Full Name *</label><input id="pName" placeholder="Enter full name"></div>
       <div class="cf-modal-grid-2">
@@ -7322,8 +7258,7 @@
 
   <!-- ADD/EDIT TEAM -->
   <div class="ov" id="addTeamModal" onclick="maybeClose('addTeamModal',event)">
-    <div class="modal"><button class="cx" aria-label="Close dialog"
-        onclick="closeModal('addTeamModal')">✕</button>
+    <div class="modal"><button class="cx" aria-label="Close dialog" onclick="closeModal('addTeamModal')">✕</button>
       <h3 id="teamModalTitle">Add Team</h3>
       <div class="fr"><label>Franchise Name *</label><input id="tName" placeholder="Team name"></div>
       <div class="fr"><label>Owner / Captain</label><input id="tOwner" placeholder="Owner name"></div>
@@ -7356,8 +7291,7 @@
 
   <!-- TOP-UP -->
   <div class="ov" id="topupModal" onclick="maybeClose('topupModal',event)">
-    <div class="modal"><button class="cx" aria-label="Close dialog"
-        onclick="closeModal('topupModal')">✕</button>
+    <div class="modal"><button class="cx" aria-label="Close dialog" onclick="closeModal('topupModal')">✕</button>
       <h3>Budget Top-up</h3>
       <p style="font-size:14px;color:var(--muted);margin-bottom:16px">Each team can use their top-up <strong
           style="color:var(--text)">exactly once</strong>.</p>
@@ -7441,7 +7375,7 @@
       <div id="umpSlipBox"
         style="display:none;padding:12px;border-radius:2px;background:var(--surface2);border:1px solid var(--gold);margin-bottom:14px">
         <div id="umpSlipTitle"
-          style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;text-transform:uppercase;color:var(--gold);margin-bottom:6px">
+          style="font-family:'Public Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.10em;text-transform:uppercase;color:var(--gold);margin-bottom:6px">
           Credentials Ready — Share With Umpire</div>
         <div id="umpSlipContent" style="font-size:14px;color:var(--text);line-height:1.6;word-break:break-all"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
@@ -7452,7 +7386,7 @@
 
       <div style="border-top:1px solid var(--border);padding-top:12px">
         <div
-          style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:8px">
+          style="font-family:'Public Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.10em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">
           Issued Umpire Accounts</div>
         <div id="umpireListWrap" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px">
         </div>
@@ -7507,7 +7441,7 @@
       <div id="tournSlipBox"
         style="display:none;padding:12px;border-radius:2px;background:var(--surface2);border:1px solid var(--gold);margin-bottom:14px">
         <div id="tournSlipTitle"
-          style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;text-transform:uppercase;color:var(--gold);margin-bottom:6px">
+          style="font-family:'Public Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.10em;text-transform:uppercase;color:var(--gold);margin-bottom:6px">
           Client Tournament Ready — Share With Organiser</div>
         <div id="tournSlipContent" style="font-size:14px;color:var(--text);line-height:1.6;word-break:break-all"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
@@ -7522,7 +7456,7 @@
 
       <div style="border-top:1px solid var(--border);padding-top:12px;margin-bottom:12px">
         <div
-          style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;text-transform:uppercase;color:var(--gold);margin-bottom:8px">
+          style="font-family:'Public Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.10em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">
           Pending SaaS Rental Inquiries <span class="badge b-amber" id="rentalReqBadge" style="margin-left:6px">0</span>
         </div>
         <div id="rentalRequestsWrap"
@@ -7531,7 +7465,7 @@
 
       <div style="border-top:1px solid var(--border);padding-top:12px">
         <div
-          style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:8px">
+          style="font-family:'Public Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.10em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">
           All Client Tournaments</div>
         <div id="tournamentsListWrap"
           style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
@@ -7582,7 +7516,7 @@
       <div id="rentDoneWrap" style="display:none;text-align:center;padding:12px 0">
         <div style="font-size:32px;margin-bottom:8px;color:var(--green)">✓</div>
         <div
-          style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;text-transform:uppercase;color:var(--text);margin-bottom:6px">
+          style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.015em;text-transform:none;color:var(--text);margin-bottom:6px">
           Rental Request Logged</div>
         <div id="rentRefBadge"
           style="display:inline-block;padding:6px 14px;border-radius:2px;background:var(--bg);border:1px solid var(--gold);font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:var(--gold);margin-bottom:12px">
@@ -7816,7 +7750,7 @@
       const pUmp = document.getElementById('portalFooterUmpireLink');
       const tName = (currentTid !== 'main' && currentTenantMeta && currentTenantMeta.tournamentName) ? currentTenantMeta.tournamentName : 'Tournament Workspace';
       if (currentTid !== 'main') {
-        if (pTitle) pTitle.textContent = tName;
+        if (pTitle) { pTitle.textContent = tName; pTitle.style.display = 'block'; }
         if (pSub) pSub.textContent = 'Isolated League Workspace · Authorized Access';
         if (pCopy) pCopy.textContent = 'This tournament workspace is private to its Organiser and Umpire officials. Players can register or check their approval status below.';
         if (pPlayerWrap) pPlayerWrap.style.display = 'flex';
@@ -7826,7 +7760,7 @@
         if (pDesk) pDesk.href = urlWithTenant('login.html', { role: 'admin' });
         if (pUmp) pUmp.href = urlWithTenant('login.html', { role: 'umpire' });
       } else {
-        if (pTitle) pTitle.textContent = 'CricForge';
+        if (pTitle) { pTitle.textContent = 'CricForge'; pTitle.style.display = 'none'; }
         if (pSub) pSub.textContent = 'Tournament Infrastructure. Built to Rent.';
         if (pCopy) pCopy.textContent = 'Launch an isolated private workspace for your cricket league — verified player registration, live franchise auction stage, and umpire-locked scoring.';
         if (pPlayerWrap) pPlayerWrap.style.display = 'none';
@@ -7947,18 +7881,29 @@
         ? currentTenantMeta.tournamentName
         : 'CricForge';
       const sub = (currentTid !== 'main' && currentTenantMeta)
-        ? (isAdmin ? 'Powered by CricForge · Organiser Console' : 'Powered by CricForge · Official Broadcast')
+        ? (isAdmin ? 'Organiser Console' : 'Official Broadcast')
         : (canViewTournamentData() ? 'Tournament & Auction Hub' : 'Cricket Tournament SaaS');
       const bt = document.getElementById('brandMainTitle');
       const bs = document.getElementById('brandSubTitle');
-      if (bt) bt.textContent = tName;
-      if (bs) bs.textContent = sub;
+      if (bt) {
+        bt.textContent = tName;
+        bt.style.display = (currentTid === 'main' && tName === 'CricForge') ? 'none' : 'inline';
+      }
+      if (bs) {
+        bs.textContent = sub;
+        bs.style.borderLeft = (currentTid === 'main' && tName === 'CricForge') ? 'none' : '';
+        bs.style.paddingLeft = (currentTid === 'main' && tName === 'CricForge') ? '0' : '';
+      }
       const logoUrl = (STATE.male && STATE.male.tournamentLogo) || (currentTenantMeta && currentTenantMeta.tournamentLogo) || '';
       const crest = document.getElementById('brandCrestBox');
       if (crest) {
-        crest.innerHTML = logoUrl
-          ? `<img src="${logoUrl}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:7px">`
-          : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 2L20 5.5V12.5C20 17.4 16.5 20.6 12 22C7.5 20.6 4 17.4 4 12.5V5.5L12 2Z" stroke="#FFFFFF" stroke-width="1.6"/><line x1="9" y1="8" x2="9" y2="16.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="8" x2="12" y2="16.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/><line x1="15" y1="8" x2="15" y2="16.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="6.2" r="1.7" fill="#10B981"/></svg>`;
+        if (logoUrl) {
+          crest.style.display = 'inline-flex';
+          crest.innerHTML = `<img src="${logoUrl}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:7px">`;
+        } else {
+          crest.innerHTML = '';
+          crest.style.display = 'none';
+        }
       }
       const lImg = document.getElementById('tournLogoPreviewImg');
       const lFb = document.getElementById('tournLogoPreviewFb');
@@ -9056,7 +9001,7 @@
           ${showRemove ? `<input id="tcb_${t.id}" type="checkbox" aria-label="Select team ${escHtml(t.name)}" ${isSel ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleTeamSelect(${t.id}, this.checked)" style="accent-color:var(--gold);cursor:pointer;width:18px;height:18px;flex-shrink:0">` : ''}
           ${teamLogoHtml(t, 40)}
           <div style="min-width:0">
-            <div style="font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;text-transform:uppercase;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(t.name)}</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:19px;font-weight:700;letter-spacing:-0.01em;text-transform:none;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(t.name)}</div>
             <div style="font-size:14px;color:var(--muted)">${escHtml(t.owner || 'Franchise Squad')}</div>
           </div>
         </div>
@@ -9139,7 +9084,7 @@
       const sqBowlW = tp.length ? Math.max(0, 100 - sqBatW - sqAllW) : 0;
       const sqAvg = tp.length ? Math.round(sp / tp.length) : 0;
       const sqHdr = `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px">
-        <div style="display:flex;align-items:center;gap:12px">${teamLogoHtml(t, 44)}<div><div style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;text-transform:uppercase;color:#FFFFFF">${escHtml(t.name)}</div><div style="font-size:14px;color:var(--muted)">${escHtml(t.owner || 'Franchise Squad')} &middot; ${tp.length}/${defSquad} Rostered</div></div></div>
+        <div style="display:flex;align-items:center;gap:12px">${teamLogoHtml(t, 44)}<div><div style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.015em;text-transform:none;color:#FFFFFF">${escHtml(t.name)}</div><div style="font-size:14px;color:var(--muted)">${escHtml(t.owner || 'Franchise Squad')} &middot; ${tp.length}/${defSquad} Rostered</div></div></div>
       </div>`;
       if (!tp.length) {
         const sqEm = window.CricForgeUI && window.CricForgeUI.emptyState
@@ -9239,7 +9184,7 @@
       }
 
       const drawHtml = `<div class="draw-box ${gender}">
-    <div style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:var(--gold);margin-bottom:12px;letter-spacing:0.06em;text-transform:uppercase">Call Next Contender</div>
+    <div style="font-family:'Public Sans',sans-serif;font-size:14px;font-weight:600;color:var(--gold);margin-bottom:12px;letter-spacing:0.11em;text-transform:uppercase">Call Next Contender</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap">
       <input class="draw-input" type="number" id="drawIdInput" min="1" max="${S().players.length}" placeholder="—" onkeydown="if(event.key==='Enter')drawPlayer()">
       <button class="btn btn-p" style="padding:12px 24px;font-size:18px;border-radius:4px" onclick="drawPlayer()">Open Floor</button>
@@ -9284,7 +9229,7 @@
       </div>
     </div>
     <div class="card" style="margin-bottom:14px">
-      <div style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;margin-bottom:10px;text-transform:uppercase;color:var(--muted)">Select Winning Team</div>
+      <div style="font-family:'Public Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.10em;margin-bottom:10px;text-transform:uppercase;color:var(--muted)">Select Winning Team</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         ${S().teams.map(t => {
         const rem = teamRem(t), ok = rem >= bid;
@@ -9306,7 +9251,7 @@
       const sold = getSold(), unsold = getUnsold(), spent = sold.reduce((s, p) => s + (p.soldPrice || 0), 0);
       const tName = (currentTid !== 'main' && currentTenantMeta && currentTenantMeta.tournamentName)
         ? currentTenantMeta.tournamentName
-        : 'CRICFORGE PREMIER AUCTION';
+        : 'PREMIER AUCTION HALL';
       const logoUrl = (STATE.male && STATE.male.tournamentLogo) || (currentTenantMeta && currentTenantMeta.tournamentLogo) || '';
 
       // Marquee arch branding + top counters
@@ -9319,11 +9264,24 @@
 
       const archLogoEl = document.getElementById('lvArchLogo');
       const idleCrestEl = document.getElementById('lvIdleCrest');
-      const crestMarkup = logoUrl
-        ? `<img src="${logoUrl}" alt="" style="width:100%;height:100%;object-fit:contain">`
-        : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2L20 5.5V12.5C20 17.4 16.5 20.6 12 22C7.5 20.6 4 17.4 4 12.5V5.5L12 2Z" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="12" cy="9" r="2.2" fill="#FFB59F"/><line x1="9" y1="13" x2="15" y2="13" stroke="#80D5CB" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-      if (archLogoEl) archLogoEl.innerHTML = crestMarkup;
-      if (idleCrestEl) idleCrestEl.innerHTML = crestMarkup;
+      if (archLogoEl) {
+        if (logoUrl) {
+          archLogoEl.style.display = 'inline-flex';
+          archLogoEl.innerHTML = `<img src="${logoUrl}" alt="" style="width:100%;height:100%;object-fit:contain">`;
+        } else {
+          archLogoEl.innerHTML = '';
+          archLogoEl.style.display = 'none';
+        }
+      }
+      if (idleCrestEl) {
+        if (logoUrl) {
+          idleCrestEl.style.display = 'inline-flex';
+          idleCrestEl.innerHTML = `<img src="${logoUrl}" alt="" style="width:100%;height:100%;object-fit:contain">`;
+        } else {
+          idleCrestEl.innerHTML = '';
+          idleCrestEl.style.display = 'none';
+        }
+      }
 
       const ls = document.getElementById('lvStats');
       if (ls) {

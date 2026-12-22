@@ -109,7 +109,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      padding: 10px 16px;
+      padding: 10px max(clamp(14px, 2.8vw, 48px), calc((100vw - 1720px) / 2 + clamp(14px, 2.8vw, 48px)));
       border-bottom: 1px solid var(--line);
       width: 100%;
       max-width: 100%;
@@ -129,6 +129,9 @@
       width: auto;
       height: 36px;
       padding: 2px 5px;
+      width: 30px;
+      height: 30px;
+      padding: 2px;
       border-radius: 6px;
       background: #0F0E0D;
       border: 1px solid var(--line);
@@ -228,7 +231,7 @@
     .nav {
       display: flex;
       gap: 6px;
-      padding: 8px 16px;
+      padding: 8px max(clamp(14px, 2.8vw, 48px), calc((100vw - 1720px) / 2 + clamp(14px, 2.8vw, 48px)));
       overflow-x: auto;
       scrollbar-width: none;
       width: 100%;
@@ -335,9 +338,9 @@
     }
 
     .app {
-      max-width: 1200px;
+      max-width: 1720px;
       margin: 0 auto;
-      padding: 16px 16px 40px;
+      padding: clamp(16px, 2vw, 28px) clamp(14px, 2.8vw, 48px) 48px;
       position: relative;
       z-index: 2;
       width: 100%;
@@ -1324,7 +1327,8 @@
 
     .footer-inner {
       width: 100%;
-      max-width: 1200px;
+      max-width: 1720px;
+      padding: 0 clamp(14px, 2.8vw, 48px);
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -1412,6 +1416,7 @@
         transition-duration: 0.01ms !important;
       }
     }
+
     *,
     *::before,
     *::after {
@@ -1505,7 +1510,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      padding: 10px 16px;
+      padding: 10px max(clamp(14px, 2.8vw, 48px), calc((100vw - 1720px) / 2 + clamp(14px, 2.8vw, 48px)));
       border-bottom: 1px solid var(--line);
       width: 100%;
       max-width: 100%;
@@ -1525,6 +1530,9 @@
       width: auto;
       height: 36px;
       padding: 2px 5px;
+      width: 30px;
+      height: 30px;
+      padding: 2px;
       border-radius: 6px;
       background: #0F0E0D;
       border: 1px solid var(--line);
@@ -1624,7 +1632,7 @@
     .nav {
       display: flex;
       gap: 6px;
-      padding: 8px 16px;
+      padding: 8px max(clamp(14px, 2.8vw, 48px), calc((100vw - 1720px) / 2 + clamp(14px, 2.8vw, 48px)));
       overflow-x: auto;
       scrollbar-width: none;
       width: 100%;
@@ -1731,9 +1739,9 @@
     }
 
     .app {
-      max-width: 1200px;
+      max-width: 1720px;
       margin: 0 auto;
-      padding: 16px 16px 40px;
+      padding: clamp(16px, 2vw, 28px) clamp(14px, 2.8vw, 48px) 48px;
       position: relative;
       z-index: 2;
       width: 100%;
@@ -2720,7 +2728,8 @@
 
     .footer-inner {
       width: 100%;
-      max-width: 1200px;
+      max-width: 1720px;
+      padding: 0 clamp(14px, 2.8vw, 48px);
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -2817,16 +2826,11 @@
   <header class="cf-sticky-header">
     <div class="gender-bar" id="genderBar">
       <div class="gb-left">
-        <div class="brand-mark-sm">
-          <img
-            src="https://lh3.googleusercontent.com/aida/ALJJyrBOJAgFuc2dF-FVqhdyz8f0CCrG4Im70M_OeT0yqFmkVI_1AEIswcB9TfceSK3NH5ybHkO_dVmeUuyG_1WQXV62uyntDDDRknZw9YmVwreftw3LqbHM6WQY9_IFcH0TA_1QW0_VRb3HEusUywUY0XO4Y-JzsICv6TTnQCjExMdLkD7Pp9w2a3OMenbI9yiFV26gjhCrAGPfVURsHxFgQnyRsV6IWzJ-oemA7UXPzj-BLL_RU-nKfryuDVAp-t7hWVRnesY"
-            alt="CricForge illustrative lettering logo"
-            style="height:100%;width:auto;object-fit:contain;display:block;border-radius:4px;"
-            onerror="this.onerror=null;this.src='assets/cricforge-logo.png';"
-            data-stitch-original-src="a8115b8cca68f14e===../images/cricforge_lettering_logo.jpg">
-        </div>
+        <a href="index.html?viewer=1" class="cf-official-logo-wrap" aria-label="CricForge Home">
+          <img src="assets/cricforge-logo.png" alt="CricForge Logo" class="cf-header-logo-img">
+        </a>
+        <div class="brand-mark-sm" id="tournCrestBox" style="display:none"></div>
         <div class="topbar-brand" id="topbarBrand">
-          <span class="brand-word">CRICFORGE</span>
           <span class="brand-div">Match Center</span>
         </div>
         <span id="roleBadge" class="viewer-badge">LIVE VIEWER</span>
@@ -2893,16 +2897,16 @@
             d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14">
           </path>
         </svg> Live scorer</button>
-      <button onclick="showTab('points', this)" style="display:inline-flex;align-items:center;gap:6px"><svg
-          width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button onclick="showTab('points', this)" style="display:inline-flex;align-items:center;gap:6px"><svg width="14"
+          height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="2"></rect>
           <line x1="3" y1="9" x2="21" y2="9"></line>
           <line x1="9" y1="9" x2="9" y2="21"></line>
         </svg> Points table</button>
-      <button onclick="showTab('leaders', this)" style="display:inline-flex;align-items:center;gap:6px"><svg
-          width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button onclick="showTab('leaders', this)" style="display:inline-flex;align-items:center;gap:6px"><svg width="15"
+          height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
           <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
           <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
           <path d="M4 22h16"></path>
@@ -2910,9 +2914,9 @@
           <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
           <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
         </svg> MVP & Leaders</button>
-      <button onclick="showTab('pstats', this)" style="display:inline-flex;align-items:center;gap:6px"><svg
-          width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button onclick="showTab('pstats', this)" style="display:inline-flex;align-items:center;gap:6px"><svg width="14"
+          height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
           <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
           <polyline points="16 7 22 7 22 13"></polyline>
         </svg> Player stats</button>
@@ -2984,7 +2988,7 @@
       <div class="card" style="margin-bottom:16px">
         <div class="cf-score-bug" style="margin-bottom:12px">
           <span class="cf-bug-tag is-yellow">MVP 2.0</span>
-          <span class="cf-bug-cell"><span class="cf-bug-name">TOP 10 MVP LEADERBOARD</span></span>
+          <span class="cf-bug-cell"><span class="cf-bug-name">Top 10 MVP Leaderboard</span></span>
           <span class="cf-bug-cell cf-bug-grow"><span class="cf-bug-meta">Runs, wickets & fielding weighted by
               Pressure Index (0–100)</span></span>
         </div>
@@ -3009,8 +3013,8 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px">
         <div class="card">
           <div class="cf-score-bug" style="margin-bottom:10px">
-            <span class="cf-bug-tag is-warning">ORANGE CAP</span>
-            <span class="cf-bug-cell"><span class="cf-bug-name">TOP BATTERS</span></span>
+            <span class="cf-bug-tag is-warning">Orange Cap</span>
+            <span class="cf-bug-cell"><span class="cf-bug-name">Top Batters</span></span>
           </div>
           <div class="tbl-scroll">
             <table class="standings-tbl">
@@ -3030,8 +3034,8 @@
         </div>
         <div class="card">
           <div class="cf-score-bug" style="margin-bottom:10px">
-            <span class="cf-bug-tag is-blue">PURPLE CAP</span>
-            <span class="cf-bug-cell"><span class="cf-bug-name">TOP BOWLERS</span></span>
+            <span class="cf-bug-tag is-blue">Purple Cap</span>
+            <span class="cf-bug-cell"><span class="cf-bug-name">Top Bowlers</span></span>
           </div>
           <div class="tbl-scroll">
             <table class="standings-tbl">
@@ -3091,6 +3095,8 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-credits">
+        <span class="cf-footer-brand"><img src="assets/cricforge-logo.png" alt="CricForge"
+            class="cf-footer-logo-img"></span>
         <span>For more queries, enquire at</span>
         <a class="footer-link" href="mailto:khushjain8419@gmail.com">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -3217,8 +3223,7 @@
 
   <!-- FULL SCORECARD MODAL -->
   <div class="ov" id="scorecardModal" onclick="if(event.target===this)closeModal('scorecardModal')">
-    <div class="modal wide"><button class="cx" onclick="closeModal('scorecardModal')"
-        aria-label="Close">✕</button>
+    <div class="modal wide"><button class="cx" onclick="closeModal('scorecardModal')" aria-label="Close">✕</button>
       <h3 id="scModalTitle">Match scorecard</h3>
       <div id="scModalBody"></div>
     </div>
@@ -3327,7 +3332,19 @@
         const tn = (snap.data().tournamentName || 'Tournament').trim();
         document.title = `${tn} — Live Match Center`;
         const bw = document.querySelector('#topbarBrand .brand-word');
-        if (bw) bw.textContent = tn; const bm = document.querySelector('#genderBar .brand-mark-sm'); if (bm && snap.data().tournamentLogo) bm.innerHTML = `<img src="${snap.data().tournamentLogo}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:7px">`;
+        const bd = document.querySelector('#topbarBrand .brand-div');
+        if (bw) { bw.textContent = tn; bw.style.display = 'inline'; }
+        if (bd) { bd.textContent = 'Match Center'; bd.style.borderLeft = ''; bd.style.paddingLeft = ''; }
+        const bm = document.getElementById('tournCrestBox');
+        if (bm) {
+          if (snap.data().tournamentLogo) {
+            bm.style.display = 'inline-flex';
+            bm.innerHTML = `<img src="${snap.data().tournamentLogo}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:7px">`;
+          } else {
+            bm.style.display = 'none';
+            bm.innerHTML = '';
+          }
+        }
       }, () => { });
     }
 
@@ -5192,8 +5209,8 @@
       if (!list.length) {
         if (!isAdmin && !_isShareLive && tenantId === 'main') {
           el.innerHTML = `<div class="card" style="text-align:center;padding:36px 20px;color:var(--secondary)">
-            <div style="font-family:var(--font-display);font-size:16px;font-weight:800;text-transform:uppercase;color:var(--yellow);margin-bottom:6px">Private Match Center</div>
-            <div style="font-family:var(--font-display);font-size:28px;font-weight:800;text-transform:uppercase;color:var(--text);margin-bottom:8px">Tournament link or sign-in required</div>
+            <div style="font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:0.11em;text-transform:uppercase;color:var(--yellow);margin-bottom:6px">Private Match Center</div>
+            <div style="font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-0.015em;text-transform:none;color:var(--text);margin-bottom:8px">Tournament link or sign-in required</div>
             <div style="font-size:14px;max-width:44ch;margin:0 auto 18px;line-height:1.55">Live scorecards are isolated per league. Open the spectator link shared by your organiser or sign in with your Umpire ID.</div>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
               <a href="login.html?role=umpire" class="btn btn-p">Umpire login</a>
@@ -5254,7 +5271,7 @@
 
       const pickerHtml = `<div class="card" style="padding:10px 14px">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:${S().matches.length > 1 ? '8px' : '0'}">
-        <span style="font-family:var(--font-display);font-size:20px;font-weight:800;text-transform:uppercase">${esc(teamName(m.teamAId))} vs ${esc(teamName(m.teamBId))}</span>
+        <span style="font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:-0.015em;text-transform:none">${esc(teamName(m.teamAId))} vs ${esc(teamName(m.teamBId))}</span>
         <span class="badge ${stageBadgeClass(m.stage)}">${esc(m.stage)} · ${m.oversLimit} Ov</span>
       </div>
       ${S().matches.length > 1 ? `<div class="pill-row">${S().matches.map(x => `<button type="button" class="pill-choice ${x.id === m.id ? 'selected' : ''}" onclick="S_pickMatch('${x.id}')" style="min-height:40px">${esc(teamName(x.teamAId))} vs ${esc(teamName(x.teamBId))}</button>`).join('')}</div>` : ''}
@@ -5526,7 +5543,7 @@
       ${isFinalized ? renderPotmShowcaseHtml(m) : ''}
       ${isPendingEnd ? (isAdmin ? `
         <div class="end-confirm-card">
-          <div style="font-family:var(--font-display);font-size:24px;font-weight:800;text-transform:uppercase;margin-bottom:4px">Match complete — ${esc(m.resultText)}</div>
+          <div style="font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:-0.015em;text-transform:none;margin-bottom:4px">Match complete — ${esc(m.resultText)}</div>
           <p style="font-size:14px;color:var(--secondary);margin-bottom:10px">Verify the final ball or select Player of the Match, then tap End match.</p>
           <div class="fr" style="margin-bottom:8px">
             <label>Player of the Match (MVP 2.0 pick)</label>
@@ -5556,7 +5573,7 @@
       `) : ''}
       <div class="score-hero" aria-label="Pinned live score bug">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
-          <div style="font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div style="font-family:var(--font-display);font-size:20px;font-weight:700;letter-spacing:-0.01em;text-transform:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <span class="badge ${m.status === 'completed' ? 'b-done' : 'b-live'}">${m.status === 'completed' ? 'FINAL' : 'LIVE · ' + (m.currentInningsIndex === 0 ? '1ST INN' : '2ND INN')}</span>
             <span>${esc(teamName(inn.battingTeamId))} <span style="color:var(--secondary);font-weight:700">vs ${esc(teamName(inn.bowlingTeamId))}</span></span>
             ${inn.freeHit ? '<span class="freehit-pill">FREE HIT</span>' : ''}
@@ -5576,7 +5593,7 @@
         ${m.currentInningsIndex === 1 && m.innings[0] && m.status !== 'completed' ? `<div style="height:4px;background:var(--bg);border:1px solid var(--line);margin:8px 0"><div style="height:100%;width:${Math.min(100, Math.round((inn.runs / Math.max(1, m.innings[0].runs + 1)) * 100))}%;background:var(--yellow);transition:width 220ms ease"></div></div>` : ''}
         ${chaseHtml}
         <div class="this-over">
-          <span style="font-size:14px;font-weight:700;text-transform:uppercase;color:var(--secondary)">This over:</span>
+          <span style="font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:0.10em;text-transform:uppercase;color:var(--secondary)">This over:</span>
           ${overBalls.length ? overBalls.map((b, bIdx) => {
         let cls = 'ball-chip';
         if (b.wicket) cls += ' ball-w';
@@ -5592,7 +5609,7 @@
       <div class="creases-grid">
         <div class="card" style="margin-bottom:0">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
-            <span style="font-family:var(--font-display);font-size:18px;font-weight:800;text-transform:uppercase;color:var(--secondary)">Batters</span>
+            <span style="font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:0.11em;text-transform:uppercase;color:var(--secondary)">Batters</span>
             ${isAdmin && m.status === 'live' ? `<div style="display:flex;gap:6px"><button class="btn" style="min-height:40px;padding:0 10px" onclick="swapStrike()">Swap ends</button><button class="btn" style="min-height:40px;padding:0 10px" onclick="openPickPlayer('striker')">Change</button></div>` : ''}
           </div>
           ${batRowHtml(striker, true)}
@@ -5600,7 +5617,7 @@
         </div>
         <div class="card" style="margin-bottom:0">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
-            <span style="font-family:var(--font-display);font-size:18px;font-weight:800;text-transform:uppercase;color:var(--secondary)">Bowler</span>
+            <span style="font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:0.11em;text-transform:uppercase;color:var(--secondary)">Bowler</span>
             ${isAdmin && m.status === 'live' ? `<button class="btn" style="min-height:40px;padding:0 10px" onclick="openPickPlayer('bowler')">Change bowler</button>` : ''}
           </div>
           ${bowlRowHtml(bowler)}
@@ -5611,7 +5628,7 @@
       ${isAdmin && m.status === 'live' && !inn.completed ? `
         <div class="umpire-pad">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-            <span style="font-family:var(--font-display);font-size:20px;font-weight:800;text-transform:uppercase;color:var(--yellow);display:inline-flex;align-items:center;gap:8px">Umpire keypad <span class="cf-kbd">Keys 0–6 · W · U</span></span>
+            <span style="font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:-0.01em;text-transform:none;color:var(--yellow);display:inline-flex;align-items:center;gap:8px">Umpire keypad <span class="cf-kbd">Keys 0–6 · W · U</span></span>
             <button class="btn" onclick="declareOrEndInnings()">End ${m.currentInningsIndex === 0 ? 'innings' : 'match'}</button>
           </div>
           <div class="run-grid">
@@ -5630,8 +5647,8 @@
             <button class="btn" onclick="openRetireHurtModal()">Retire hurt</button>
           </div>
           <div class="umpire-split-actions">
-            <button class="btn btn-d" id="scWicketBtn" onclick="openWicketModal()">WICKET</button>
-            <button class="btn" id="scUndoBtn" style="margin-left:auto" onclick="undoLastBall()">UNDO BALL</button>
+            <button class="btn btn-d" id="scWicketBtn" onclick="openWicketModal()">Wicket</button>
+            <button class="btn" id="scUndoBtn" style="margin-left:auto" onclick="undoLastBall()">Undo Ball</button>
           </div>
         </div>
       ` : (isAdmin && isFinalized ? `
@@ -5932,17 +5949,17 @@
         const mvp1 = byMvp[0], bat1 = byBat[0], bowl1 = byBowl[0];
         capsEl.innerHTML = `
         <div class="cap-card cap-mvp">
-          <div style="font-family:var(--font-display);font-size:15px;font-weight:800;text-transform:uppercase;color:var(--yellow)">Tournament MVP</div>
+          <div style="font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:0.10em;text-transform:uppercase;color:var(--yellow)">Tournament MVP</div>
           <div class="cap-name">${mvp1 ? esc(mvp1.name) : '—'}</div>
           <div style="font-size:14px;color:var(--secondary)">${mvp1 ? `${esc(mvp1.teamName)} · <strong style="color:var(--text)">${mvp1.mvpDisp} MVP</strong> (${mvp1.runs}r, ${mvp1.wickets}w, PI ${mvp1.avgPi})` : 'No match stats yet'}</div>
         </div>
         <div class="cap-card cap-bat">
-          <div style="font-family:var(--font-display);font-size:15px;font-weight:800;text-transform:uppercase;color:var(--warning)">Orange Cap · Best Batter</div>
+          <div style="font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:0.10em;text-transform:uppercase;color:var(--warning)">Orange Cap · Best Batter</div>
           <div class="cap-name">${bat1 ? esc(bat1.name) : '—'}</div>
           <div style="font-size:14px;color:var(--secondary)">${bat1 ? `${esc(bat1.teamName)} · <strong style="color:var(--text)">${bat1.runs} runs</strong> (${bat1.balls}b, SR ${bat1.sr})` : 'No batting stats yet'}</div>
         </div>
         <div class="cap-card cap-bowl">
-          <div style="font-family:var(--font-display);font-size:15px;font-weight:800;text-transform:uppercase;color:#7EB0FF">Purple Cap · Best Bowler</div>
+          <div style="font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:0.10em;text-transform:uppercase;color:#7EB0FF">Purple Cap · Best Bowler</div>
           <div class="cap-name">${bowl1 ? esc(bowl1.name) : '—'}</div>
           <div style="font-size:14px;color:var(--secondary)">${bowl1 ? `${esc(bowl1.teamName)} · <strong style="color:var(--text)">${bowl1.wickets} wkts</strong> (Econ ${bowl1.econ})` : 'No bowling stats yet'}</div>
         </div>`;

@@ -389,8 +389,8 @@
       <div class="cf-key-panel" onclick="event.stopPropagation()">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem">
           <div>
-            <div style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#FFB59F">Keyboard Controls</div>
-            <div style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;text-transform:uppercase;color:#FFFFFF;margin-top:2px">Active Shortcuts</div>
+            <div style="font-family:'Public Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.11em;text-transform:uppercase;color:#FFB59F">Keyboard Controls</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.015em;text-transform:none;color:#FFFFFF;margin-top:2px">Active Shortcuts</div>
           </div>
           <button type="button" class="cf-kbd" style="cursor:pointer;padding:4px 9px" onclick="CricForgeUI.toggleShortcuts(false)">ESC</button>
         </div>
@@ -697,42 +697,42 @@
 
   const ARENA_MOODS = {
     idle: {
-      bg: 0x050b18, key: 0xeef2ff, left: 0x3b82f6, right: 0x8b5cf6,
-      floor: 0x6366f1, rim: 0x8b5cf6, screenBorder: 0x3b82f6,
-      keyInt: 1.5, sideInt: 1.4, beamOp: 0.16
+      bg: 0x11100f, key: 0xfff3e6, left: 0xffb59f, right: 0x80d5cb,
+      floor: 0xffb59f, rim: 0xffb59f, screenBorder: 0x2a2624,
+      keyInt: 1.55, sideInt: 1.35, beamOp: 0.22
     },
     enter: {
-      bg: 0x050b18, key: 0xffffff, left: 0x3b82f6, right: 0xa855f7,
-      floor: 0x8b5cf6, rim: 0xd4af37, screenBorder: 0x60a5fa,
-      keyInt: 2.1, sideInt: 1.85, beamOp: 0.24
+      bg: 0x11100f, key: 0xffffff, left: 0x80d5cb, right: 0x3b82f6,
+      floor: 0x80d5cb, rim: 0x80d5cb, screenBorder: 0x80d5cb,
+      keyInt: 1.95, sideInt: 1.7, beamOp: 0.30
     },
     bid: {
-      bg: 0x050b18, key: 0xffffff, left: 0x2563eb, right: 0xa855f7,
-      floor: 0x8b5cf6, rim: 0xd4af37, screenBorder: 0xd4af37,
-      keyInt: 2.25, sideInt: 2.35, beamOp: 0.28
+      bg: 0x131110, key: 0xfff7ef, left: 0xffb59f, right: 0x80d5cb,
+      floor: 0xffb59f, rim: 0xffb59f, screenBorder: 0xffb59f,
+      keyInt: 2.15, sideInt: 2.0, beamOp: 0.36
     },
     sold: {
-      bg: 0x070e22, key: 0xfff8dc, left: 0xd4af37, right: 0x8b5cf6,
-      floor: 0xd4af37, rim: 0xf5c451, screenBorder: 0xf5c451,
-      keyInt: 2.7, sideInt: 2.9, beamOp: 0.34
+      bg: 0x151310, key: 0xfffbeb, left: 0xfbbf24, right: 0x34d399,
+      floor: 0xfbbf24, rim: 0xfbbf24, screenBorder: 0x34d399,
+      keyInt: 2.45, sideInt: 2.3, beamOp: 0.42
     },
     unsold: {
-      bg: 0x0b0b1a, key: 0xfecaca, left: 0xef4444, right: 0x4c1d95,
-      floor: 0xef4444, rim: 0xef4444, screenBorder: 0xef4444,
-      keyInt: 1.0, sideInt: 1.55, beamOp: 0.12
+      bg: 0x141011, key: 0xfecaca, left: 0xf87171, right: 0x9333ea,
+      floor: 0xf87171, rim: 0xf87171, screenBorder: 0xf87171,
+      keyInt: 1.2, sideInt: 1.35, beamOp: 0.22
     }
   };
 
   // Single unified team brand palette shared across Three.js, 2D fallback & index.html
   const TEAM_BRANDS = [
-    { hex: 0x2563eb, css: '#3B82F6', bg: '#091B3D', gold: '#F5C451', soft: 'rgba(59, 130, 246, 0.18)' }, // Royal Blue
-    { hex: 0xf5c451, css: '#F5C451', bg: '#1B1A26', gold: '#FFFFFF', soft: 'rgba(245, 196, 81, 0.16)' }, // Metallic Gold
-    { hex: 0xa855f7, css: '#A855F7', bg: '#190E36', gold: '#F5C451', soft: 'rgba(168, 85, 247, 0.18)' }, // Velvet Purple
-    { hex: 0xe11d48, css: '#F43F5E', bg: '#260E24', gold: '#F5C451', soft: 'rgba(244, 63, 94, 0.18)' },  // Crimson Strike
-    { hex: 0x06b6d4, css: '#22D3EE', bg: '#072038', gold: '#F5C451', soft: 'rgba(34, 211, 238, 0.16)' }, // Electric Cyan
-    { hex: 0xf97316, css: '#FB923C', bg: '#211328', gold: '#F5C451', soft: 'rgba(251, 146, 60, 0.18)' }, // Ember Orange
-    { hex: 0xec4899, css: '#F472B6', bg: '#210F2E', gold: '#F5C451', soft: 'rgba(244, 114, 182, 0.18)' },// Magenta Regal
-    { hex: 0x10b981, css: '#34D399', bg: '#07222B', gold: '#F5C451', soft: 'rgba(52, 211, 153, 0.16)' }  // Stadium Emerald
+    { hex: 0xffb59f, css: '#FFB59F', bg: '#1B1817', gold: '#FAF7F5', soft: 'rgba(255, 181, 159, 0.18)' }, // Coral Amber
+    { hex: 0x80d5cb, css: '#80D5CB', bg: '#141D1C', gold: '#FAF7F5', soft: 'rgba(128, 213, 203, 0.18)' }, // Stadium Teal
+    { hex: 0xf5c451, css: '#F5C451', bg: '#1D1A14', gold: '#FAF7F5', soft: 'rgba(245, 196, 81, 0.16)' },  // Metallic Gold
+    { hex: 0x60a5fa, css: '#60A5FA', bg: '#141A24', gold: '#FAF7F5', soft: 'rgba(96, 165, 250, 0.18)' },  // Floodlight Blue
+    { hex: 0xf472b6, css: '#F472B6', bg: '#1F161D', gold: '#FAF7F5', soft: 'rgba(244, 114, 182, 0.18)' }, // Rose Amber
+    { hex: 0x34d399, css: '#34D399', bg: '#141F1B', gold: '#FAF7F5', soft: 'rgba(52, 211, 153, 0.18)' },  // Emerald Turf
+    { hex: 0xfb923c, css: '#FB923C', bg: '#201813', gold: '#FAF7F5', soft: 'rgba(251, 146, 60, 0.18)' },  // Ember Orange
+    { hex: 0xa78bfa, css: '#A78BFA', bg: '#1A1722', gold: '#FAF7F5', soft: 'rgba(167, 139, 250, 0.18)' }  // Pavilion Violet
   ];
 
   function makeTeamBadgeTexture(THREE, abbr, accentHex, activeBgHex) {
@@ -774,57 +774,41 @@
     const cv = document.createElement('canvas');
     cv.width = 1024; cv.height = 1024;
     const ctx = cv.getContext('2d');
-    ctx.fillStyle = '#040915';
+    ctx.fillStyle = '#090908';
     ctx.fillRect(0, 0, 1024, 1024);
 
-    // Baked central auditorium Blue & Purple LED illumination pools
-    const cx = 512, cy = 480;
-    const bluePool = ctx.createRadialGradient(cx - 120, cy - 40, 20, cx - 80, cy, 420);
-    bluePool.addColorStop(0, 'rgba(59, 130, 246, 0.34)');
-    bluePool.addColorStop(0.5, 'rgba(37, 99, 235, 0.16)');
-    bluePool.addColorStop(1, 'rgba(4, 9, 21, 0)');
-    ctx.fillStyle = bluePool;
+    // Subtle matte stone reflection beneath the stage & podium
+    const cx = 512, cy = 470;
+    const warmPool = ctx.createRadialGradient(cx, cy - 30, 18, cx, cy, 410);
+    warmPool.addColorStop(0, 'rgba(255, 181, 159, 0.14)');
+    warmPool.addColorStop(0.45, 'rgba(255, 181, 159, 0.04)');
+    warmPool.addColorStop(1, 'rgba(9, 9, 8, 0)');
+    ctx.fillStyle = warmPool;
     ctx.fillRect(0, 0, 1024, 1024);
 
-    const purplePool = ctx.createRadialGradient(cx + 120, cy - 30, 20, cx + 80, cy, 420);
-    purplePool.addColorStop(0, 'rgba(139, 92, 246, 0.30)');
-    purplePool.addColorStop(0.55, 'rgba(124, 58, 237, 0.14)');
-    purplePool.addColorStop(1, 'rgba(4, 9, 21, 0)');
-    ctx.fillStyle = purplePool;
-    ctx.fillRect(0, 0, 1024, 1024);
-
-    // Baked metallic gold flank pools along franchise desk arc
-    [320, 704].forEach(lx => {
-      const gSide = ctx.createRadialGradient(lx, cy + 120, 10, lx, cy + 120, 200);
-      gSide.addColorStop(0, 'rgba(212, 175, 55, 0.2)');
-      gSide.addColorStop(1, 'rgba(212, 175, 55, 0)');
-      ctx.fillStyle = gSide;
+    // Subtle teal cove reflection along left/right wings
+    [250, 774].forEach(lx => {
+      const gTeal = ctx.createRadialGradient(lx, cy + 40, 10, lx, cy + 40, 240);
+      gTeal.addColorStop(0, 'rgba(128, 213, 203, 0.08)');
+      gTeal.addColorStop(1, 'rgba(9, 9, 8, 0)');
+      ctx.fillStyle = gTeal;
       ctx.fillRect(0, 0, 1024, 1024);
     });
 
-    // Deep navy auditorium slab grid lines
-    ctx.strokeStyle = 'rgba(99, 102, 241, 0.16)';
+    // Dark matte stone tile joints
+    ctx.strokeStyle = 'rgba(223, 192, 183, 0.04)';
     ctx.lineWidth = 2;
     for (let i = 0; i <= 1024; i += 64) {
       ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1024); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(1024, i); ctx.stroke();
     }
-    // Geometric Metallic Gold & Blue/Purple mandala inlays
-    [160, 260, 360].forEach((r, idx) => {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(idx % 2 === 0 ? 0 : Math.PI / 8);
-      ctx.strokeStyle = idx === 1 ? 'rgba(212, 175, 55, 0.44)' : (idx === 0 ? 'rgba(59, 130, 246, 0.36)' : 'rgba(168, 85, 247, 0.32)');
-      ctx.lineWidth = 3;
+    // Subtle concentric stage floor arcs matching the semi-circular dais
+    [190, 260, 340].forEach((r, idx) => {
+      ctx.strokeStyle = idx === 0 ? 'rgba(255, 181, 159, 0.16)' : 'rgba(128, 213, 203, 0.08)';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      for (let k = 0; k < 8; k++) {
-        const a = (k / 8) * Math.PI * 2;
-        const px = Math.cos(a) * r, py = Math.sin(a) * r;
-        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
     });
     const tex = new THREE.CanvasTexture(cv);
     tex.needsUpdate = true;
@@ -1062,20 +1046,29 @@
       elbowR.add(handle);
       elbowR.add(malHead);
     } else if (o.withPaddle) {
-      const pStick = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.03), new THREE.MeshLambertMaterial({ color: 0xffb59f }));
-      pStick.position.set(0, -0.37, 0.06);
+      // Glowing vertical rounded-rect handheld LED paddle matching the luxury hall photos
+      const pStick = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.34, 0.026), new THREE.MeshLambertMaterial({ color: 0x2a2523 }));
+      pStick.position.set(0, -0.34, 0.06);
+      const paddleColor = o.paddleHex != null ? o.paddleHex : 0xffb59f;
+      paddleHaloMat = new THREE.MeshLambertMaterial({ color: paddleColor, emissive: paddleColor, emissiveIntensity: 0.45 });
+      const pBody = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.38, 0.03), paddleHaloMat);
+      pBody.position.set(0, -0.62, 0.06);
+      const pCap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.03, 14), paddleHaloMat);
+      pCap.rotation.x = Math.PI / 2;
+      pCap.position.set(0, -0.81, 0.06);
       const pFaceMat = o.paddleTex
         ? new THREE.MeshBasicMaterial({ map: o.paddleTex })
-        : new THREE.MeshLambertMaterial({ color: 0x80d5cb, emissive: 0x80d5cb, emissiveIntensity: 0.35 });
-      const pFace = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.055, 12), pFaceMat);
-      pFace.rotation.x = Math.PI / 2;
-      pFace.position.set(0, -0.67, 0.06);
-      paddleHaloMat = new THREE.MeshLambertMaterial({ color: 0xffb59f, emissive: 0xffb59f, emissiveIntensity: 0.35 });
-      const pHalo = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.038, 8, 22), paddleHaloMat);
-      pHalo.position.set(0, -0.67, 0.06);
+        : new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const pFace = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), pFaceMat);
+      pFace.position.set(0, -0.64, 0.077);
+      const pFaceBack = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), pFaceMat);
+      pFaceBack.rotation.y = Math.PI;
+      pFaceBack.position.set(0, -0.64, 0.043);
       elbowR.add(pStick);
+      elbowR.add(pBody);
+      elbowR.add(pCap);
       elbowR.add(pFace);
-      elbowR.add(pHalo);
+      elbowR.add(pFaceBack);
     }
     armR.add(elbowR);
     group.add(armR);
@@ -1085,39 +1078,82 @@
 
   function drawBackdropPortraitFallback(ctx, px, py, pw, ph, name, roleCol) {
     const cx = px + pw / 2;
-    ctx.fillStyle = '#091B3A';
+    ctx.fillStyle = '#181514';
     ctx.fillRect(px, py, pw, ph);
     // Crisp stadium jersey bust silhouette clear of the bottom Lot ribbon
-    ctx.fillStyle = roleCol || '#F5C451';
+    ctx.fillStyle = roleCol || '#FFB59F';
     ctx.beginPath();
     ctx.arc(cx, py + 114, 48, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#0C254F';
+    ctx.fillStyle = '#241F1D';
     ctx.beginPath();
     ctx.moveTo(px + 34, py + ph - 44);
     ctx.quadraticCurveTo(cx, py + 158, px + pw - 34, py + ph - 44);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = roleCol || '#F5C451';
+    ctx.strokeStyle = roleCol || '#FFB59F';
     ctx.lineWidth = 4;
     ctx.stroke();
-    ctx.strokeStyle = '#3B82F6';
+    ctx.strokeStyle = '#80D5CB';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(cx - 28, py + 178);
     ctx.lineTo(cx, py + 216);
     ctx.lineTo(cx + 28, py + 178);
     ctx.stroke();
-    ctx.fillStyle = '#07142B';
+    ctx.fillStyle = '#12100F';
     ctx.beginPath();
     ctx.arc(cx, py + 112, 40, 0, Math.PI * 2);
     ctx.fill();
     const parts = String(name || 'CF').trim().split(/\s+/);
     const ini = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : String(name || 'CF').slice(0, 2).toUpperCase();
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = '#FAF7F5';
     ctx.font = '800 36px "Outfit", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(ini, cx, py + 125);
+  }
+
+  function drawNeonBatterArt(ctx, cx, cy) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    // Glowing coral & teal stadium batter silhouette echoing podium hero screen
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // Swing orbit arc
+    ctx.strokeStyle = '#FFB59F';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 128, 44, -0.32, 0.25, Math.PI * 1.45);
+    ctx.stroke();
+    ctx.strokeStyle = '#80D5CB';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 128, 44, -0.32, Math.PI * 1.48, Math.PI * 2.15);
+    ctx.stroke();
+
+    // Helmet & head
+    ctx.strokeStyle = '#FFB59F';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(-10, -78, 22, 0, Math.PI * 2); ctx.stroke();
+    // Raised bat & arms
+    ctx.beginPath();
+    ctx.moveTo(-42, -118); ctx.lineTo(54, -92); ctx.lineTo(48, -74); ctx.lineTo(-42, -104); ctx.closePath();
+    ctx.stroke();
+    // Torso
+    ctx.beginPath();
+    ctx.moveTo(-26, -54); ctx.lineTo(14, -50); ctx.lineTo(24, 14); ctx.lineTo(-30, 18); ctx.closePath();
+    ctx.stroke();
+    // Front & back legs (half coral, half teal like stadium artwork)
+    ctx.beginPath();
+    ctx.moveTo(-26, 18); ctx.lineTo(-48, 66); ctx.lineTo(-40, 108);
+    ctx.stroke();
+    ctx.strokeStyle = '#80D5CB';
+    ctx.beginPath();
+    ctx.moveTo(16, 16); ctx.lineTo(34, 62); ctx.lineTo(56, 106);
+    ctx.stroke();
+    // Crease glow line
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-78, 114); ctx.lineTo(86, 114); ctx.stroke();
+    ctx.restore();
   }
 
   function updateArenaBackdropTexture(opts, forceRedraw) {
@@ -1131,66 +1167,89 @@
     const cv = st.screenCanvas;
     const ctx = st.screenCtx;
     const W = cv.width, H = cv.height;
-    ctx.fillStyle = '#071026';
+    ctx.fillStyle = '#0D0C0B';
     ctx.fillRect(0, 0, W, H);
 
-    // Architectural Deep Navy / Blue / Purple LED Backdrop Glow
+    // Subtle Charcoal Auditorium Spotlight Glow on Matte Black Screen
     const mood = o.mood || 'idle';
-    const bgGlow = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.45, W * 0.58);
+    const bgGlow = ctx.createRadialGradient(W * 0.5, H * 0.45, 30, W * 0.5, H * 0.45, W * 0.55);
     if (mood === 'sold') {
-      bgGlow.addColorStop(0, 'rgba(245, 196, 81, 0.24)');
-      bgGlow.addColorStop(0.55, 'rgba(139, 92, 246, 0.16)');
-      bgGlow.addColorStop(1, 'rgba(7, 16, 38, 0)');
+      bgGlow.addColorStop(0, 'rgba(255, 181, 159, 0.24)');
+      bgGlow.addColorStop(0.55, 'rgba(128, 213, 203, 0.12)');
+      bgGlow.addColorStop(1, 'rgba(13, 12, 11, 0)');
     } else if (mood === 'unsold') {
-      bgGlow.addColorStop(0, 'rgba(239, 68, 68, 0.24)');
-      bgGlow.addColorStop(0.6, 'rgba(76, 29, 149, 0.16)');
-      bgGlow.addColorStop(1, 'rgba(7, 16, 38, 0)');
+      bgGlow.addColorStop(0, 'rgba(248, 113, 113, 0.22)');
+      bgGlow.addColorStop(0.6, 'rgba(88, 66, 59, 0.12)');
+      bgGlow.addColorStop(1, 'rgba(13, 12, 11, 0)');
     } else {
-      bgGlow.addColorStop(0, 'rgba(59, 130, 246, 0.22)');
-      bgGlow.addColorStop(0.55, 'rgba(139, 92, 246, 0.14)');
-      bgGlow.addColorStop(1, 'rgba(7, 16, 38, 0)');
+      bgGlow.addColorStop(0, 'rgba(255, 181, 159, 0.14)');
+      bgGlow.addColorStop(0.55, 'rgba(128, 213, 203, 0.10)');
+      bgGlow.addColorStop(1, 'rgba(13, 12, 11, 0)');
     }
     ctx.fillStyle = bgGlow;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle Grid Lines
-    ctx.strokeStyle = 'rgba(99, 102, 241, 0.20)';
-    ctx.lineWidth = 2;
-    for (let x = 0; x < W; x += 64) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-    }
-    for (let y = 0; y < H; y += 54) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-    }
-    // Top Tournament Broadcast Marquee Band
-    const stripCol = mood === 'sold' ? '#F5C451' : (mood === 'unsold' ? '#EF4444' : '#3B82F6');
-    ctx.fillStyle = '#0D1B3E';
-    ctx.fillRect(0, 0, W, 94);
-    ctx.fillStyle = mood === 'bid' || mood === 'sold' ? '#F5C451' : stripCol;
-    ctx.fillRect(0, 88, W, 6);
+    // Architectural Left/Right Coral & Teal Wing Streak Lines (matching podium reference screen)
+    const drawWingTracks = (side) => {
+      ctx.save();
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      // Coral upper & lower circuit tracks
+      ctx.strokeStyle = '#FFB59F';
+      ctx.beginPath();
+      ctx.moveTo(side < 0 ? 12 : W - 12, 130);
+      ctx.lineTo(side < 0 ? 150 : W - 150, 130);
+      ctx.lineTo(side < 0 ? 220 : W - 220, 72);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(side < 0 ? 20 : W - 20, 446);
+      ctx.lineTo(side < 0 ? 168 : W - 168, 446);
+      ctx.lineTo(side < 0 ? 236 : W - 236, 496);
+      ctx.stroke();
+      // Teal mid circuit bars
+      ctx.strokeStyle = '#80D5CB';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(side < 0 ? 0 : W, 250);
+      ctx.lineTo(side < 0 ? 136 : W - 136, 250);
+      ctx.moveTo(side < 0 ? 28 : W - 28, 286);
+      ctx.lineTo(side < 0 ? 102 : W - 102, 286);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawWingTracks(-1);
+    drawWingTracks(1);
 
-    ctx.fillStyle = '#F5C451';
-    ctx.font = '800 32px "Outfit", sans-serif';
+    // Top Tournament Header Band
+    ctx.fillStyle = 'rgba(26, 24, 23, 0.85)';
+    ctx.fillRect(0, 0, W, 80);
+    ctx.fillStyle = mood === 'unsold' ? '#F87171' : (mood === 'enter' ? '#80D5CB' : '#FFB59F');
+    ctx.fillRect(0, 78, W, 3);
+
+    ctx.fillStyle = '#FAF7F5';
+    ctx.font = '700 26px "Outfit", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText((o.tournName || 'CRICFORGE PREMIER AUCTION').toUpperCase(), W / 2, 56);
+    ctx.fillText(String(o.tournName || 'CricForge Premier Auction').slice(0, 34), W / 2, 50);
 
     if (mood === 'idle' || !o.playerName) {
-      ctx.fillStyle = '#0B1633';
-      ctx.fillRect(140, 148, W - 280, 280);
-      ctx.strokeStyle = '#3B82F6';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(140, 148, W - 280, 280);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 84px "Outfit", sans-serif';
-      ctx.fillText('AUCTION ROOM STANDBY', W / 2, 276);
-      ctx.fillStyle = '#93C5FD';
-      ctx.font = '700 28px "Outfit", sans-serif';
-      ctx.fillText(`${o.teamsCount || 0} FRANCHISES SEATED · BROADCAST READY`, W / 2, 356);
+      drawNeonBatterArt(ctx, W * 0.69, 286);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#80D5CB';
+      ctx.font = '600 18px "Public Sans", sans-serif';
+      ctx.fillText('MATCHDAY  AUCTION  FLOOR', 148, 206);
+      ctx.fillStyle = '#FAF7F5';
+      ctx.font = '700 56px "Outfit", sans-serif';
+      ctx.fillText('Auction Room', 148, 274);
+      ctx.fillStyle = '#FFB59F';
+      ctx.fillText('Standby', 148, 336);
+      ctx.fillStyle = '#CBC1BA';
+      ctx.font = '500 21px "Public Sans", sans-serif';
+      ctx.fillText(`${o.teamsCount || 0} Franchises Seated · Broadcast Ready`, 148, 392);
     } else {
       // Broadcast Two-Column Jumbotron Layout: Framed Portrait + Condensed Name + Oversized Tabular Bid
-      const px = 64, py = 124, pw = 286, ph = 358;
+      const px = 86, py = 114, pw = 274, ph = 354;
       ctx.save();
-      ctx.fillStyle = '#091834';
+      ctx.fillStyle = '#181615';
       ctx.fillRect(px, py, pw, ph);
       let photoUrl = String(o.playerPhoto || '').trim();
       if (photoUrl === 'stored') photoUrl = '';
@@ -1236,104 +1295,107 @@
         }
       }
       if (!drewPhoto) {
-        drawBackdropPortraitFallback(ctx, px + 4, py + 4, pw - 8, ph - 8, o.playerName, '#F5C451');
+        drawBackdropPortraitFallback(ctx, px + 4, py + 4, pw - 8, ph - 8, o.playerName, '#FFB59F');
       }
       st.screenDrewPhoto = drewPhoto;
       ctx.restore();
-      ctx.strokeStyle = '#F5C451';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = mood === 'unsold' ? '#F87171' : '#FFB59F';
+      ctx.lineWidth = 3;
       ctx.strokeRect(px, py, pw, ph);
       // Lot ribbon directly underneath the player photo
-      ctx.fillStyle = '#071026';
+      ctx.fillStyle = '#181615';
       ctx.fillRect(px + 4, py + ph - 44, pw - 8, 40);
-      ctx.strokeStyle = '#F5C451';
+      ctx.strokeStyle = 'rgba(255, 181, 159, 0.55)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(px + 4, py + ph - 44);
       ctx.lineTo(px + pw - 4, py + ph - 44);
       ctx.stroke();
-      ctx.fillStyle = '#F5C451';
+      ctx.fillStyle = '#FFB59F';
       ctx.font = '800 22px "Outfit", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`LOT #${o.playerId || '—'}${o.playerIcon ? ' · ICON' : ''}`, px + pw / 2, py + ph - 16);
 
-      // Right Dossier Column: Large Condensed Name + Oversized High-Contrast Bid Bug
-      const rx = 394;
+      // Right Dossier Column: Clean Role Pill + Large Condensed Name + Oversized High-Contrast Bid Bug
+      const rx = 402;
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#2563EB';
-      ctx.fillRect(rx, 128, 300, 34);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 22px "Outfit", sans-serif';
-      ctx.fillText(`${String(o.playerRole || 'PLAYER').toUpperCase()} · BASE ${o.playerBase || '—'}`, rx + 12, 152);
+      ctx.fillStyle = '#1E2726';
+      ctx.fillRect(rx, 118, 330, 36);
+      ctx.strokeStyle = 'rgba(128, 213, 203, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(rx, 118, 330, 36);
+      ctx.fillStyle = '#80D5CB';
+      ctx.font = '600 18px "Public Sans", sans-serif';
+      ctx.fillText(`${String(o.playerRole || 'PLAYER').toUpperCase()}  ·  BASE ${o.playerBase || '—'}`, rx + 14, 143);
 
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 78px "Outfit", sans-serif';
-      ctx.fillText(String(o.playerName || '').toUpperCase().slice(0, 18), rx, 238);
+      ctx.fillStyle = '#FAF7F5';
+      ctx.font = '700 72px "Outfit", sans-serif';
+      ctx.fillText(String(o.playerName || '').slice(0, 20), rx, 228);
 
-      ctx.fillStyle = '#CBD5E1';
+      ctx.fillStyle = '#CBC1BA';
       ctx.font = '600 22px "Public Sans", sans-serif';
-      ctx.fillText(o.playerStatsTxt || `Age ${o.playerAge || '—'} · Verified entry`, rx, 280);
+      ctx.fillText(o.playerStatsTxt || `Age ${o.playerAge || '—'} · Verified entry`, rx, 272);
 
       // Oversized High-Contrast Bid Amount Box
-      ctx.fillStyle = '#0A1633';
-      ctx.fillRect(rx, 308, 820, 114);
-      ctx.strokeStyle = mood === 'unsold' ? '#EF4444' : (mood === 'sold' ? '#34D399' : '#F5C451');
-      ctx.lineWidth = 4;
-      ctx.strokeRect(rx, 308, 820, 114);
+      ctx.fillStyle = '#171514';
+      ctx.fillRect(rx, 300, 780, 114);
+      ctx.strokeStyle = mood === 'unsold' ? '#F87171' : (mood === 'sold' ? '#34D399' : '#FFB59F');
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(rx, 300, 780, 114);
 
-      ctx.fillStyle = mood === 'unsold' ? '#EF4444' : (mood === 'sold' ? '#34D399' : '#F5C451');
+      ctx.fillStyle = mood === 'unsold' ? '#F87171' : (mood === 'sold' ? '#34D399' : '#FFB59F');
       ctx.font = '800 78px "Outfit", sans-serif';
-      ctx.fillText(o.bidStr || o.playerBase || '—', rx + 28, 390);
+      ctx.fillText(o.bidStr || o.playerBase || '—', rx + 28, 382);
 
-      ctx.fillStyle = o.leadTeam ? '#F5C451' : '#94A3B8';
-      ctx.font = '800 32px "Outfit", sans-serif';
+      ctx.fillStyle = o.leadTeam ? '#80D5CB' : '#A68B83';
+      ctx.font = '600 28px "Outfit", sans-serif';
       const subTxt = o.stampType === 'sold'
-        ? `SOLD TO ${String(o.leadTeam || '').toUpperCase()}`
-        : (o.stampType === 'unsold' ? 'LOT PASSED — UNSOLD' : (o.leadTeam ? `LEADING: ${String(o.leadTeam).toUpperCase()}` : 'OPENING BIDS INVITED'));
-      ctx.fillText(subTxt, rx, 474);
+        ? `Sold to ${String(o.leadTeam || '')}`
+        : (o.stampType === 'unsold' ? 'Lot Passed — Unsold' : (o.leadTeam ? `Leading · ${String(o.leadTeam)}` : 'Opening Bids Invited'));
+      ctx.fillText(subTxt, rx, 464);
     }
     st.screenTex.needsUpdate = true;
   }
 
   function makeDeskFasciaTexture(THREE, team, abbr, accentStr, bgHexStr) {
     const cv = document.createElement('canvas');
-    cv.width = 512; cv.height = 160;
+    cv.width = 512; cv.height = 148;
     const ctx = cv.getContext('2d');
-    ctx.fillStyle = bgHexStr || '#0A152C';
-    ctx.fillRect(0, 0, 512, 160);
-    ctx.strokeStyle = accentStr || '#D4AF37';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(4, 4, 504, 152);
-    // Team crest block
-    ctx.fillStyle = '#060E21';
-    ctx.fillRect(18, 22, 104, 116);
-    ctx.strokeStyle = '#D4AF37';
+    ctx.fillStyle = '#141312';
+    ctx.fillRect(0, 0, 512, 148);
+    ctx.strokeStyle = 'rgba(223, 192, 183, 0.22)';
     ctx.lineWidth = 3;
-    ctx.strokeRect(18, 22, 104, 116);
-    ctx.fillStyle = accentStr || '#F5C451';
-    ctx.font = '800 42px "Outfit", sans-serif';
+    ctx.strokeRect(3, 3, 506, 142);
+    // Subtle dark crest tile
+    ctx.fillStyle = '#1E1C1A';
+    ctx.fillRect(18, 20, 96, 108);
+    ctx.strokeStyle = accentStr || '#FFB59F';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(18, 20, 96, 108);
+    ctx.fillStyle = accentStr || '#FFB59F';
+    ctx.font = '800 40px "Outfit", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(abbr, 70, 82);
+    ctx.fillText(abbr, 66, 75);
     // Team name & Owner
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 34px "Outfit", sans-serif';
-    ctx.fillText(String((team && team.name) || 'FRANCHISE').toUpperCase().slice(0, 20), 140, 48);
-    ctx.fillStyle = '#94A3B8';
-    ctx.font = '600 18px "Public Sans", sans-serif';
-    ctx.fillText(`Owner: ${String((team && team.owner) || 'Desk').slice(0, 22)}`, 140, 82);
+    ctx.fillStyle = '#FAF7F5';
+    ctx.font = '700 30px "Outfit", sans-serif';
+    ctx.fillText(String((team && team.name) || 'Franchise').slice(0, 20), 134, 46);
+    ctx.fillStyle = '#BFB5AE';
+    ctx.font = '500 18px "Public Sans", sans-serif';
+    ctx.fillText(`Owner: ${String((team && team.owner) || 'Desk').slice(0, 22)}`, 134, 78);
     // Purse meter bar
     const total = Math.max(1, Number((team && team.budget) || 1));
     const rem = Number(team && team.rem != null ? team.rem : total);
     const pct = Math.max(0, Math.min(1, rem / total));
-    ctx.fillStyle = '#050B18';
-    ctx.fillRect(140, 110, 210, 14);
-    ctx.fillStyle = accentStr || '#3B82F6';
-    ctx.fillRect(140, 110, Math.round(210 * pct), 14);
-    ctx.fillStyle = '#F5C451';
-    ctx.font = '800 22px "Outfit", sans-serif';
-    ctx.fillText((team && team.remFormatted) || '', 362, 123);
+    ctx.fillStyle = '#252220';
+    ctx.fillRect(134, 106, 214, 10);
+    ctx.fillStyle = accentStr || '#FFB59F';
+    ctx.fillRect(134, 106, Math.round(214 * pct), 10);
+    ctx.fillStyle = '#FAF7F5';
+    ctx.font = '700 22px "Outfit", sans-serif';
+    ctx.fillText((team && team.remFormatted) || '', 362, 118);
     const tex = new THREE.CanvasTexture(cv);
     tex.needsUpdate = true;
     return tex;
@@ -1354,22 +1416,25 @@
     const list = (teams || []).slice(0, 12);
     if (!list.length) return;
     const count = list.length;
-    const radius = count <= 5 ? 6.95 : (count > 8 ? 8.3 : 7.35);
-    const maxAngle = Math.min(Math.PI * 0.44, 0.28 * Math.max(1, count - 1));
+    const radius = count <= 5 ? 7.25 : (count > 8 ? 8.6 : 7.75);
+    const maxAngle = Math.min(Math.PI * 0.45, 0.28 * Math.max(1, count - 1));
 
-    const micMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-    const focusRingGeo = new THREE.RingGeometry(1.38, 1.72, 24);
-    const podBeamGeo = new THREE.CylinderGeometry(0.45, 1.55, 6.2, 16, 1, true);
+    const frostedMat = new THREE.MeshLambertMaterial({ color: 0xd8e0e6, transparent: true, opacity: 0.38 });
+    const frameSlateMat = new THREE.MeshLambertMaterial({ color: 0x383634 });
+    const bottleMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.72 });
+    const padMat = new THREE.MeshLambertMaterial({ color: 0xe6e2df });
+    const focusRingGeo = new THREE.RingGeometry(1.42, 1.72, 28);
+    const podBeamGeo = new THREE.CylinderGeometry(0.45, 1.55, 6.4, 16, 1, true);
     list.forEach((t, idx) => {
       const u = count === 1 ? 0 : (idx / (count - 1)) * 2 - 1;
       const theta = u * maxAngle;
       const px = Math.sin(theta) * radius;
-      const pz = Math.cos(theta) * radius + 0.55;
+      const pz = Math.cos(theta) * radius + 0.65;
 
       const root = new THREE.Group();
       root.position.set(px, 0, pz);
       root.scale.setScalar(1.16);
-      root.rotation.y = Math.atan2(-px, -2.0 - pz);
+      root.rotation.y = Math.atan2(-px, -1.8 - pz);
 
       const brand = TEAM_BRANDS[idx % TEAM_BRANDS.length];
       const accentHex = brand.hex;
@@ -1377,60 +1442,93 @@
       const words = String(t.name || 'TM').trim().split(/\s+/);
       const abbr = words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : String(t.name || 'TM').slice(0, 3).toUpperCase();
 
-      // Per-pod individual team-branded materials
-      const deskMat = new THREE.MeshLambertMaterial({ color: 0x071128, emissive: accentHex, emissiveIntensity: 0 });
-      const trimMat = new THREE.MeshLambertMaterial({ color: accentHex, emissive: accentHex, emissiveIntensity: 0.45 });
-      const focusRingMat = new THREE.MeshBasicMaterial({ color: 0xf5c451, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      // Matte charcoal capsule franchise desk matching table photo
+      const deskMat = new THREE.MeshLambertMaterial({ color: 0x171615, emissive: accentHex, emissiveIntensity: 0 });
+      const topDeskMat = new THREE.MeshLambertMaterial({ color: 0x1f1d1b });
+      const trimMat = new THREE.MeshLambertMaterial({ color: 0xffd2b3, emissive: 0xffb59f, emissiveIntensity: 0.52 });
+      const lightBarMat = new THREE.MeshLambertMaterial({ color: 0xfff0df, emissive: 0xffcba8, emissiveIntensity: 0.95 });
+      const focusRingMat = new THREE.MeshBasicMaterial({ color: 0xffb59f, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
       const focusRing = new THREE.Mesh(focusRingGeo, focusRingMat);
       focusRing.rotation.x = -Math.PI / 2;
-      focusRing.position.set(0, 0.03, -0.05);
+      focusRing.position.set(0, 0.028, 0);
       root.add(focusRing);
 
       const podBeamMat = new THREE.MeshBasicMaterial({ color: accentHex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
       const podBeam = new THREE.Mesh(podBeamGeo, podBeamMat);
-      podBeam.position.set(0, 3.1, -0.05);
+      podBeam.position.set(0, 3.2, 0);
       root.add(podBeam);
 
-      const plinth = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.08, 0.84), trimMat);
-      plinth.position.set(0, 0.04, 0.06);
-      root.add(plinth);
-      const deskBody = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.72, 0.14), deskMat);
-      deskBody.position.set(0, 0.4, 0.34);
-      root.add(deskBody);
-      const deskTop = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.1, 0.76), deskMat);
-      deskTop.position.set(0, 0.78, 0.08);
-      root.add(deskTop);
-      const deskBezel = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.06, 0.16), trimMat);
-      deskBezel.position.set(0, 0.74, 0.39);
-      root.add(deskBezel);
-
-      // Desk Tabletop Microphones & Glowing Open Strategy Laptops
-      [-0.4, 0.4].forEach(mx => {
-        const micStem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.22, 5), micMat);
-        micStem.position.set(mx, 0.92, 0.22);
-        root.add(micStem);
-        const laptopBase = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.025, 0.22), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
-        laptopBase.position.set(mx, 0.84, 0.04);
-        root.add(laptopBase);
-        const laptopScr = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.018), new THREE.MeshBasicMaterial({ color: 0x1e3a8a }));
-        laptopScr.position.set(mx, 0.94, 0.14);
-        laptopScr.rotation.x = -0.25;
-        root.add(laptopScr);
+      // Warm under-desk floor glow plinth
+      const plinthCore = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.045, 0.72), trimMat);
+      plinthCore.position.set(0, 0.025, 0.06);
+      root.add(plinthCore);
+      [-0.89, 0.89].forEach(ex => {
+        const plinthCap = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.045, 14), trimMat);
+        plinthCap.position.set(ex, 0.025, 0.06);
+        root.add(plinthCap);
       });
 
-      // Illuminated Front Desk Fascia (Individual Team Branding, Owner, Live Budget Bar!)
+      // Capsule desk body (flat center + smooth rounded end caps)
+      const deskBody = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.7, 0.72), deskMat);
+      deskBody.position.set(0, 0.39, 0.06);
+      root.add(deskBody);
+      [-0.89, 0.89].forEach(ex => {
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.7, 16), deskMat);
+        cap.position.set(ex, 0.39, 0.06);
+        root.add(cap);
+      });
+
+      // Sleek matte tabletop overhang
+      const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.065, 0.78), topDeskMat);
+      deskTop.position.set(0, 0.765, 0.06);
+      root.add(deskTop);
+      [-0.92, 0.92].forEach(ex => {
+        const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.065, 16), topDeskMat);
+        topCap.position.set(ex, 0.765, 0.06);
+        root.add(topCap);
+      });
+
+      // Signature Frosted Glass Top Light-Bar Riser with 3 Illuminated Warm LED Bars (from photo #2!)
+      const barFrame = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.024, 0.05), frameSlateMat);
+      barFrame.position.set(0, 0.97, 0.38);
+      root.add(barFrame);
+      [-0.83, 0.83].forEach(px2 => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.19, 0.04), frameSlateMat);
+        post.position.set(px2, 0.88, 0.38);
+        root.add(post);
+      });
+      const glassPanel = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.17, 0.018), frostedMat);
+      glassPanel.position.set(0, 0.88, 0.38);
+      root.add(glassPanel);
+      [-0.48, 0, 0.48].forEach(lx => {
+        const ledModule = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.045, 0.026), lightBarMat);
+        ledModule.position.set(lx, 0.89, 0.382);
+        root.add(ledModule);
+      });
+
+      // Subtle desk notebooks + water tumblers matching auction tables photo
+      [-0.42, 0.38].forEach(mx => {
+        const notePad = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.018, 0.24), padMat);
+        notePad.position.set(mx, 0.805, 0.02);
+        root.add(notePad);
+        const tumbler = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.028, 0.11, 8), bottleMat);
+        tumbler.position.set(mx + 0.24, 0.85, 0.14);
+        root.add(tumbler);
+      });
+
+      // Sleek Front Team Nameplate recessed below light bar
       const fasciaTex = makeDeskFasciaTexture(THREE, t, abbr, accentStr, brand.bg);
-      const fasciaPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 0.62), new THREE.MeshBasicMaterial({ map: fasciaTex }));
-      fasciaPlane.position.set(0, 0.4, 0.425);
+      const fasciaPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.68, 0.50), new THREE.MeshBasicMaterial({ map: fasciaTex }));
+      fasciaPlane.position.set(0, 0.41, 0.425);
       root.add(fasciaPlane);
 
       const plaqueTex = makeTeamBadgeTexture(THREE, abbr, accentStr, brand.bg);
 
-      // Team Owner NPC #1 (Paddle Holder) + NPC #2 (Franchise Strategist) with varied human styles
+      // Tailored Dark Navy & Charcoal Suited Franchise Representatives
       const skinTones = [0xe8b48a, 0xcf9468, 0xf2c8a2, 0xb87a52, 0xdba074];
-      const hairTones = [0x141b24, 0x261d17, 0x1a1a22, 0x3b2820];
+      const hairTones = [0x14171d, 0x261d17, 0x1a1a20, 0x3b2820];
       const npc1 = build3DNpc(THREE, {
-        suitColor: 0x0e3854,
+        suitColor: idx % 2 === 0 ? 0x182336 : 0x1f2229,
         trimColor: accentHex,
         skinColor: skinTones[idx % skinTones.length],
         hairColor: hairTones[idx % hairTones.length],
@@ -1439,15 +1537,16 @@
         glasses: idx % 3 === 1,
         withChair: true,
         withPaddle: true,
+        paddleHex: idx % 2 === 0 ? 0xffb59f : 0x80d5cb,
         paddleTex: plaqueTex
       });
-      npc1.group.position.set(0.46, 0.46, -0.32);
+      npc1.group.position.set(0.45, 0.46, -0.34);
       npc1.armR.rotation.x = -0.35;
       root.add(npc1.group);
 
       const npc2 = build3DNpc(THREE, {
-        suitColor: 0x0b2c42,
-        trimColor: 0xf8fafc,
+        suitColor: 0x1d232e,
+        trimColor: 0xe6e2df,
         skinColor: skinTones[(idx + 2) % skinTones.length],
         hairColor: hairTones[(idx + 1) % hairTones.length],
         hairStyle: (idx + 1) % 3,
@@ -1456,7 +1555,7 @@
         withChair: true,
         withPaddle: false
       });
-      npc2.group.position.set(-0.44, 0.46, -0.34);
+      npc2.group.position.set(-0.44, 0.46, -0.36);
       root.add(npc2.group);
 
       st.scene.add(root);
@@ -1469,6 +1568,7 @@
         brandHex: accentHex,
         deskMat,
         trimMat,
+        lightBarMat,
         focusRingMat,
         podBeamMat,
         npc1,
@@ -1495,87 +1595,96 @@
     const o = opts || {};
     const mood = o.mood || 'idle';
     const compact = w < 480;
-    const accent = mood === 'sold' ? '#F5C451' : (mood === 'unsold' ? '#EF4444' : (mood === 'enter' ? '#8B5CF6' : '#3B82F6'));
-    ctx.fillStyle = '#050B18';
+    const accent = mood === 'sold' ? '#34D399' : (mood === 'unsold' ? '#F87171' : (mood === 'enter' ? '#80D5CB' : '#FFB59F'));
+    ctx.fillStyle = '#121110';
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle deep navy auditorium blue/purple grid
-    ctx.strokeStyle = 'rgba(59, 130, 246, 0.22)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x < w; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    for (let y = 0; y < h; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    // Subtle charcoal ceiling architectural arcs & warm studio light
+    ctx.strokeStyle = 'rgba(255, 181, 159, 0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(w / 2, -h * 0.2, w * 0.62, h * 0.42, 0, 0, Math.PI); ctx.stroke();
+    ctx.strokeStyle = 'rgba(128, 213, 203, 0.18)';
+    ctx.beginPath(); ctx.ellipse(w / 2, -h * 0.15, w * 0.72, h * 0.48, 0, 0, Math.PI); ctx.stroke();
 
-    // Main LED Screen Backdrop behind Auctioneer
-    const sw = compact ? Math.max(240, w - 24) : Math.min(440, w * 0.68);
-    const sh = compact ? 92 : Math.min(118, h * 0.36);
+    // Giant Concave Matte Charcoal LED Screen behind Podium
+    const sw = compact ? Math.max(240, w - 24) : Math.min(460, w * 0.68);
+    const sh = compact ? 92 : Math.min(122, h * 0.36);
     const sx = (w - sw) / 2;
     const sy = compact ? 38 : 20;
-    ctx.fillStyle = '#0A1633';
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 2;
+    ctx.fillStyle = '#0D0C0B';
+    ctx.strokeStyle = 'rgba(223, 192, 183, 0.22)';
+    ctx.lineWidth = 1.5;
     ctx.fillRect(sx, sy, sw, sh);
     ctx.strokeRect(sx, sy, sw, sh);
-    ctx.fillStyle = '#11224D';
-    ctx.fillRect(sx, sy, sw, 24);
-    ctx.fillStyle = '#F5C451';
+    ctx.fillStyle = 'rgba(26, 24, 23, 0.9)';
+    ctx.fillRect(sx, sy, sw, 22);
+    ctx.fillStyle = accent;
+    ctx.fillRect(sx, sy + 21, sw, 2);
+    ctx.fillStyle = '#FAF7F5';
     ctx.textAlign = 'center';
-    ctx.font = compact ? '800 12px "Outfit", sans-serif' : '800 14px "Outfit", sans-serif';
-    ctx.fillText((o.tournName || 'CRICFORGE AUCTION').toUpperCase(), w / 2, sy + 16);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = compact ? '800 20px "Outfit", sans-serif' : '800 26px "Outfit", sans-serif';
-    ctx.fillText(o.playerName ? String(o.playerName).toUpperCase().slice(0, 22) : 'AUCTION ROOM STANDBY', w / 2, sy + (compact ? 52 : 60));
+    ctx.font = compact ? '600 12px "Public Sans", sans-serif' : '600 14px "Public Sans", sans-serif';
+    ctx.fillText(String(o.tournName || 'CricForge Auction').slice(0, 32), w / 2, sy + 15);
+    ctx.fillStyle = '#FAF7F5';
+    ctx.font = compact ? '700 20px "Outfit", sans-serif' : '700 26px "Outfit", sans-serif';
+    ctx.fillText(o.playerName ? String(o.playerName).slice(0, 22) : 'Auction Room Standby', w / 2, sy + (compact ? 52 : 62));
     if (o.bidStr) {
-      ctx.fillStyle = mood === 'unsold' ? '#EF4444' : (mood === 'sold' ? '#34D399' : '#F5C451');
-      ctx.font = compact ? '800 18px "Outfit", sans-serif' : '800 22px "Outfit", sans-serif';
-      ctx.fillText(`${o.bidStr}${o.leadTeam ? ' · ' + String(o.leadTeam).toUpperCase() : ''}`, w / 2, sy + (compact ? 78 : 94));
+      ctx.fillStyle = accent;
+      ctx.font = compact ? '700 18px "Outfit", sans-serif' : '700 22px "Outfit", sans-serif';
+      ctx.fillText(`${o.bidStr}${o.leadTeam ? ' · ' + String(o.leadTeam) : ''}`, w / 2, sy + (compact ? 78 : 96));
     }
 
-    // Center Podium + Human Auctioneer
-    const px = w / 2, py = sy + sh + (compact ? 30 : 48);
-    ctx.strokeStyle = '#3B82F6';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(px, py + 12, compact ? 54 : 74, 14, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#0F254A';
-    ctx.beginPath(); ctx.roundRect(px - 15, py - 14, 30, 22, 2); ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath(); ctx.moveTo(px - 5, py - 14); ctx.lineTo(px, py - 4); ctx.lineTo(px + 5, py - 14); ctx.closePath(); ctx.fill();
+    // 3-Step Semi-Circular Dais rimmed in warm coral + Sleek Angled Podium + Auctioneer
+    const px = w / 2, py = sy + sh + (compact ? 30 : 46);
+    [76, 60, 44].forEach((rx, si) => {
+      ctx.fillStyle = si === 2 ? '#1E1C1B' : (si === 1 ? '#191716' : '#151413');
+      ctx.strokeStyle = 'rgba(255, 181, 159, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(px, py + 18 - si * 4, compact ? rx * 0.72 : rx, 13 - si * 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    ctx.fillStyle = '#192233';
+    ctx.beginPath(); ctx.roundRect(px - 12, py - 14, 24, 20, 2); ctx.fill();
     ctx.fillStyle = '#E8B88A';
-    ctx.beginPath(); ctx.arc(px, py - 24, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#111827';
-    ctx.beginPath(); ctx.arc(px, py - 27, 9, Math.PI, Math.PI * 2); ctx.fill();
-    ctx.fillRect(px - 4.5, py - 25, 2, 2); ctx.fillRect(px + 2.5, py - 25, 2, 2);
-    ctx.fillStyle = '#09152E'; ctx.strokeStyle = '#D4AF37';
-    ctx.fillRect(px - 26, py - 2, 52, 16); ctx.strokeRect(px - 26, py - 2, 52, 16);
+    ctx.beginPath(); ctx.arc(px, py - 22, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#171615';
+    ctx.beginPath(); ctx.arc(px, py - 25, 8, Math.PI, Math.PI * 2); ctx.fill();
+    // Tapered matte charcoal podium with coral center line
+    ctx.fillStyle = '#1D1B1A'; ctx.strokeStyle = 'rgba(223, 192, 183, 0.35)';
+    ctx.beginPath(); ctx.moveTo(px - 18, py - 2); ctx.lineTo(px + 18, py - 2); ctx.lineTo(px + 14, py + 16); ctx.lineTo(px - 14, py + 16); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFB59F'; ctx.fillRect(px - 1.5, py, 3, 14);
 
-    // Semicircle of Franchise Owner Desks + Raised Paddles
+    // Semicircle of Capsule Franchise Desks with 3-Light Frosted Top Bars & Illuminated Rounded Paddles
     const teams = (o.teams || []).slice(0, 8);
     const cnt = teams.length;
     const skins = ['#E8B48A', '#CF9468', '#F2C8A2', '#B87A52'];
-    const deskW = cnt > 0 ? (compact ? Math.max(38, Math.floor((w - 28) / cnt) - 4) : 64) : 64;
-    const spread = compact ? (w / 2 - deskW / 2 - 10) : Math.min(w * 0.36, 260);
+    const deskW = cnt > 0 ? (compact ? Math.max(40, Math.floor((w - 28) / cnt) - 4) : 68) : 68;
+    const spread = compact ? (w / 2 - deskW / 2 - 10) : Math.min(w * 0.37, 270);
     for (let i = 0; i < cnt; i++) {
       const u = cnt === 1 ? 0 : (i / (cnt - 1)) * 2 - 1;
       const dx = w / 2 + u * spread;
-      const dy = h - 32 + Math.abs(u) * -8;
+      const dy = h - 30 + Math.abs(u) * -8;
       const isLead = o.leadTeamId != null && String(teams[i].id) === String(o.leadTeamId);
-      const brand = TEAM_BRANDS[i % TEAM_BRANDS.length];
-      ctx.fillStyle = isLead ? '#122B56' : '#0A1732';
-      ctx.strokeStyle = isLead ? '#F5C451' : brand.css;
-      ctx.lineWidth = isLead ? 2.5 : 1.5;
-      ctx.fillRect(dx - deskW / 2, dy - 12, deskW, 24);
-      ctx.strokeRect(dx - deskW / 2, dy - 12, deskW, 24);
-      [-8, 8].forEach((ox, oi) => {
-        ctx.fillStyle = '#0F254A';
-        ctx.fillRect(dx + ox - 6, dy - 18, 12, 8);
+      const padColor = i % 2 === 0 ? '#FFB59F' : '#80D5CB';
+      [-10, 10].forEach((ox, oi) => {
+        ctx.fillStyle = '#192233';
+        ctx.fillRect(dx + ox - 6, dy - 18, 12, 9);
         ctx.fillStyle = skins[(i + oi) % skins.length];
-        ctx.beginPath(); ctx.arc(dx + ox, dy - 22, 4.8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#111827';
-        ctx.beginPath(); ctx.arc(dx + ox, dy - 24, 4.8, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(dx + ox, dy - 22, 4.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#171615';
+        ctx.beginPath(); ctx.arc(dx + ox, dy - 24, 4.6, Math.PI, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = isLead ? '#23201E' : '#181716';
+      ctx.strokeStyle = isLead ? padColor : 'rgba(223, 192, 183, 0.25)';
+      ctx.lineWidth = isLead ? 2 : 1.2;
+      ctx.beginPath(); ctx.roundRect(dx - deskW / 2, dy - 11, deskW, 20, 8); ctx.fill(); ctx.stroke();
+      // Frosted 3-light panel strip
+      [-14, 0, 14].forEach(lx => {
+        ctx.fillStyle = isLead ? '#FFF4E6' : 'rgba(255, 224, 194, 0.65)';
+        ctx.fillRect(dx + lx - 4, dy - 13, 8, 3);
       });
       if (isLead) {
-        ctx.fillStyle = mood === 'sold' ? '#34D399' : '#F5C451';
-        ctx.fillRect(dx + deskW / 2 - 16, dy - 42, 16, 17);
-        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.4; ctx.strokeRect(dx + deskW / 2 - 16, dy - 42, 16, 17);
+        ctx.fillStyle = padColor;
+        ctx.beginPath(); ctx.roundRect(dx + deskW / 2 - 14, dy - 42, 12, 19, 5); ctx.fill();
       }
     }
     ctx.restore();
@@ -1668,12 +1777,12 @@
     }
     if (st.dirLight) {
       st.dirLight.color.lerp(new global.THREE.Color(cfg.key), cLerp);
-      st.dirLight.intensity += (Math.min(1.85, cfg.keyInt * 0.72) - st.dirLight.intensity) * cLerp;
+      st.dirLight.intensity += (Math.min(1.22, cfg.keyInt * 0.48) - st.dirLight.intensity) * cLerp;
     }
     if (st.hemiLight) {
       st.hemiLight.color.lerp(new global.THREE.Color(cfg.left), cLerp);
       st.hemiLight.groundColor.lerp(new global.THREE.Color(cfg.bg), cLerp);
-      st.hemiLight.intensity += (Math.min(1.45, cfg.sideInt * 0.52) - st.hemiLight.intensity) * cLerp;
+      st.hemiLight.intensity += (Math.min(0.68, cfg.sideInt * 0.28) - st.hemiLight.intensity) * cLerp;
     }
     if (st.screenBorderMat) {
       st.screenBorderMat.color.lerp(new global.THREE.Color(cfg.screenBorder), cLerp);
@@ -1693,7 +1802,17 @@
     }
     if (st.beamRightMat) {
       st.beamRightMat.color.lerp(new global.THREE.Color(cfg.right), cLerp);
-      st.beamRightMat.opacity += (cfg.beamOp - st.beamRightMat.opacity) * cLerp;
+      st.beamRightMat.opacity += (cfg.beamOp * 0.9 - st.beamRightMat.opacity) * cLerp;
+    }
+    if (st.studioRayMat) {
+      const targetRayOp = mood === 'sold' ? 0.095 : (mood === 'bid' ? 0.075 : (mood === 'unsold' ? 0.04 : 0.065));
+      st.studioRayMat.opacity += (targetRayOp - st.studioRayMat.opacity) * cLerp;
+      st.studioRayMat.color.lerp(new global.THREE.Color(mood === 'sold' ? 0xfff3c4 : (mood === 'unsold' ? 0xfca5a5 : 0xfff3e6)), cLerp);
+    }
+    if (st.stagePoolMat) {
+      st.stagePoolMat.color.lerp(new global.THREE.Color(cfg.rim), cLerp);
+      const targetStageOp = mood === 'sold' ? 0.36 : (mood === 'unsold' ? 0.18 : 0.28);
+      st.stagePoolMat.opacity += (targetStageOp - st.stagePoolMat.opacity) * cLerp;
     }
 
     // Beam & Baked Floor Spot Decal lock smoothly onto leading desk or stage
@@ -1713,7 +1832,7 @@
     if (st.spotDecal && st.spotDecalMat) {
       st.spotDecal.position.set(st.beamTargetX, 0.025, st.beamTargetZ);
       st.spotDecalMat.color.lerp(new global.THREE.Color(cfg.floor), cLerp);
-      const spotOp = mood === 'unsold' ? 0.34 : (mood === 'sold' ? 0.62 : (mood === 'bid' ? 0.48 : 0.38));
+      const spotOp = mood === 'unsold' ? 0.24 : (mood === 'sold' ? 0.42 : (mood === 'bid' ? 0.34 : 0.26));
       st.spotDecalMat.opacity += (spotOp - st.spotDecalMat.opacity) * cLerp;
     }
 
@@ -1779,45 +1898,46 @@
       auc.headPivot.rotation.y = activePod ? Math.atan2(activePod.x, 4.5) * 0.7 : (immediate ? 0 : Math.sin(t * 0.8) * 0.35);
     }
 
-    // Kinetic Overhead Ceiling Light Halos
-    if (st.haloRing1) st.haloRing1.rotation.z = t * (mood === 'sold' ? 0.55 : 0.14);
-    if (st.haloRing2) st.haloRing2.rotation.z = -t * (mood === 'sold' ? 0.42 : 0.1);
+    // Overhead Architectural Ceiling Ring Subtle Breath
+    if (st.haloRing1) st.haloRing1.rotation.z = Math.sin(t * 0.25) * 0.04;
+    if (st.haloRing2) st.haloRing2.rotation.z = -Math.sin(t * 0.2) * 0.03;
 
-    // Animate Team Owner NPCs + Physical Overhead Paddle Raise + Whole-Table Illumination
+    // Animate Team Owner NPCs + Physical Overhead Paddle Raise + Light-Bar Illumination
     const paddleEase = immediate ? 1 : 0.18;
     st.pods.forEach(pod => {
       const isLead = !!(activePod && String(pod.id) === String(activePod.id) && (mood === 'bid' || mood === 'sold'));
       const targetRaise = isLead ? 1 : 0;
       pod.raiseLerp += (targetRaise - pod.raiseLerp) * paddleEase;
-      // Rotate from -0.35 (resting forward over desktop) straight skyward (-2.73 rad) high over owner's head!
       const wave = (isLead && !immediate && pod.raiseLerp > 0.7) ? Math.sin(t * 7.5) * 0.08 : 0;
       pod.npc1.armR.rotation.x = -0.35 - pod.raiseLerp * 2.38 + wave;
       if (pod.npc1.elbowR) pod.npc1.elbowR.rotation.x = -0.35 + pod.raiseLerp * 0.25;
-      pod.npc1.group.position.y = 0.46 + (mood === 'sold' && isLead && !immediate ? Math.abs(Math.sin(t * 7)) * 0.14 : 0);
-      pod.npc1.headPivot.rotation.y = immediate ? 0 : Math.sin(t * 0.9 + pod.phase) * 0.16;
-      pod.npc2.headPivot.rotation.y = immediate ? 0 : Math.cos(t * 0.8 + pod.phase) * 0.14;
-      const hiHex = mood === 'sold' ? 0xf5c451 : (pod.brandHex || 0x3b82f6);
+      pod.npc1.group.position.y = 0.46 + (mood === 'sold' && isLead && !immediate ? Math.abs(Math.sin(t * 7)) * 0.12 : 0);
+      pod.npc1.headPivot.rotation.y = immediate ? 0 : Math.sin(t * 0.9 + pod.phase) * 0.14;
+      pod.npc2.headPivot.rotation.y = immediate ? 0 : Math.cos(t * 0.8 + pod.phase) * 0.12;
+      const hiHex = mood === 'sold' ? 0xfbbf24 : (pod.brandHex || 0xffb59f);
       if (pod.deskMat) {
         if (isLead) pod.deskMat.emissive.setHex(hiHex);
-        const targetDeskEm = isLead ? (immediate ? 0.55 : 0.48 + Math.sin(t * 7) * 0.12) : 0;
+        const targetDeskEm = isLead ? (immediate ? 0.52 : 0.46 + Math.sin(t * 7) * 0.1) : 0;
         pod.deskMat.emissiveIntensity += (targetDeskEm - pod.deskMat.emissiveIntensity) * paddleEase;
       }
+      if (pod.lightBarMat) {
+        pod.lightBarMat.emissive.setHex(isLead ? hiHex : 0xffcba8);
+        pod.lightBarMat.emissiveIntensity = isLead ? (immediate ? 1.8 : 1.65 + Math.sin(t * 8) * 0.35) : 0.85;
+      }
       if (isLead) pod.trimMat.emissive.setHex(hiHex);
-      pod.trimMat.emissiveIntensity = isLead ? (immediate ? 1.55 : 1.45 + Math.sin(t * 8) * 0.3) : 0.38;
+      pod.trimMat.emissiveIntensity = isLead ? (immediate ? 1.35 : 1.25 + Math.sin(t * 8) * 0.25) : 0.48;
       if (pod.focusRingMat) {
-        pod.focusRingMat.color.setHex(0xf5c451);
-        const targetRingOp = isLead ? (immediate ? 0.88 : 0.72 + Math.sin(t * 8) * 0.2) : 0;
+        pod.focusRingMat.color.setHex(hiHex);
+        const targetRingOp = isLead ? (immediate ? 0.82 : 0.68 + Math.sin(t * 8) * 0.18) : 0;
         pod.focusRingMat.opacity += (targetRingOp - pod.focusRingMat.opacity) * paddleEase;
       }
       if (pod.podBeamMat) {
         pod.podBeamMat.color.setHex(hiHex);
-        const targetBeamOp = isLead ? 0.30 : 0;
+        const targetBeamOp = isLead ? 0.22 : 0;
         pod.podBeamMat.opacity += (targetBeamOp - pod.podBeamMat.opacity) * paddleEase;
       }
       if (pod.npc1.paddleHaloMat) {
-        pod.npc1.paddleHaloMat.color.setHex(0xf5c451);
-        pod.npc1.paddleHaloMat.emissive.setHex(0xf5c451);
-        pod.npc1.paddleHaloMat.emissiveIntensity = isLead ? (immediate ? 1.65 : 1.55 + Math.sin(t * 8) * 0.35) : 0.32;
+        pod.npc1.paddleHaloMat.emissiveIntensity = isLead ? (immediate ? 1.5 : 1.35 + Math.sin(t * 8) * 0.3) : 0.32;
       }
     });
 
@@ -1879,126 +1999,167 @@
       if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x050b18);
-      scene.fog = new THREE.FogExp2(0x050b18, 0.015);
+      scene.background = new THREE.Color(0x121110);
+      scene.fog = new THREE.FogExp2(0x121110, 0.012);
 
       const camera = new THREE.PerspectiveCamera(56, Math.max(1, (rect.width || 800) / (rect.height || 360)), 0.1, 110);
       camera.position.set(0, 4.15, 15.2);
       camera.lookAt(0, 2.75, -3.2);
 
-      // Lightweight Two-Light Rig in Deep Navy + Electric Blue
-      const hemiLight = new THREE.HemisphereLight(0x3b82f6, 0x050b18, 1.0);
+      // Warm Studio Key + Charcoal Ambient Fill (matches luxury hall lighting)
+      const hemiLight = new THREE.HemisphereLight(0xffe4d0, 0x141312, 1.05);
       scene.add(hemiLight);
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+      const dirLight = new THREE.DirectionalLight(0xfff4ea, 1.25);
       dirLight.position.set(3, 14, 7);
       scene.add(dirLight);
 
-      // Moving Floor Spotlight Decal tracking active bid / showcase
-      const spotDecalMat = new THREE.MeshBasicMaterial({
-        map: makeSpotPoolTexture(THREE),
-        color: 0x6366f1,
+      // Dedicated Stage Podium Halo Pool + Moving Bidder Floor Spot Pool
+      const spotTex = makeSpotPoolTexture(THREE);
+      const stagePoolMat = new THREE.MeshBasicMaterial({
+        map: spotTex,
+        color: 0xffb59f,
         transparent: true,
-        opacity: 0.45,
+        opacity: 0.28,
         blending: THREE.AdditiveBlending,
         depthWrite: false
       });
-      const spotDecal = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 5.6), spotDecalMat);
+      const stagePool = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 5.4), stagePoolMat);
+      stagePool.rotation.x = -Math.PI / 2;
+      stagePool.position.set(0, 0.022, -1.9);
+      scene.add(stagePool);
+
+      const spotDecalMat = new THREE.MeshBasicMaterial({
+        map: spotTex,
+        color: 0xffb59f,
+        transparent: true,
+        opacity: 0.34,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const spotDecal = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), spotDecalMat);
       spotDecal.rotation.x = -Math.PI / 2;
       spotDecal.position.set(0, 0.025, -1.6);
       scene.add(spotDecal);
 
-      // Overhead Moving Spotlight Cones (Electric Blue & Velvet Purple)
-      const coneGeo = new THREE.ConeGeometry(2.3, 14.5, 16, 1, true);
-      coneGeo.translate(0, -7.25, 0);
+      // Overhead Rigging Truss + Reactive Dual Sweeping Spotlights & Ceiling Truss Downlights (clear of LED screen!)
+      const coneGeo = new THREE.ConeGeometry(1.75, 14.2, 16, 1, true);
+      coneGeo.translate(0, -7.1, 0);
       coneGeo.rotateX(Math.PI / 2);
-      const beamLeftMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-      const beamRightMat = new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.20, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      const beamLeftMat = new THREE.MeshBasicMaterial({ color: 0xffb59f, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      const beamRightMat = new THREE.MeshBasicMaterial({ color: 0x80d5cb, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
       const beamGroupL = new THREE.Group();
-      beamGroupL.position.set(-6.4, 7.4, -1.4);
+      beamGroupL.position.set(-6.4, 8.2, 0.2);
       beamGroupL.add(new THREE.Mesh(coneGeo, beamLeftMat));
       scene.add(beamGroupL);
 
       const beamGroupR = new THREE.Group();
-      beamGroupR.position.set(6.4, 7.4, -1.4);
+      beamGroupR.position.set(6.4, 8.2, 0.2);
       beamGroupR.add(new THREE.Mesh(coneGeo, beamRightMat));
       scene.add(beamGroupR);
 
-      // ── Enclosed Deep Navy Architectural Auditorium Hall ──
+      // Overhead Truss Spotlight Cans & Short Upper Haze Rays (kept above LED screen so player portrait stays crystal clear)
+      const trussMat = new THREE.MeshLambertMaterial({ color: 0x1c1a19 });
+      const trussBar = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.34, 0.42), trussMat);
+      trussBar.position.set(0, 8.5, -2.0);
+      scene.add(trussBar);
+      const studioRayMat = new THREE.MeshBasicMaterial({ color: 0xfff3e6, transparent: true, opacity: 0.065, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      const canGeo = new THREE.CylinderGeometry(0.16, 0.22, 0.36, 10);
+      const lensMat = new THREE.MeshBasicMaterial({ color: 0xfff8eb });
+      const upperRayGeo = new THREE.CylinderGeometry(0.16, 0.72, 2.3, 14, 1, true);
+      [-3.8, -1.9, 0, 1.9, 3.8].forEach(lx => {
+        const can = new THREE.Mesh(canGeo, trussMat);
+        can.position.set(lx, 8.18, -1.9);
+        can.rotation.x = 0.18;
+        scene.add(can);
+        const lens = new THREE.Mesh(new THREE.CircleGeometry(0.18, 10), lensMat);
+        lens.position.set(lx, 7.99, -1.86);
+        lens.rotation.x = Math.PI / 2 + 0.18;
+        scene.add(lens);
+        const ray = new THREE.Mesh(upperRayGeo, studioRayMat);
+        ray.position.set(lx * 0.85, 6.85, -1.65);
+        ray.rotation.z = lx * 0.03;
+        scene.add(ray);
+      });
+
+      // ── Enclosed Warm Charcoal Architectural Auditorium Hall ──
       const floorTex = makeArenaFloorTexture(THREE);
       const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(58, 58),
+        new THREE.PlaneGeometry(60, 60),
         new THREE.MeshLambertMaterial({ map: floorTex })
       );
       floor.rotation.x = -Math.PI / 2;
       floor.position.y = 0;
       scene.add(floor);
 
-      // Left & Right Deep Navy Auditorium Walls + Mezzanine Boxes
-      const wallMat = new THREE.MeshLambertMaterial({ color: 0x071024 });
-      const blueLedMat = new THREE.MeshLambertMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.65 });
-      const purpleLedMat = new THREE.MeshLambertMaterial({ color: 0x8b5cf6, emissive: 0x8b5cf6, emissiveIntensity: 0.6 });
-      const goldRibbonMat = new THREE.MeshLambertMaterial({ color: 0xd4af37, emissive: 0xd4af37, emissiveIntensity: 0.55 });
-      [-15.2, 15.2].forEach(wx => {
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 11.5, 36), wallMat);
-        wall.position.set(wx, 5.75, 1);
+      // Layered Curved Architectural Side Walls + Horizontal Coral/Teal Cove LED Strips + Upper Balcony
+      const wallMat = new THREE.MeshLambertMaterial({ color: 0x100f0f });
+      const soffitMat = new THREE.MeshLambertMaterial({ color: 0x151413 });
+      const darkBeamMat = new THREE.MeshLambertMaterial({ color: 0x0d0c0c });
+      const coralLedMat = new THREE.MeshLambertMaterial({ color: 0xffb59f, emissive: 0xffb59f, emissiveIntensity: 0.85 });
+      const tealLedMat = new THREE.MeshLambertMaterial({ color: 0x80d5cb, emissive: 0x80d5cb, emissiveIntensity: 0.78 });
+      const stageDeckMat = new THREE.MeshLambertMaterial({ color: 0x131211 });
+      const podiumRingMat = new THREE.MeshLambertMaterial({ color: 0xffb59f, emissive: 0xffb59f, emissiveIntensity: 0.85, side: THREE.DoubleSide });
+
+      [-15.4, 15.4].forEach(wx => {
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 12, 36), wallMat);
+        wall.position.set(wx, 6, 1);
         scene.add(wall);
-        const mezz = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 34), wallMat);
-        mezz.position.set(wx > 0 ? wx - 1.3 : wx + 1.3, 4.4, 1);
+        // Upper balcony & lower VIP spectator seating tier
+        const mezz = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.42, 32), soffitMat);
+        mezz.position.set(wx > 0 ? wx - 1.6 : wx + 1.6, 4.35, 1.5);
         scene.add(mezz);
-        const mezzEdge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 34), goldRibbonMat);
-        mezzEdge.position.set(wx > 0 ? wx - 2.55 : wx + 2.55, 4.55, 1);
-        scene.add(mezzEdge);
-        let pi = 0;
-        for (let wz = -9; wz <= 12; wz += 4.2) {
-          const pilaster = new THREE.Mesh(new THREE.BoxGeometry(0.18, 9.6, 0.24), (pi % 2 === 0 ? blueLedMat : purpleLedMat));
-          pilaster.position.set(wx > 0 ? wx - 0.3 : wx + 0.3, 4.8, wz);
-          scene.add(pilaster);
-          pi++;
-        }
+        const mezzFront = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.96, 32), wallMat);
+        mezzFront.position.set(wx > 0 ? wx - 3.1 : wx + 3.1, 4.92, 1.5);
+        scene.add(mezzFront);
+        const vipTier = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.05, 13.5), soffitMat);
+        vipTier.position.set(wx > 0 ? wx - 4.4 : wx + 4.4, 0.52, 1.8);
+        scene.add(vipTier);
+        // Horizontal architectural wall LED cove ribs (coral & teal matching reference wall)
+        [2.4, 6.6, 8.2].forEach((hy, hi) => {
+          const rib = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 34), soffitMat);
+          rib.position.set(wx > 0 ? wx - 0.35 : wx + 0.35, hy, 1);
+          scene.add(rib);
+          const cove = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.055, 34), hi % 2 === 0 ? coralLedMat : tealLedMat);
+          cove.position.set(wx > 0 ? wx - 0.56 : wx + 0.56, hy - 0.06, 1);
+          scene.add(cove);
+        });
       });
 
-      // Architectural Auditorium Overhead Ceiling Truss Deck + Acoustic Roof Beams
-      const darkBeamMat = new THREE.MeshLambertMaterial({ color: 0x050b18 });
-      for (let bz = -7; bz <= 10; bz += 3.4) {
-        const roofBeam = new THREE.Mesh(new THREE.BoxGeometry(31, 0.35, 0.45), darkBeamMat);
-        roofBeam.position.set(0, 10.6, bz);
-        scene.add(roofBeam);
-      }
-
-      // Twin Suspended Concentric Gold & Blue Halo Rings Above Center Stage
+      // Architectural Curved Layered Ceiling Bands with Coral & Teal Edge Illumination (from podium photo!)
+      const archMat = new THREE.MeshLambertMaterial({ color: 0xffb59f, emissive: 0x80d5cb, emissiveIntensity: 0.45 });
       const haloRing1 = new THREE.Mesh(
-        new THREE.TorusGeometry(4.4, 0.14, 8, 40),
-        new THREE.MeshLambertMaterial({ color: 0xf5c451, emissive: 0xf5c451, emissiveIntensity: 0.65 })
+        new THREE.TorusGeometry(9.6, 0.055, 8, 56, Math.PI),
+        coralLedMat
       );
-      haloRing1.rotation.x = Math.PI / 2 - 0.16;
-      haloRing1.position.set(0, 8.5, -1.6);
+      haloRing1.rotation.x = Math.PI / 2 - 0.18;
+      haloRing1.position.set(0, 9.25, 1.2);
       scene.add(haloRing1);
 
       const haloRing2 = new THREE.Mesh(
-        new THREE.TorusGeometry(3.2, 0.11, 8, 36),
-        new THREE.MeshLambertMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.72 })
+        new THREE.TorusGeometry(12.2, 0.055, 8, 56, Math.PI),
+        tealLedMat
       );
-      haloRing2.rotation.x = Math.PI / 2 + 0.12;
-      haloRing2.position.set(0, 8.9, -1.6);
+      haloRing2.rotation.x = Math.PI / 2 - 0.18;
+      haloRing2.position.set(0, 9.55, 2.2);
       scene.add(haloRing2);
 
-      // Illuminated Central Navy Runway Carpet + Blue & Gold Trim
-      const runway = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.025, 15.5), new THREE.MeshLambertMaterial({ color: 0x0a1632 }));
-      runway.position.set(0, 0.015, 6.0); scene.add(runway);
-      const railGlowMat = new THREE.MeshLambertMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.65 });
-      const railMetalMat = new THREE.MeshLambertMaterial({ color: 0xd4af37 });
-      [-1.65, 1.65].forEach(rx => {
-        const edge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.035, 15.5), railGlowMat);
-        edge.position.set(rx, 0.025, 6.0); scene.add(edge);
-        const handRail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 9.0), railMetalMat);
-        handRail.position.set(rx * 1.45, 0.72, 6.8); scene.add(handRail);
-        for (let pz = 2.6; pz <= 11.0; pz += 2.8) {
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.74, 6), darkBeamMat);
-          post.position.set(rx * 1.45, 0.37, pz); scene.add(post);
+      // Sweeping dark ceiling soffit arches
+      [9.6, 12.2, 14.4].forEach((sr, si) => {
+        const archBand = new THREE.Mesh(new THREE.TorusGeometry(sr, 0.38, 6, 44, Math.PI), soffitMat);
+        archBand.scale.set(1.16, 0.36, 1);
+        archBand.rotation.x = Math.PI / 2 - 0.18;
+        archBand.position.set(0, 9.45 + si * 0.22, 1.1 + si * 1.1);
+        scene.add(archBand);
+        if (si === 2) {
+          const outerStrip = new THREE.Mesh(new THREE.TorusGeometry(sr - 0.12, 0.045, 6, 48, Math.PI), coralLedMat);
+          outerStrip.scale.set(1.16, 0.36, 1);
+          outerStrip.rotation.x = Math.PI / 2 - 0.18;
+          outerStrip.position.set(0, 9.26 + si * 0.22, 1.1 + si * 1.1);
+          scene.add(outerStrip);
         }
       });
 
-      // Instanced Human Audience in Balconies & Side Wings (96 suited spectators with human heads & hair)
+      // Instanced Suited Human Audience in Balconies & Side Wings
       const crowdCount = 96;
       const crowdGeo = new THREE.CylinderGeometry(0.18, 0.15, 0.44, 8);
       const crowdMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
@@ -2009,34 +2170,31 @@
       const crowdHairMesh = new THREE.InstancedMesh(hairGeo, new THREE.MeshLambertMaterial({ color: 0xffffff }), crowdCount);
       const crowdDummy = new THREE.Object3D();
       const crowdMeta = [];
-      const suitPalette = [0x1e3a8a, 0x334155, 0x4c1d95, 0x0f172a, 0x1d4ed8, 0x64748b];
+      const suitPalette = [0x171b24, 0x20232b, 0x121720, 0x252221, 0x1a1f29, 0x2a2827];
       const skinPalette = [0xe8b48a, 0xcf9468, 0xf2c8a2, 0xb87a52, 0x9c6443];
-      const hairPalette = [0x111827, 0x261d17, 0x1f2937, 0x4b5563];
+      const hairPalette = [0x141518, 0x261d17, 0x1f2228, 0x3a3430];
       const cTmp = new THREE.Color();
       for (let i = 0; i < crowdCount; i++) {
         const zone = i % 3;
         let cx = 0, cy = 4.9, cz = 0;
         if (zone === 0) {
-          // Left mezzanine gallery visible along the hall flank
           const r = Math.floor(i / 3) % 16;
           const row = Math.floor(i / 48);
           cx = -13.1 - row * 0.9;
-          cy = 4.88 + row * 0.55;
-          cz = -6.5 + r * 1.1;
+          cy = 4.85 + row * 0.48;
+          cz = -6.0 + r * 1.1;
         } else if (zone === 1) {
-          // Right mezzanine gallery visible along the hall flank
           const r = Math.floor(i / 3) % 16;
           const row = Math.floor(i / 48);
           cx = 13.1 + row * 0.9;
-          cy = 4.88 + row * 0.55;
-          cz = -6.5 + r * 1.1;
+          cy = 4.85 + row * 0.48;
+          cz = -6.0 + r * 1.1;
         } else {
-          // Side lower VIP gallery flanking the stage wings
           const lr = i % 2 === 0 ? -1 : 1;
           const col = (Math.floor(i / 6)) % 8;
-          cx = lr * (9.2 + (i % 4) * 0.75);
-          cy = 0.75 + (i % 3) * 0.45;
-          cz = -3.6 + col * 1.25;
+          cx = lr * (10.1 + (i % 4) * 0.65);
+          cy = 1.05 + (i % 2) * 0.25;
+          cz = -3.0 + col * 1.25;
         }
         const ry = Math.atan2(-cx, -2.0 - cz);
         crowdDummy.position.set(cx, cy, cz);
@@ -2075,105 +2233,89 @@
       scene.add(crowdHeadMesh);
       scene.add(crowdHairMesh);
 
-      // Angular Deep Navy Illuminated Stage with Blue, Purple & Gold LED Step Rim
-      const stepMat = new THREE.MeshLambertMaterial({ color: 0x071128 });
-      const podiumRingMat = new THREE.MeshLambertMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.65, side: THREE.DoubleSide });
-      const purpleLipMat = new THREE.MeshLambertMaterial({ color: 0x8b5cf6, emissive: 0x8b5cf6, emissiveIntensity: 0.55, side: THREE.DoubleSide });
-      const goldLipMat = new THREE.MeshLambertMaterial({ color: 0xf5c451, emissive: 0xf5c451, emissiveIntensity: 0.68, side: THREE.DoubleSide });
+      // ── Sweeping Matte Stage Deck + 3-Step Semi-Circular Coral-Lit Dais (from podium photo!) ──
+      const mainStageDeck = new THREE.Mesh(new THREE.BoxGeometry(16.2, 0.46, 5.0), stageDeckMat);
+      mainStageDeck.position.set(0, 0.23, -4.4);
+      scene.add(mainStageDeck);
+      const deckFrontEdge = new THREE.Mesh(new THREE.BoxGeometry(16.24, 0.045, 0.08), podiumRingMat);
+      deckFrontEdge.position.set(0, 0.46, -1.9);
+      scene.add(deckFrontEdge);
+
       [
-        { d: 8.6, h: 0.24, y: 0.12, z: -2.6 },
-        { d: 7.2, h: 0.24, y: 0.36, z: -2.75 },
-        { d: 5.8, h: 0.24, y: 0.60, z: -2.9 },
-        { d: 4.5, h: 0.26, y: 0.85, z: -3.05 }
-      ].forEach((t, ti) => {
-        const blk = new THREE.Mesh(new THREE.CylinderGeometry(t.d, t.d + 0.22, t.h, 4), stepMat);
-        blk.rotation.y = Math.PI / 4;
-        blk.scale.set(1.25, 1, 0.9);
-        blk.position.set(0, t.y, t.z);
-        scene.add(blk);
-        const strip = new THREE.Mesh(
-          new THREE.CylinderGeometry(t.d + 0.04, t.d + 0.04, 0.055, 4, 1, true),
-          ti === 3 ? goldLipMat : (ti % 2 === 0 ? podiumRingMat : purpleLipMat)
+        { r: 5.15, h: 0.18, y: 0.09, z: -2.2 },
+        { r: 4.42, h: 0.18, y: 0.27, z: -2.32 },
+        { r: 3.68, h: 0.22, y: 0.47, z: -2.44 }
+      ].forEach(s => {
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(s.r, s.r + 0.06, s.h, 48), stageDeckMat);
+        cyl.scale.set(1.12, 1, 0.72);
+        cyl.position.set(0, s.y, s.z);
+        scene.add(cyl);
+        const rim = new THREE.Mesh(
+          new THREE.CylinderGeometry(s.r + 0.025, s.r + 0.025, 0.042, 48, 1, true),
+          podiumRingMat
         );
-        strip.rotation.y = Math.PI / 4;
-        strip.scale.set(1.25, 1, 0.9);
-        strip.position.set(0, t.y + t.h * 0.45, t.z);
-        scene.add(strip);
+        rim.scale.set(1.12, 1, 0.72);
+        rim.position.set(0, s.y + s.h * 0.46, s.z);
+        scene.add(rim);
       });
 
-      // Elevated Central Stage Auctioneer Console Desk
-      const aucDesk = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.74, 0.84), new THREE.MeshLambertMaterial({ color: 0x0a1936 }));
-      aucDesk.position.set(0, 1.35, -1.9); scene.add(aucDesk);
-      const aucTrim = new THREE.Mesh(new THREE.BoxGeometry(2.88, 0.09, 0.88), goldRibbonMat);
-      aucTrim.position.set(0, 1.7, -1.9); scene.add(aucTrim);
-      const aucBaseTrim = new THREE.Mesh(new THREE.BoxGeometry(2.88, 0.08, 0.88), purpleLipMat);
-      aucBaseTrim.position.set(0, 1.02, -1.9); scene.add(aucBaseTrim);
+      // Sleek Angled Architectural Pedestal Podium (Center Stage Focal Point!)
+      const podiumBase = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.09, 0.76), stageDeckMat);
+      podiumBase.position.set(0, 0.625, -1.45);
+      scene.add(podiumBase);
+      const podiumColumn = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.06, 0.48), new THREE.MeshLambertMaterial({ color: 0x201e1d }));
+      podiumColumn.position.set(0, 1.18, -1.46);
+      podiumColumn.rotation.x = -0.09;
+      scene.add(podiumColumn);
+      // Signature glowing coral accent stripe up center-front of podium
+      const podiumStripe = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.0, 0.03), podiumRingMat);
+      podiumStripe.position.set(0, 1.18, -1.21);
+      podiumStripe.rotation.x = -0.09;
+      scene.add(podiumStripe);
+      const podiumCap = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.075, 0.62), new THREE.MeshLambertMaterial({ color: 0x292624 }));
+      podiumCap.position.set(0, 1.72, -1.42);
+      podiumCap.rotation.x = 0.14;
+      scene.add(podiumCap);
+      // Twin delicate gooseneck microphones rising from podium top + gavel block
+      const micMetalMat = new THREE.MeshLambertMaterial({ color: 0xb0aba7 });
+      [-0.22, 0.22].forEach(mx => {
+        const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.34, 6), micMetalMat);
+        mic.position.set(mx, 1.88, -1.48);
+        mic.rotation.x = -0.45;
+        scene.add(mic);
+      });
+      const gavelBlock = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.05, 12), new THREE.MeshLambertMaterial({ color: 0x8a5228 }));
+      gavelBlock.position.set(0.28, 1.77, -1.32);
+      scene.add(gavelBlock);
 
-      // Flanking Stage Lecterns Staffed with Live Human Bid Spotters & Tally Clerks
       const stageClerks = [];
-      [-2.35, 2.35].forEach((sx, si) => {
-        const sideLectern = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.74, 0.6), stepMat);
-        sideLectern.position.set(sx, 1.35, -2.15); scene.add(sideLectern);
-        const sTrim = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.06, 0.62), podiumRingMat);
-        sTrim.position.set(sx, 1.7, -2.15); scene.add(sTrim);
-        const clerk = build3DNpc(THREE, {
-          suitColor: 0x0f172a,
-          trimColor: si === 0 ? 0x3b82f6 : 0xf5c451,
-          skinColor: si === 0 ? 0xd89f72 : 0xf2c8a2,
-          hairColor: 0x1a1e28,
-          hairStyle: si + 1,
-          glasses: si === 1
-        });
-        clerk.group.position.set(sx, 1.44, -2.6);
-        clerk.group.scale.setScalar(1.36);
-        scene.add(clerk.group);
-        stageClerks.push(clerk);
-      });
 
-      // Auctioneer Wooden Gavel Sound-Block & Table Mic on Center Podium
-      const gavelBlock = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.06, 12), new THREE.MeshLambertMaterial({ color: 0xb45309 }));
-      gavelBlock.position.set(0.38, 1.77, -1.72); scene.add(gavelBlock);
-
-      // Towering Vertical Illuminated Pylon Towers Flanking Curved Stage LED Wall
-      [-7.75, 7.75].forEach(px => {
-        const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.68, 8.6, 0.68), darkBeamMat);
-        pylon.position.set(px, 4.3, -4.55); scene.add(pylon);
-        const pyTrim = new THREE.Mesh(new THREE.BoxGeometry(0.14, 8.4, 0.74), goldRibbonMat);
-        pyTrim.position.set(px, 4.3, -4.55); scene.add(pyTrim);
-      });
-
-      // Articulated Human Auctioneer Behind Console (Deep Navy Tux + Gold Tie + Real Face)
+      // Articulated Human Auctioneer Standing Behind Sleek Pedestal Podium
       const auctioneer = build3DNpc(THREE, {
-        suitColor: 0x0f172a,
-        trimColor: 0xf5c451,
+        suitColor: 0x161d2b,
+        trimColor: 0xffb59f,
         skinColor: 0xebb888,
-        hairColor: 0x161d26,
+        hairColor: 0x16191f,
         hairStyle: 1,
         facialHair: true,
         glasses: false,
         withGavel: true
       });
-      auctioneer.group.position.set(0, 1.48, -2.52);
-      auctioneer.group.scale.setScalar(1.56);
+      auctioneer.group.position.set(0, 1.18, -2.02);
+      auctioneer.group.scale.setScalar(1.48);
       scene.add(auctioneer.group);
 
-      // Cathedral Portal Stage Rib Arch Framing Main Jumbotron (Blue & Purple LED)
-      const archMat = new THREE.MeshLambertMaterial({ color: 0x8b5cf6, emissive: 0x3b82f6, emissiveIntensity: 0.55 });
-      [
-        { r: 9.8, z: -5.8, y: 1.5 },
-        { r: 11.2, z: -1.2, y: 1.5 }
-      ].forEach(rb => {
-        const rib = new THREE.Mesh(new THREE.TorusGeometry(rb.r, 0.14, 8, 42, Math.PI), archMat);
-        rib.position.set(0, rb.y, rb.z);
-        scene.add(rib);
-      });
-
-      // Curved Center LED Jumbotron Screen + Metallic Gold Bezel
+      // Giant Concave Matte Charcoal LED Cinema Screen (razor sharp texture filtering, zero light glare)
       const screenCanvas = document.createElement('canvas');
       screenCanvas.width = 1280; screenCanvas.height = 540;
       const screenCtx = screenCanvas.getContext('2d');
       const screenTex = new THREE.CanvasTexture(screenCanvas);
-      const screenBorderMat = new THREE.MeshLambertMaterial({ color: 0xd4af37, emissive: 0x3b82f6, emissiveIntensity: 0.48 });
+      screenTex.minFilter = THREE.LinearFilter;
+      screenTex.magFilter = THREE.LinearFilter;
+      if (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
+        screenTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 1);
+      }
+      const screenBorderMat = new THREE.MeshLambertMaterial({ color: 0x2a2624, emissive: 0xffb59f, emissiveIntensity: 0.28 });
 
       const bendConcave = (geo, halfW, depth) => {
         const pos = geo.attributes.position;
@@ -2184,31 +2326,18 @@
         geo.computeVertexNormals();
         return geo;
       };
-      const frameGeo = bendConcave(new THREE.PlaneGeometry(14.8, 6.45, 24, 1), 7.4, 1.68);
+      const frameGeo = bendConcave(new THREE.PlaneGeometry(15.3, 6.45, 24, 1), 7.65, 1.65);
       const screenFrame = new THREE.Mesh(frameGeo, screenBorderMat);
-      screenFrame.position.set(0, 5.2, -6.25);
+      screenFrame.position.set(0, 4.45, -6.15);
       scene.add(screenFrame);
 
-      const ledGeo = bendConcave(new THREE.PlaneGeometry(14.1, 5.8, 24, 1), 7.05, 1.62);
+      const ledGeo = bendConcave(new THREE.PlaneGeometry(14.9, 6.1, 24, 1), 7.45, 1.62);
       const screenPlane = new THREE.Mesh(ledGeo, new THREE.MeshBasicMaterial({ map: screenTex }));
-      screenPlane.position.set(0, 5.2, -6.12);
+      screenPlane.position.set(0, 4.45, -6.04);
       scene.add(screenPlane);
 
-      // Left & Right Angled Wing LED Screens
-      const wingMat = new THREE.MeshBasicMaterial({ map: screenTex });
-      [-1, 1].forEach(dir => {
-        const wingFrame = new THREE.Mesh(new THREE.BoxGeometry(5.0, 3.1, 0.16), screenBorderMat);
-        wingFrame.position.set(dir * 10.2, 4.25, -3.75);
-        wingFrame.rotation.y = -dir * 0.45;
-        scene.add(wingFrame);
-        const wingFace = new THREE.Mesh(new THREE.PlaneGeometry(4.78, 2.86), wingMat);
-        wingFace.position.set(dir * 10.2 - dir * 0.04, 4.25, -3.75 + 0.1);
-        wingFace.rotation.y = -dir * 0.45;
-        scene.add(wingFace);
-      });
-
-      // Victory Spark Particles for SOLD moment
-      const sparkCount = 130;
+      // Celebratory Warm Coral/Amber Spark Particles for SOLD
+      const sparkCount = 120;
       const sparkGeo = new THREE.BufferGeometry();
       const sparkPos = new Float32Array(sparkCount * 3);
       const sparkVel = [];
@@ -2219,7 +2348,7 @@
         sparkVel.push([(Math.random() - 0.5) * 0.03, 0.035 + Math.random() * 0.05, (Math.random() - 0.5) * 0.03]);
       }
       sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
-      const sparkParticles = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xfbbf24, size: 0.11, transparent: true, opacity: 0.9 }));
+      const sparkParticles = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xffb59f, size: 0.11, transparent: true, opacity: 0.9 }));
       sparkParticles.visible = false;
       scene.add(sparkParticles);
 
@@ -2260,6 +2389,8 @@
       st.dirLight = dirLight;
       st.spotDecal = spotDecal;
       st.spotDecalMat = spotDecalMat;
+      st.stagePoolMat = stagePoolMat;
+      st.studioRayMat = studioRayMat;
       st.haloRing1 = haloRing1;
       st.haloRing2 = haloRing2;
       st.beamGroupL = beamGroupL;

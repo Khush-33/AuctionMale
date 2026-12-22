@@ -100,6 +100,13 @@
       margin: auto 0;
     }
 
+    @media (min-width: 1280px) {
+      .wrap,
+      .site-footer {
+        max-width: 540px;
+      }
+    }
+
     .login-brand-bar {
       display: flex;
       align-items: center;
@@ -117,13 +124,12 @@
     }
 
     .login-brand-logo {
-      height: 44px;
+      height: 62px;
       width: auto;
-      max-width: 190px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface-lowest);
+      max-width: 260px;
+      padding: 0;
+      border: none;
+      background: transparent;
       object-fit: contain;
       display: block;
     }
@@ -140,14 +146,14 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
+      padding: 5px 12px;
       border-radius: 9999px;
       background: var(--surface);
       border: 1px solid var(--border);
-      font-family: 'Roboto Mono', monospace;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
       font-weight: 600;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.10em;
       text-transform: uppercase;
       color: var(--secondary);
     }
@@ -431,13 +437,13 @@
     }
 
     .divider span {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
       color: var(--outline);
       white-space: nowrap;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 700;
+      letter-spacing: 0.11em;
+      font-weight: 600;
     }
 
     .divider::before,
@@ -507,6 +513,7 @@
         transition-duration: 0.01ms !important;
       }
     }
+
     *,
     *::before,
     *::after {
@@ -591,6 +598,13 @@
       margin: auto 0;
     }
 
+    @media (min-width: 1280px) {
+      .wrap,
+      .site-footer {
+        max-width: 540px;
+      }
+    }
+
     .login-brand-bar {
       display: flex;
       align-items: center;
@@ -608,13 +622,12 @@
     }
 
     .login-brand-logo {
-      height: 44px;
+      height: 62px;
       width: auto;
-      max-width: 190px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface-lowest);
+      max-width: 260px;
+      padding: 0;
+      border: none;
+      background: transparent;
       object-fit: contain;
       display: block;
     }
@@ -631,14 +644,14 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
+      padding: 5px 12px;
       border-radius: 9999px;
       background: var(--surface);
       border: 1px solid var(--border);
-      font-family: 'Roboto Mono', monospace;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
       font-weight: 600;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.10em;
       text-transform: uppercase;
       color: var(--secondary);
     }
@@ -922,13 +935,13 @@
     }
 
     .divider span {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-size: 14px;
       color: var(--outline);
       white-space: nowrap;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 700;
+      letter-spacing: 0.11em;
+      font-weight: 600;
     }
 
     .divider::before,
@@ -1008,12 +1021,7 @@
   <div class="wrap" id="mainContent" role="main" tabindex="-1">
     <div class="login-brand-bar">
       <a href="index.html" class="login-brand-link" aria-label="CricForge Home">
-        <img
-          src="https://lh3.googleusercontent.com/aida/ALJJyrBOJAgFuc2dF-FVqhdyz8f0CCrG4Im70M_OeT0yqFmkVI_1AEIswcB9TfceSK3NH5ybHkO_dVmeUuyG_1WQXV62uyntDDDRknZw9YmVwreftw3LqbHM6WQY9_IFcH0TA_1QW0_VRb3HEusUywUY0XO4Y-JzsICv6TTnQCjExMdLkD7Pp9w2a3OMenbI9yiFV26gjhCrAGPfVURsHxFgQnyRsV6IWzJ-oemA7UXPzj-BLL_RU-nKfryuDVAp-t7hWVRnesY"
-          alt="CricForge illustrative lettering logo" class="login-brand-logo"
-          onerror='if(!this.dataset.fb){this.dataset.fb="1";this.src="assets/cricforge-logo.png";}else{this.style.display="none";this.nextElementSibling.style.display="inline-block";}'
-          data-stitch-original-src="a8115b8cca68f14e===../images/cricforge_lettering_logo.jpg">
-        <span class="login-brand-fallback" style="display:none">CricForge</span>
+        <img src="assets/cricforge-logo.png" alt="CricForge illustrative lettering logo" class="login-brand-logo">
       </a>
       <span class="login-brand-pill">
         <span class="login-brand-dot" aria-hidden="true"></span>
@@ -1022,10 +1030,10 @@
     </div>
 
     <div class="cf-score-bug login-bug">
-      <span class="cf-bug-tag is-yellow">CRICFORGE</span>
+      <span class="cf-bug-tag is-yellow">Desk Access</span>
       <span class="cf-bug-cell cf-bug-grow">
-        <span class="cf-bug-name">Official Desk Sign In</span>
-        <span class="cf-bug-meta">Organiser & Umpire Access</span>
+        <span class="cf-bug-name">Official Sign In</span>
+        <span class="cf-bug-meta">Organiser &amp; Umpire Portal</span>
       </span>
     </div>
 
@@ -1131,6 +1139,8 @@
   </div>
 
   <footer class="site-footer" style="margin-top:1.1rem">
+    <span class="cf-footer-brand"><img src="assets/cricforge-logo.png" alt="CricForge"
+        class="cf-footer-logo-img"></span>
     <span>For more queries, enquire at</span>
     <a class="footer-link" href="mailto:khushjain8419@gmail.com">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

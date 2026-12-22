@@ -97,6 +97,13 @@
       margin: 0 auto auto;
     }
 
+    @media (min-width: 1280px) {
+      .wrap,
+      .site-footer {
+        max-width: 680px;
+      }
+    }
+
     .reg-brand-bar {
       display: flex;
       align-items: center;
@@ -114,13 +121,12 @@
     }
 
     .reg-brand-logo {
-      height: 44px;
+      height: 62px;
       width: auto;
-      max-width: 190px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      border: 1px solid var(--line);
-      background: #0F0E0D;
+      max-width: 260px;
+      padding: 0;
+      border: none;
+      background: transparent;
       object-fit: contain;
       display: block;
     }
@@ -846,6 +852,7 @@
         transition-duration: 0.01ms !important;
       }
     }
+
     *,
     *::before,
     *::after {
@@ -927,6 +934,13 @@
       margin: 0 auto auto;
     }
 
+    @media (min-width: 1280px) {
+      .wrap,
+      .site-footer {
+        max-width: 680px;
+      }
+    }
+
     .reg-brand-bar {
       display: flex;
       align-items: center;
@@ -944,13 +958,12 @@
     }
 
     .reg-brand-logo {
-      height: 44px;
+      height: 62px;
       width: auto;
-      max-width: 190px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      border: 1px solid var(--line);
-      background: #0F0E0D;
+      max-width: 260px;
+      padding: 0;
+      border: none;
+      background: transparent;
       object-fit: contain;
       display: block;
     }
@@ -1686,20 +1699,16 @@
   <div class="wrap" id="mainContent" role="main" tabindex="-1">
     <div class="reg-brand-bar">
       <a href="index.html?viewer=1" class="reg-brand-link" aria-label="CricForge Home">
-        <img
-          src="https://lh3.googleusercontent.com/aida/ALJJyrBOJAgFuc2dF-FVqhdyz8f0CCrG4Im70M_OeT0yqFmkVI_1AEIswcB9TfceSK3NH5ybHkO_dVmeUuyG_1WQXV62uyntDDDRknZw9YmVwreftw3LqbHM6WQY9_IFcH0TA_1QW0_VRb3HEusUywUY0XO4Y-JzsICv6TTnQCjExMdLkD7Pp9w2a3OMenbI9yiFV26gjhCrAGPfVURsHxFgQnyRsV6IWzJ-oemA7UXPzj-BLL_RU-nKfryuDVAp-t7hWVRnesY"
-          alt="CricForge illustrative lettering logo" class="reg-brand-logo"
-          onerror='if(!this.dataset.fb){this.dataset.fb="1";this.src="assets/cricforge-logo.png";}else{this.style.display="none";this.nextElementSibling.style.display="inline-block";}'
-          data-stitch-original-src="a8115b8cca68f14e===../images/cricforge_lettering_logo.jpg">
-        <span class="reg-brand-fallback" style="display:none">CricForge</span>
+        <img src="assets/cricforge-logo.png" alt="CricForge illustrative lettering logo" class="reg-brand-logo">
       </a>
+      <span class="cf-powered-badge"><span class="cf-powered-lbl">Official Portal</span></span>
       <a href="index.html?viewer=1" id="topShowcaseLink" class="top-pill">Back to overview</a>
     </div>
 
     <div class="top-links">
       <div class="cf-score-bug reg-bug-hdr">
-        <span class="cf-bug-tag is-yellow">PLAYER PORTAL</span>
-        <span class="cf-bug-cell"><span class="cf-bug-name" id="portalTopBrand">CRICFORGE</span></span>
+        <span class="cf-bug-tag is-yellow">Player Portal</span>
+        <span class="cf-bug-cell"><span class="cf-bug-name" id="portalTopBrand">Tournament Registration</span></span>
       </div>
     </div>
 
@@ -1745,10 +1754,10 @@
     <div class="card">
       <div id="missingTenantGate" style="display:none;text-align:center;padding:12px 4px">
         <div
-          style="font-family:var(--font-display);font-size:16px;font-weight:800;text-transform:uppercase;color:var(--yellow);margin-bottom:6px">
+          style="font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:0.11em;text-transform:uppercase;color:var(--yellow);margin-bottom:6px">
           Private tournament portal</div>
         <h2
-          style="font-family:var(--font-display);font-size:28px;font-weight:800;text-transform:uppercase;color:var(--text);margin-bottom:8px">
+          style="font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-0.015em;text-transform:none;color:var(--text);margin-bottom:8px">
           Tournament link required</h2>
         <p style="font-size:14px;color:var(--secondary);line-height:1.55;max-width:44ch;margin:0 auto 16px">Registration
           and status checks are isolated per league. Open the private link sent by your organiser, or enter your
@@ -1761,13 +1770,13 @@
             onclick="openManualTenantPortal()">Open</button>
         </div>
         <div id="manualTidErr" style="display:none;color:#FF8A96;font-size:14px;margin-bottom:10px" role="alert"></div>
-        <a href="index.html?viewer=1" class="top-pill" style="display:inline-flex">Back to CricForge</a>
+        <a href="index.html?viewer=1" class="top-pill" style="display:inline-flex">Back to overview</a>
       </div>
       <div class="err" id="errBox" role="alert"></div>
       <div id="editFeedbackBanner"
         style="display:none;margin-bottom:14px;padding:12px;border-radius:2px;background:var(--bg);border:1px solid var(--yellow);border-left:4px solid var(--yellow);font-size:14px;line-height:1.5">
         <div
-          style="font-family:var(--font-display);font-size:18px;font-weight:800;text-transform:uppercase;color:var(--yellow);margin-bottom:4px"
+          style="font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:0.10em;text-transform:uppercase;color:var(--yellow);margin-bottom:4px"
           id="editBannerTitle">Editing rejected application</div>
         <div style="color:var(--text)" id="editBannerReason"></div>
       </div>
@@ -1887,9 +1896,11 @@
                 <circle cx="12" cy="13" r="4"></circle>
               </svg>
             </span>
-            <span style="display:block;font-size:16px;font-weight:700;color:var(--text)" id="photoLabel">Select portrait photograph *
+            <span style="display:block;font-size:16px;font-weight:700;color:var(--text)" id="photoLabel">Select portrait
+              photograph *
             </span>
-            <span style="display:block;font-size:14px;color:var(--secondary);margin-top:4px">Required · JPG or PNG · Sized
+            <span style="display:block;font-size:14px;color:var(--secondary);margin-top:4px">Required · JPG or PNG ·
+              Sized
               automatically for broadcast cards</span>
           </label>
           <input type="file" id="rPhotoFile" accept="image/*" style="display:none" onchange="onPhotoSelect(this)">
@@ -1902,7 +1913,7 @@
             </div>
             <div style="flex:1;min-width:0">
               <div
-                style="font-family:var(--font-display);font-weight:800;font-size:22px;text-transform:uppercase;color:var(--text)"
+                style="font-family:var(--font-display);font-weight:700;font-size:21px;letter-spacing:-0.015em;text-transform:none;color:var(--text)"
                 id="previewName">Player</div>
               <div style="font-size:14px;color:var(--secondary)" id="previewMeta">All-rounder</div>
               <button type="button" class="btn" style="min-height:40px;margin-top:10px;padding:0 12px"
@@ -1924,7 +1935,7 @@
 
           <div class="qr-box">
             <div
-              style="font-family:var(--font-display);font-size:18px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--yellow)">
+              style="font-family:var(--font-body);font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.11em;color:var(--yellow)">
               Official payment QR</div>
             <div id="qrContent" style="font-size:14px;color:var(--secondary);padding:10px 0">
               <div class="cf-skel cf-skel-box" role="status" aria-label="Loading payment QR"></div>
@@ -1957,7 +1968,7 @@
             </svg>
           </div>
           <h2
-            style="font-family:var(--font-display);font-size:30px;font-weight:800;text-transform:uppercase;color:var(--text);margin-bottom:6px">
+            style="font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:-0.015em;text-transform:none;color:var(--text);margin-bottom:6px">
             Application submitted</h2>
           <p style="font-size:14px;color:var(--secondary);line-height:1.55">
             Your entry is waiting for organiser review. Once approved, you will appear in the auction pool.
@@ -2002,6 +2013,8 @@
   </div>
 
   <footer class="site-footer">
+    <span class="cf-footer-brand"><img src="assets/cricforge-logo.png" alt="CricForge"
+        class="cf-footer-logo-img"></span>
     <span>For more queries, enquire at</span>
     <a class="footer-link" href="mailto:khushjain8419@gmail.com">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -2129,7 +2142,7 @@
           if (wr) wr.style.display = 'none';
           const card = document.querySelector('.card');
           if (card) {
-            card.innerHTML = `<div style="text-align:center;padding:28px 16px"><h2 style="font-family:var(--font-display);font-size:28px;font-weight:800;text-transform:uppercase;color:var(--text);margin-bottom:8px">Portal unavailable</h2><p style="font-size:14px;color:var(--secondary);line-height:1.55">This tournament registration portal is paused or no longer active.</p></div>`;
+            card.innerHTML = `<div style="text-align:center;padding:28px 16px"><h2 style="font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-0.015em;text-transform:none;color:var(--text);margin-bottom:8px">Portal unavailable</h2><p style="font-size:14px;color:var(--secondary);line-height:1.55">This tournament registration portal is paused or no longer active.</p></div>`;
           }
           return;
         }
@@ -2662,7 +2675,7 @@
         if (!rec) {
           out.innerHTML = `
           <div class="status-card pending">
-            <div style="font-family:var(--font-display);font-size:20px;font-weight:800;text-transform:uppercase;color:var(--text)">No registration found</div>
+            <div style="font-family:var(--font-display);font-size:20px;font-weight:700;letter-spacing:-0.01em;text-transform:none;color:var(--text)">No registration found</div>
             <div style="font-size:14px;color:var(--secondary);margin-top:4px">No application matched <strong>${escapeHtml(mobile10)}</strong>. Switch to Register player above to apply.</div>
           </div>`;
         } else {
@@ -2672,7 +2685,7 @@
             out.innerHTML = `
             <div class="status-card approved">
               ${refTag}
-              <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;color:var(--success)">
+              <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:21px;font-weight:700;letter-spacing:-0.015em;text-transform:none;color:var(--success)">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
                 Approved for auction
               </div>
@@ -2687,7 +2700,7 @@
               out.innerHTML = `
               <div class="status-card pending" style="border-color:var(--yellow);border-left-color:var(--yellow)">
                 ${refTag}
-                <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;color:var(--yellow)">
+                <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:21px;font-weight:700;letter-spacing:-0.015em;text-transform:none;color:var(--yellow)">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                   Action needed · Edit and reapply
                 </div>
@@ -2706,7 +2719,7 @@
               out.innerHTML = `
               <div class="status-card rejected">
                 ${refTag}
-                <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;color:#FF8A96">
+                <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:21px;font-weight:700;letter-spacing:-0.015em;text-transform:none;color:#FF8A96">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                   Application declined
                 </div>
@@ -2722,7 +2735,7 @@
             out.innerHTML = `
             <div class="status-card pending">
               ${refTag}
-              <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;color:var(--warning)">
+              <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:21px;font-weight:700;letter-spacing:-0.015em;text-transform:none;color:var(--warning)">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 Under review
               </div>
