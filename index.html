@@ -5366,7 +5366,8 @@
                       184/4 (18.4 ov) vs Mumbai Harbour XI</span>
                   </div>
                   <div
-                    class="flex items-center gap-gutter-lg font-label text-label-sm text-dark-on-surface-variant tabular-nums" style="letter-spacing:0.04em">
+                    class="flex items-center gap-gutter-lg font-label text-label-sm text-dark-on-surface-variant tabular-nums"
+                    style="letter-spacing:0.04em">
                     <span>Auction Room #12 · 8 Franchises Active</span>
                     <span class="hidden sm:inline">•</span>
                     <span class="hidden sm:inline">Next: Qualifier 1 at 19:30 IST</span>
@@ -6970,43 +6971,17 @@
           <canvas id="lv3dCanvas" role="img"
             aria-label="3D Live Auction Stage with Auctioneer and Franchise Owner Desks"></canvas>
           <div class="lv-3d-top-hud">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span class="lv-mood-pill" id="lvLightingPill" aria-live="polite">Pre-Auction Standby</span>
-              <span class="lv-highest-bidder-bug is-idle" id="lvHighestBidderBug" aria-live="polite">Awaiting Opening
-                Bid</span>
-            </div>
+            <span class="lv-highest-bidder-bug is-idle" id="lvHighestBidderBug" aria-live="polite">Pre-Auction Standby ·
+              Awaiting Opening Bid</span>
             <span class="lv-cam-hint">3D STAGE</span>
-          </div>
-          <div class="lv-3d-bottom-hud" id="lvAuctioneerBox">
-            <div class="lv-auctioneer-podium" style="padding:6px 14px">
-              <svg width="36" height="32" viewBox="0 0 64 56" fill="none" aria-hidden="true">
-                <path d="M16 40 C17 29 24 25 32 25 C40 25 47 29 48 40 Z" fill="#1C1B1A" stroke="#FFB59F"
-                  stroke-width="1.6"></path>
-                <polygon points="32,26 28,36 32,39 36,36" fill="#93000A"></polygon>
-                <rect x="29" y="21" width="6" height="6" rx="1" fill="#EBB888"></rect>
-                <circle cx="32" cy="14.5" r="8.2" fill="#EBB888" stroke="#FFB59F" stroke-width="1.2"></circle>
-                <path d="M23.8 13.5 C24 6.5 40 6.5 40.2 13.5 C36 9.5 28 9.5 23.8 13.5 Z" fill="#141B24"></path>
-                <circle cx="29.3" cy="14.2" r="1.15" fill="#111827"></circle>
-                <circle cx="34.7" cy="14.2" r="1.15" fill="#111827"></circle>
-                <path d="M29.5 18.2 Q32 20.1 34.5 18.2" stroke="#7C2D12" stroke-width="1.3" stroke-linecap="round">
-                </path>
-                <rect x="8" y="39" width="48" height="14" rx="2" fill="#141312" stroke="#FFB59F" stroke-width="1.7">
-                </rect>
-                <rect x="49" y="25" width="10" height="5" rx="1" transform="rotate(-24 49 25)" fill="#FFB59F"></rect>
-                <line x1="51" y1="29" x2="47" y2="39" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></line>
-              </svg>
-              <div style="text-align:left">
-                <div style="font-size:14px;color:var(--muted);font-weight:700">Live Auctioneer</div>
-                <div class="lv-podium-call" id="lvAuctioneerCall">Standing By · Room Open</div>
-              </div>
-            </div>
           </div>
         </div>
 
         <div class="lv-big-screen" id="lvBigScreen" style="margin-top:10px;max-width:1280px;padding:14px 18px">
           <div class="lv-screen-topbar" style="padding-bottom:8px;margin-bottom:10px">
             <span class="lv-screen-tourn-tag" id="lvScreenTournName">Tournament Main Screen</span>
-            <span style="font-family:'Public Sans',sans-serif;font-size:14px;letter-spacing:0.10em;text-transform:uppercase;color:var(--green);font-weight:600"
+            <span
+              style="font-family:'Public Sans',sans-serif;font-size:14px;letter-spacing:0.10em;text-transform:uppercase;color:var(--green);font-weight:600"
               id="lvScreenStatusTag">Floor Ready</span>
           </div>
 
@@ -8566,6 +8541,9 @@
       if (hint) hint.textContent = '';
     };
 
+    // Free Method 2: Deploy google-apps-script-enquiry.gs at https://script.google.com and paste the Web App URL below.
+    const GOOGLE_SCRIPT_ENQUIRY_URL = 'https://script.google.com/macros/s/AKfycbywE7VO0xyhbNAlezJwe-xJsLewSLmXlggqGWsSdBO4xhZfyZoTkydYF8FlocC_ynCe/exec';
+
     let _enqSubmitting = false;
     window.submitRentalEnquiry = async () => {
       if (_enqSubmitting) return;
@@ -8612,23 +8590,21 @@
         let emailDispatched = false;
         let firestoreSaved = false;
 
-        try {
-          const res = await fetch('/api/rental-enquiry', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fullName, email, mobile, tournamentName, teamsCount, packageName, requirements })
-          });
-          const payload = await res.json().catch(() => ({}));
-          if (res.ok && payload.ok) {
-            emailDispatched = true;
-            if (payload.refCode) refCode = payload.refCode;
-          } else if (res.status === 400 || res.status === 429) {
-            throw new Error(payload.error || 'Please verify your enquiry details and try again.');
-          }
-          // For static/local servers (405/404) or unconfigured email (503), fall through cleanly to Firestore Desk persistence.
-        } catch (apiErr) {
-          if (apiErr && apiErr.message && !/fetch|network|json|method/i.test(apiErr.message)) {
-            throw apiErr;
+        if (GOOGLE_SCRIPT_ENQUIRY_URL && /^https:\/\/script\.google\.com\//i.test(GOOGLE_SCRIPT_ENQUIRY_URL)) {
+          try {
+            // Use text/plain to avoid CORS preflight (OPTIONS) so Google Apps Script accepts the POST cleanly.
+            const gasRes = await fetch(GOOGLE_SCRIPT_ENQUIRY_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ refCode, fullName, email, mobile, tournamentName, teamsCount, packageName, requirements })
+            });
+            const gasJson = await gasRes.json().catch(() => ({}));
+            if (gasRes.ok && gasJson.ok !== false) {
+              emailDispatched = true;
+              if (gasJson.refCode) refCode = gasJson.refCode;
+            }
+          } catch {
+            // Fall through cleanly to Firestore Desk persistence if Apps Script redirect/network fails.
           }
         }
 
@@ -9342,7 +9318,6 @@
       const idleEl = document.getElementById('lvIdleStage');
       const activeBody = document.getElementById('lvScreenActiveBody');
       const scrTag = document.getElementById('lvScreenStatusTag');
-      const callEl = document.getElementById('lvAuctioneerCall');
       const lvPhoto = document.getElementById('lv-photo');
       const lvPhotoFb = document.getElementById('lv-photo-fb');
       const bidBox = document.getElementById('lv-bid-box');
@@ -9477,29 +9452,27 @@
       }
 
       const lvVp = document.getElementById('lv3dViewport');
-      const lvPill = document.getElementById('lvLightingPill');
       const hiBug = document.getElementById('lvHighestBidderBug');
-      if (hiBug) {
-        if (holdStamp && _lvActiveStamp.type === 'sold') {
-          hiBug.className = 'lv-highest-bidder-bug is-sold';
-          hiBug.textContent = `SOLD TO ${String(_lvActiveStamp.teamName || '').toUpperCase()}`;
-        } else if (holdStamp && _lvActiveStamp.type === 'unsold') {
-          hiBug.className = 'lv-highest-bidder-bug is-idle';
-          hiBug.textContent = 'LOT PASSED · UNSOLD';
-        } else if (p && leadingTeamId !== null) {
-          const lt = S().teams.find(tm => String(tm.id) === String(leadingTeamId));
-          hiBug.className = 'lv-highest-bidder-bug';
-          hiBug.innerHTML = `${lt ? teamLogoHtml(lt, 18) : ''}<span>HIGHEST BIDDER: ${escHtml(lt ? lt.name : 'LEADING')}</span>`;
-        } else {
-          hiBug.className = 'lv-highest-bidder-bug is-idle';
-          hiBug.textContent = p ? 'HIGHEST BIDDER: OPENING BIDS' : 'AWAITING OPENING BID';
-        }
-      }
       const syncArenaMood = (mood, pillTxt, curBidVal, leadTeamName, stampType) => {
         if (lvVp) lvVp.className = `lv-3d-viewport mood-${mood}`;
-        if (lvPill) {
-          lvPill.className = `lv-mood-pill mood-${mood}`;
-          lvPill.textContent = pillTxt;
+        if (hiBug) {
+          if (mood === 'sold') {
+            hiBug.className = 'lv-highest-bidder-bug is-sold';
+            hiBug.textContent = `SOLD · ${String(leadTeamName || '').toUpperCase()}${curBidVal ? ' · ' + fmt(curBidVal) : ''}`;
+          } else if (mood === 'unsold') {
+            hiBug.className = 'lv-highest-bidder-bug is-idle';
+            hiBug.textContent = 'LOT PASSED · UNSOLD';
+          } else if (mood === 'bid' && leadingTeamId !== null) {
+            const lt = S().teams.find(tm => String(tm.id) === String(leadingTeamId));
+            hiBug.className = 'lv-highest-bidder-bug';
+            hiBug.innerHTML = `${lt ? teamLogoHtml(lt, 18) : ''}<span>${escHtml(lt ? lt.name : 'LEADING')} · ${fmt(curBidVal)}</span>`;
+          } else if (p) {
+            hiBug.className = 'lv-highest-bidder-bug is-idle';
+            hiBug.textContent = `ON STAGE · LOT #${p.id} · OPENING BIDS`;
+          } else {
+            hiBug.className = 'lv-highest-bidder-bug is-idle';
+            hiBug.textContent = 'PRE-AUCTION STANDBY · AWAITING OPENING BID';
+          }
         }
         let pStatsTxt = '';
         if (p) {
@@ -9552,7 +9525,7 @@
             ? `${teamsList.length} franchise NPCs seated at the desks · ${unsold.length} contenders awaiting the opening draw.`
             : 'The 3D auction stage is live. Waiting for the organiser to open the player draw.';
         }
-        if (callEl) callEl.textContent = 'Standing By · Awaiting Opening Player Draw';
+
 
         document.getElementById('lv-lbl').textContent = 'On The Block';
         document.getElementById('lv-lbl').className = 'sp-lbl ' + gender;
@@ -9682,18 +9655,11 @@
         const bidTeamEl = document.getElementById('lv-bid-team');
         if (holdStamp && _lvActiveStamp.type === 'unsold') {
           bidTeamEl.innerHTML = '<span style="color:#FFFFFF;background:var(--red);padding:4px 12px;border-radius:2px;font-size:14px;font-weight:800">UNSOLD</span>';
-          if (callEl) callEl.textContent = `NO PADDLES RAISED · ${p.name.toUpperCase()} PASSED`;
         } else if (selT) {
           const lbl = holdStamp ? 'SOLD TO' : 'LEADING';
           bidTeamEl.innerHTML = `<span style="color:#141312;background:#FFB59F;padding:4px 10px;border-radius:2px;font-size:14px;font-weight:800;margin-right:6px">${lbl}</span> ${teamLogoHtml(selT, 22)} <span>${escHtml(selT.name)}</span>`;
-          if (callEl) {
-            callEl.textContent = holdStamp
-              ? `SOLD TO ${selT.name.toUpperCase()} AT ${fmt(bid)}`
-              : `PADDLE UP · ${selT.name.toUpperCase()} LEADS AT ${fmt(bid)}`;
-          }
         } else {
           bidTeamEl.innerHTML = '<span style="color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:4px 12px;border-radius:2px;font-size:14px">No bids yet</span>';
-          if (callEl) callEl.textContent = `CALLING #${p.id} ${p.name.toUpperCase()} · BASE ${fmt(effBase(p))}`;
         }
       }
 
