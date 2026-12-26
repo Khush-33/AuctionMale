@@ -1945,6 +1945,37 @@
             </div>
           </div>
 
+          <div class="field" id="payShotField" style="display:none">
+            <label for="rPayShotFile">Payment screenshot * <span style="font-weight:500;color:var(--secondary)">(Required because QR payment is enabled)</span></label>
+            <label for="rPayShotFile" id="payShotDropZone" class="photo-drop" style="display:block;padding:16px 14px">
+              <span style="margin-bottom:6px;display:flex;justify-content:center;color:var(--yellow)">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                  <circle cx="9" cy="9" r="2"></circle>
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                </svg>
+              </span>
+              <span style="display:block;font-size:15px;font-weight:700;color:var(--text)" id="payShotLabel">Upload payment screenshot *</span>
+              <span style="display:block;font-size:14px;color:var(--secondary);margin-top:3px">Required · Screenshot showing UPI transaction status / ID</span>
+            </label>
+            <input type="file" id="rPayShotFile" accept="image/*" style="display:none" onchange="onPayShotSelect(this)">
+            <div class="field-inline-err" id="errPayShot" role="alert"></div>
+
+            <div class="preview-box" id="payShotPreviewBox">
+              <div class="preview-card-thumb" style="border-color:var(--success)">
+                <img id="payShotPreviewImg" src="assets/cricforge-logo.png" alt="Uploaded payment screenshot preview" style="object-fit:contain;background:#0F0E0D">
+                <div class="preview-card-tag" style="background:var(--success);color:#141312">PAID</div>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="font-family:var(--font-display);font-weight:700;font-size:18px;color:var(--text)">Payment Screenshot Attached</div>
+                <div style="font-size:14px;color:var(--secondary)">Will be sent to the tournament admin for verification.</div>
+                <button type="button" class="btn" style="min-height:40px;margin-top:10px;padding:0 12px"
+                  onclick="clearPayShot()">Remove screenshot</button>
+              </div>
+            </div>
+          </div>
+
           <div class="field">
             <label for="rPayRef">UPI transaction ID or reference (optional)</label>
             <input type="text" id="rPayRef" placeholder="e.g. UPI ref or last 4 digits"
@@ -2050,11 +2081,14 @@
     let regRole = 'All-rounder';
     let regJerseySize = 'L';
     let regPhotoDataUrl = '';
+    let regPayShotDataUrl = '';
     let qrData = null;
     let lastSubmittedMobile = '';
     let _editingReg = null;
     let _lastCheckedRec = null;
     let _photoBusy = false;
+    let _payShotBusy = false;
+    const hasPaymentQr = () => !!(qrData && qrData.dataUrl);
 
     const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -2184,12 +2218,15 @@
 
     function renderQrBox() {
       const el = document.getElementById('qrContent');
+      const shotField = document.getElementById('payShotField');
       if (!el) return;
-      if (qrData && qrData.dataUrl) {
+      if (hasPaymentQr()) {
         const note = qrData.note ? `<div style="font-size:14px;font-weight:600;color:var(--yellow);margin-top:6px">${escapeHtml(qrData.note)}</div>` : '';
-        el.innerHTML = `<img src="${qrData.dataUrl}" alt="Payment QR code">${note}<div style="font-size:14px;color:var(--secondary);margin:6px 0 10px">Scan with any UPI app or save the QR to pay from your phone.</div><a class="btn" href="${qrData.dataUrl}" download="cricforge-payment-qr.png">Save QR code</a>`;
+        el.innerHTML = `<img src="${qrData.dataUrl}" alt="Payment QR code">${note}<div style="font-size:14px;color:var(--secondary);margin:6px 0 10px">Scan with any UPI app or save the QR to pay from your phone, then upload your payment screenshot below.</div><a class="btn" href="${qrData.dataUrl}" download="cricforge-payment-qr.png">Save QR code</a>`;
+        if (shotField) shotField.style.display = 'block';
       } else {
         el.innerHTML = `<div style="padding:8px 0;font-size:14px;color:var(--secondary)">No payment QR uploaded — submit directly for organiser review.</div>`;
+        if (shotField) shotField.style.display = 'none';
       }
     }
 
@@ -2333,6 +2370,38 @@
       document.getElementById('photoLabel').textContent = 'Select Portrait Photograph *';
     };
 
+    window.onPayShotSelect = async (input) => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      clearErr();
+      _payShotBusy = true;
+      const dz = document.getElementById('payShotDropZone');
+      if (dz) dz.style.borderColor = '';
+      try {
+        document.getElementById('payShotLabel').textContent = 'Processing screenshot...';
+        regPayShotDataUrl = await compressImage(file, 900, 1200, 0.72);
+        document.getElementById('payShotPreviewImg').src = regPayShotDataUrl;
+        document.getElementById('payShotPreviewBox').style.display = 'flex';
+        document.getElementById('payShotLabel').textContent = 'Payment screenshot attached · Tap to replace';
+      } catch (e) {
+        regPayShotDataUrl = '';
+        showErr('Could not process payment screenshot: ' + e.message);
+        document.getElementById('payShotLabel').textContent = 'Upload payment screenshot *';
+      } finally {
+        _payShotBusy = false;
+      }
+    };
+
+    window.clearPayShot = () => {
+      regPayShotDataUrl = '';
+      const f = document.getElementById('rPayShotFile');
+      if (f) f.value = '';
+      const box = document.getElementById('payShotPreviewBox');
+      if (box) box.style.display = 'none';
+      const lbl = document.getElementById('payShotLabel');
+      if (lbl) lbl.textContent = 'Upload payment screenshot *';
+    };
+
     window.liveRegPhoneCheck = (val) => {
       const el = document.getElementById('regMobHint');
       if (!el) return;
@@ -2398,6 +2467,18 @@
           if (dz) dz.style.borderColor = 'var(--red)';
           showInlineFieldErr('', 'errPhoto', 'Upload a player portrait (JPG or PNG) so your card can appear on the auction screen.');
           showErr('Upload a portrait photo before continuing.'); return false;
+        }
+      }
+      if (step === 4 && hasPaymentQr()) {
+        if (_payShotBusy) {
+          showInlineFieldErr('', 'errPayShot', 'Wait a moment while your payment screenshot finishes optimizing.');
+          showErr('Payment screenshot is still optimizing. Try again in a second.'); return false;
+        }
+        if (!regPayShotDataUrl || !String(regPayShotDataUrl).startsWith('data:image/')) {
+          const dz = document.getElementById('payShotDropZone');
+          if (dz) dz.style.borderColor = 'var(--red)';
+          showInlineFieldErr('', 'errPayShot', 'Payment screenshot is required when a tournament QR code is provided.');
+          showErr('Please upload your payment screenshot before submitting.'); return false;
         }
       }
       return true;
@@ -2490,6 +2571,18 @@
         window.clearPhoto();
       }
 
+      regPayShotDataUrl = rec.paymentScreenshotUrl || '';
+      if (regPayShotDataUrl) {
+        const psImg = document.getElementById('payShotPreviewImg');
+        const psBox = document.getElementById('payShotPreviewBox');
+        const psLbl = document.getElementById('payShotLabel');
+        if (psImg) psImg.src = regPayShotDataUrl;
+        if (psBox) psBox.style.display = 'flex';
+        if (psLbl) psLbl.textContent = 'Existing payment screenshot loaded · Tap to replace';
+      } else {
+        window.clearPayShot();
+      }
+
       const banner = document.getElementById('editFeedbackBanner');
       if (banner) {
         document.getElementById('editBannerTitle').textContent = `Edit & Reapply (${rec.refNumber || 'Application'})`;
@@ -2540,7 +2633,7 @@
     };
 
     window.submitRegistration = async () => {
-      if (!validateStepSync(1) || !validateStepSync(2) || !validateStepSync(3)) return;
+      if (!validateStepSync(1) || !validateStepSync(2) || !validateStepSync(3) || !validateStepSync(4)) return;
       clearErr();
       const btn = document.getElementById('submitBtn');
       const isEditResubmit = !!_editingReg;
@@ -2568,6 +2661,7 @@
             jerseyNumber,
             cricheroes,
             paymentRef,
+            paymentScreenshotUrl: regPayShotDataUrl || '',
             photoDataUrl: regPhotoDataUrl || '',
             status: 'pending',
             allowEdit: false,
@@ -2605,6 +2699,7 @@
             jerseyNumber,
             cricheroes,
             paymentRef,
+            paymentScreenshotUrl: regPayShotDataUrl || '',
             photoDataUrl: regPhotoDataUrl || '',
             createdAt: Date.now(),
             status: 'pending',
@@ -2628,7 +2723,10 @@
           `<div><strong>Name:</strong> ${escapeHtml(name)}</div>` +
           `<div><strong>Role:</strong> ${roleDisp} · <strong>Jersey:</strong> #${jerseyNumber} (${regJerseySize})</div>` +
           `<div><strong>Mobile:</strong> ${escapeHtml(mobile10)}</div>` +
-          `<div><strong>Status:</strong> ${isEditResubmit ? 'Resubmitted — Pending Tournament Desk Review' : 'Pending Tournament Desk Review'}</div>`;
+          (cricheroes ? `<div><strong>CricHeroes:</strong> ${escapeHtml(cricheroes)}</div>` : '') +
+          (paymentRef ? `<div><strong>UPI Ref:</strong> ${escapeHtml(paymentRef)}</div>` : '') +
+          `<div><strong>Status:</strong> ${isEditResubmit ? 'Resubmitted — Waiting for Tournament Admin Approval' : 'Registered — Waiting for Tournament Admin Approval'}</div>` +
+          (regPayShotDataUrl ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div style="font-size:14px;font-weight:600;color:var(--success);margin-bottom:6px">Uploaded Payment Screenshot:</div><img src="${regPayShotDataUrl}" alt="Submitted payment screenshot" style="max-width:180px;max-height:220px;border-radius:6px;border:1px solid var(--line);object-fit:contain;background:#0F0E0D"></div>` : '');
         document.getElementById('pendingWrap').classList.add('active');
         btn.disabled = false;
         btn.textContent = 'Submit application';
@@ -2741,7 +2839,13 @@
               </div>
               ${renderStatusTimeline(2, 'Result', '')}
               <div style="font-size:14px;color:var(--text);margin-top:4px">
-                Hi <strong>${escapeHtml(rec.name)}</strong>, your submission is queued for organiser review. Check back shortly with your phone number.
+                Hi <strong>${escapeHtml(rec.name)}</strong>, your submission is registered in the pool and waiting for tournament admin approval. Check back shortly with your phone number.
+              </div>
+              <div class="summary-chip" style="margin-top:12px;margin-bottom:0;text-align:left">
+                <div><strong>Name:</strong> ${escapeHtml(rec.name)} (${rec.age || '—'} yrs)</div>
+                <div><strong>Role:</strong> ${escapeHtml(rec.role === 'Batsmen' ? 'Batter' : (rec.role || '—'))} · <strong>Jersey:</strong> #${escapeHtml(rec.jerseyNumber ?? '—')} (${escapeHtml(rec.jerseySize || '—')})</div>
+                ${rec.paymentRef ? `<div><strong>UPI Ref:</strong> ${escapeHtml(rec.paymentRef)}</div>` : ''}
+                ${rec.paymentScreenshotUrl ? `<div style="margin-top:8px"><div style="font-size:14px;font-weight:600;color:var(--success);margin-bottom:4px">Payment Screenshot Uploaded:</div><img src="${rec.paymentScreenshotUrl}" alt="Payment screenshot" style="max-width:160px;max-height:200px;border-radius:6px;border:1px solid var(--line);object-fit:contain;background:#0F0E0D"></div>` : ''}
               </div>
             </div>`;
           }

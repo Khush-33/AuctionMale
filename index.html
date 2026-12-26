@@ -6593,6 +6593,7 @@
               onclick="togglePlayerRemoveMode(false)">Cancel</button>
           </div>
         </div>
+        <div class="cf-pending-pool-strip" id="playersPendingBanner"></div>
         <div class="card" style="overflow-x:auto">
           <table class="cf-mob-stack-table">
             <thead>
@@ -7166,6 +7167,32 @@
           <a class="btn" id="openRejectEditUrlLink" href="#" target="_blank" rel="noopener noreferrer">Open Link</a>
           <button type="button" class="btn" style="margin-left:auto" onclick="closeModal('rejectModal')">Done</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER COMPLETE REGISTRATION RESPONSE & PAYMENT SCREENSHOT MODAL (Admin) -->
+  <div class="ov" id="regDetailModal" onclick="maybeClose('regDetailModal',event)">
+    <div class="modal" style="max-width:660px"><button class="cx" aria-label="Close dialog"
+        onclick="closeModal('regDetailModal')">✕</button>
+      <h3>Player Registration Response</h3>
+      <div id="regDetailBody"></div>
+      <div class="mbtns" id="regDetailActions">
+        <button type="button" class="btn" onclick="closeModal('regDetailModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN PAYMENT SCREENSHOT LIGHTBOX -->
+  <div class="ov" id="payShotZoomModal" onclick="maybeClose('payShotZoomModal',event)">
+    <div class="modal" style="max-width:820px;padding:16px"><button class="cx" aria-label="Close dialog"
+        onclick="closeModal('payShotZoomModal')">✕</button>
+      <h3 id="payShotZoomTitle" style="margin-bottom:10px">Payment Screenshot</h3>
+      <img id="payShotZoomImg" src="assets/cricforge-logo.png" alt="Payment screenshot full view"
+        style="display:block;width:100%;max-height:76vh;object-fit:contain;border-radius:6px;border:1px solid var(--border);background:#0F0E0D">
+      <div class="mbtns" style="margin-top:12px">
+        <a class="btn btn-gold" id="payShotZoomDl" href="#" download="payment-screenshot.jpg">Download Screenshot</a>
+        <button type="button" class="btn" onclick="closeModal('payShotZoomModal')">Close</button>
       </div>
     </div>
   </div>
@@ -8837,6 +8864,28 @@
     window.clearPlayerSelection = () => { _selPlayerIds.clear(); renderPlayers(); };
 
     window.renderPlayers = () => {
+      const pendBanner = document.getElementById('playersPendingBanner');
+      if (pendBanner) {
+        const pendList = isAdmin ? (PENDING_REGS.male || []) : [];
+        if (pendList.length) {
+          pendBanner.style.display = 'flex';
+          pendBanner.innerHTML = `<div class="cf-pending-pool-head">
+            <div>
+              <div style="font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;color:#FFFFFF">Waiting for Approval (${pendList.length})</div>
+              <div style="font-size:14px;color:var(--muted)">Players registered in the pool — click any player to view their complete response &amp; payment screenshot.</div>
+            </div>
+            <button type="button" class="btn btn-gold" style="min-height:38px;padding:6px 12px" onclick="openRegsFromNotif()">Open Requests Queue</button>
+          </div>
+          <div class="cf-pending-pool-chips">${pendList.map(r => `<button type="button" class="cf-pending-chip" onclick="openRegDetailModal('${escHtml(r.id)}')">
+            <span>${escHtml(r.name)}</span>
+            <span style="color:var(--gold);font-size:14px">${escHtml(r.role === 'Batsmen' ? 'Batter' : (r.role || 'Player'))}</span>
+            ${r.paymentScreenshotUrl ? '<span class="badge b-green">Paid SS</span>' : ''}
+          </button>`).join('')}</div>`;
+        } else {
+          pendBanner.style.display = 'none';
+          pendBanner.innerHTML = '';
+        }
+      }
       const tb = document.getElementById('playersTable'); if (!tb) return;
       const acts = document.getElementById('playersAdminActions'); if (acts) acts.style.display = isAdmin ? 'flex' : 'none';
       const actH = document.getElementById('actionsHeader'); if (actH) actH.style.display = isAdmin ? '' : 'none';
@@ -10114,10 +10163,14 @@
       const ts = (TOURNAMENT_STATS[gender] || {})[String(p.id)];
       const tsHtml = ts && (ts.runs > 0 || ts.wickets > 0 || ts.mvp > 0)
         ? `<div style="margin-top:6px;padding:6px 10px;border-radius:2px;background:var(--bg);border:1px solid var(--green);font-size:14px;font-weight:700;color:#FFFFFF">${ts.runs}r (${ts.balls}b) &middot; ${ts.wickets}w &middot; ${Number(ts.mvp || 0).toFixed(2)} MVP</div>` : '';
+      const linkedReg = (isAdmin && p.regId) ? ALL_REGS.find(x => String(x.id) === String(p.regId)) : null;
+      const regBtnHtml = linkedReg
+        ? `<div style="margin-top:8px"><button type="button" class="btn" style="padding:6px 12px;font-size:14px" onclick="closeModal('playerCardModal');openRegDetailModal('${escHtml(linkedReg.id)}')">View Full Response &amp; Payment &rarr;</button></div>`
+        : '';
       if (p.team && t) {
-        siEl.innerHTML = `<div class="pcard-sold-info"><span style="color:#80D5CB;font-weight:800">Sold</span> to <strong>${t.name}</strong> for <strong style="color:var(--gold)">${fmt(p.soldPrice)}</strong></div>${tsHtml}${chHtml}`;
+        siEl.innerHTML = `<div class="pcard-sold-info"><span style="color:#80D5CB;font-weight:800">Sold</span> to <strong>${t.name}</strong> for <strong style="color:var(--gold)">${fmt(p.soldPrice)}</strong></div>${tsHtml}${chHtml}${regBtnHtml}`;
       } else {
-        siEl.innerHTML = `<div style="padding:6px 0;font-size:14px;color:var(--muted);font-weight:600">Unsold — Available for auction</div>${tsHtml}${chHtml}`;
+        siEl.innerHTML = `<div style="padding:6px 0;font-size:14px;color:var(--muted);font-weight:600">Unsold — Available for auction</div>${tsHtml}${chHtml}${regBtnHtml}`;
       }
       // Live match telemetry (shown only when real tournament match stats exist; no synthetic scout/value index)
       const anEl = document.getElementById('pcard-analytics');
@@ -11638,11 +11691,28 @@
       wrap.innerHTML = `<div class="reg-grid">${list.map(r => {
         const roleDisp = r.role === 'Batsmen' ? 'Batter' : (r.role || 'All-rounder');
         const dt = r.createdAt ? new Date(r.createdAt).toLocaleString() : '—';
-        const av = r.photoDataUrl ? `<img class="reg-avatar" src="${r.photoDataUrl}" alt="${escHtml(r.name || 'Player')}" loading="lazy" decoding="async">` : `<div class="reg-avatar-fb">${escHtml((r.name || 'P').slice(0, 1).toUpperCase())}</div>`;
-        return `<div class="reg-card">
+        const storedImg = (!r.photoDataUrl && r.syncedPlayerId) ? getPhotoSync(r.syncedPlayerId, 'male') : '';
+        const portraitSrc = r.photoDataUrl || storedImg || '';
+        const av = portraitSrc ? `<img class="reg-avatar" src="${portraitSrc}" alt="${escHtml(r.name || 'Player')}" loading="lazy" decoding="async">` : `<div class="reg-avatar-fb">${escHtml((r.name || 'P').slice(0, 1).toUpperCase())}</div>`;
+        const shotPreview = r.paymentScreenshotUrl
+          ? `<div class="cf-reg-shot-preview">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                <img class="cf-reg-shot-thumb" src="${r.paymentScreenshotUrl}" alt="Payment screenshot">
+                <div style="min-width:0">
+                  <div style="font-size:14px;font-weight:600;color:var(--green)">Payment Screenshot</div>
+                  <div style="font-size:14px;color:var(--muted)">Click card to inspect</div>
+                </div>
+              </div>
+              <span class="badge b-green">Attached</span>
+            </div>`
+          : `<div class="cf-reg-shot-preview">
+              <span style="font-size:14px;color:var(--muted)">No payment screenshot</span>
+              <span style="font-size:14px;color:var(--gold);font-weight:600">View Details &rarr;</span>
+            </div>`;
+        return `<div class="reg-card is-clickable" role="button" tabindex="0" onclick="openRegDetailModal('${escHtml(r.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRegDetailModal('${escHtml(r.id)}')}">
           <div class="reg-head">${av}
             <div style="flex:1;min-width:0">
-              <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:20px;color:#FFFFFF">${escHtml(r.name)}</div>
+              <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:20px;color:#FFFFFF">${escHtml(r.name)}</div>
               <div style="font-size:14px;color:var(--gold)">${escHtml(roleDisp)} &middot; Age ${r.age || '—'}</div>
               <div style="font-size:14px;color:var(--muted)">Ref: ${escHtml(r.refNumber || r.id)}</div>
             </div>
@@ -11652,13 +11722,14 @@
             ${r.paymentRef ? `UPI Ref: <strong>${escHtml(r.paymentRef)}</strong><br>` : ''}
             <span style="color:var(--muted);font-size:14px">Submitted: ${dt}</span>
           </div>
+          ${shotPreview}
           ${r.status === 'pending' ? `
-          <div style="display:flex;gap:8px;margin-top:4px">
+          <div style="display:flex;gap:8px;margin-top:4px" onclick="event.stopPropagation()">
             <button class="btn btn-s" style="flex:1" onclick="approveRegistration('${escHtml(r.id)}')">Approve</button>
             <button class="btn btn-d" style="flex:1" onclick="openRejectModal('${escHtml(r.id)}')">Decline</button>
           </div>` : (r.status === 'approved'
-            ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px"><span style="font-size:14px;color:var(--green);font-weight:700">Approved${r.syncedPlayerId ? ` · Player #${r.syncedPlayerId}` : ''}</span><button class="btn btn-d" style="padding:4px 10px;font-size:14px;min-height:36px" onclick="deleteRegistration('${escHtml(r.id)}')">Delete</button></div>`
-            : `<div style="margin-top:4px;padding-top:8px;border-top:1px solid var(--border)">
+            ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px" onclick="event.stopPropagation()"><span style="font-size:14px;color:var(--green);font-weight:700">Approved${r.syncedPlayerId ? ` · Player #${r.syncedPlayerId}` : ''}</span><button class="btn btn-d" style="padding:4px 10px;font-size:14px;min-height:36px" onclick="deleteRegistration('${escHtml(r.id)}')">Delete</button></div>`
+            : `<div style="margin-top:4px;padding-top:8px;border-top:1px solid var(--border)" onclick="event.stopPropagation()">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">
                   <span class="badge ${r.allowEdit ? 'b-amber' : 'b-blue'}">${r.allowEdit ? 'Editable Request Sent' : 'Completely Rejected'}</span>
                 </div>
@@ -11674,6 +11745,121 @@
         </div>`;
       }).join('')}</div>`;
     }
+
+    window.openPayShotZoom = (src, label = 'Payment Screenshot') => {
+      if (!src) return;
+      const img = document.getElementById('payShotZoomImg');
+      const ttl = document.getElementById('payShotZoomTitle');
+      const dl = document.getElementById('payShotZoomDl');
+      if (img) img.src = src;
+      if (ttl) ttl.textContent = label || 'Payment Screenshot';
+      if (dl) dl.href = src;
+      document.getElementById('payShotZoomModal')?.classList.add('open');
+    };
+
+    window.openRegDetailModal = async (regId) => {
+      if (!isAdmin) return;
+      const r = ALL_REGS.find(x => String(x.id) === String(regId));
+      if (!r) return;
+      const body = document.getElementById('regDetailBody');
+      const actions = document.getElementById('regDetailActions');
+      if (!body || !actions) return;
+
+      const roleDisp = r.role === 'Batsmen' ? 'Batter' : (r.role || 'All-rounder');
+      const dtSub = r.createdAt ? new Date(r.createdAt).toLocaleString() : '—';
+      const dtRev = r.reviewedAt ? new Date(r.reviewedAt).toLocaleString() : '';
+      const dtResub = r.resubmittedAt ? new Date(r.resubmittedAt).toLocaleString() : '';
+
+      let portraitSrc = r.photoDataUrl || '';
+      if (!portraitSrc && r.syncedPlayerId) {
+        portraitSrc = getPhotoSync(r.syncedPlayerId, 'male') || '';
+        if (!portraitSrc && typeof loadPhotoFromFirestore === 'function') {
+          try { portraitSrc = await loadPhotoFromFirestore(r.syncedPlayerId, 'male') || ''; } catch { }
+        }
+      }
+
+      const statusBadge = r.status === 'approved'
+        ? `<span class="badge b-green">Approved${r.syncedPlayerId ? ' · Player #' + r.syncedPlayerId : ''}</span>`
+        : (r.status === 'rejected'
+          ? `<span class="badge ${r.allowEdit ? 'b-amber' : 'b-blue'}">${r.allowEdit ? 'Returned for Edits' : 'Declined'}</span>`
+          : `<span class="badge b-amber">Waiting for Approval</span>`);
+
+      const chHtml = r.cricheroes && /^https?:\/\//i.test(r.cricheroes)
+        ? `<a href="${escHtml(r.cricheroes)}" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:underline;word-break:break-all">${escHtml(r.cricheroes)}</a>`
+        : (r.cricheroes ? escHtml(r.cricheroes) : 'Not provided');
+
+      const shotSection = r.paymentScreenshotUrl
+        ? `<div class="cf-reg-shot-stage">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+              <span style="font-size:14px;font-weight:700;color:var(--green)">Uploaded Payment Screenshot</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn" style="padding:4px 10px;font-size:14px;min-height:36px" id="regDetailZoomBtn">Full Size</button>
+                <a class="btn btn-gold" style="padding:4px 10px;font-size:14px;min-height:36px" href="${r.paymentScreenshotUrl}" download="payment-${escHtml(r.refNumber || r.id)}.jpg">Download</a>
+              </div>
+            </div>
+            <img id="regDetailShotImg" src="${r.paymentScreenshotUrl}" alt="Payment screenshot uploaded by ${escHtml(r.name || 'Player')}">
+          </div>`
+        : `<div class="cf-reg-shot-stage" style="color:var(--muted);font-size:14px">
+            No payment screenshot was uploaded with this registration.
+          </div>`;
+
+      body.innerHTML = `
+        <div class="cf-reg-detail-head">
+          ${portraitSrc
+            ? `<img class="cf-reg-detail-portrait" src="${portraitSrc}" alt="${escHtml(r.name || 'Player')}">`
+            : `<div class="reg-avatar-fb" style="width:72px;height:84px">${escHtml((r.name || 'P').slice(0, 1).toUpperCase())}</div>`}
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+              ${statusBadge}
+              <span style="font-size:14px;color:var(--muted)">Ref: ${escHtml(r.refNumber || r.id)}</span>
+            </div>
+            <div style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:700;color:#FFFFFF;line-height:1.15">${escHtml(r.name || 'Player')}</div>
+            <div style="font-size:14px;color:var(--gold);margin-top:2px">${escHtml(roleDisp)} &middot; Age ${escHtml(r.age || '—')}</div>
+          </div>
+        </div>
+        <div class="cf-reg-detail-grid">
+          <div class="cf-reg-detail-cell"><div class="cf-reg-detail-k">Mobile Number</div><div class="cf-reg-detail-v">${escHtml(r.mobile || r.id)}</div></div>
+          <div class="cf-reg-detail-cell"><div class="cf-reg-detail-k">Jersey Kit</div><div class="cf-reg-detail-v">#${escHtml(r.jerseyNumber ?? '—')} (${escHtml(r.jerseySize || '—')})</div></div>
+          <div class="cf-reg-detail-cell"><div class="cf-reg-detail-k">UPI Transaction / Ref</div><div class="cf-reg-detail-v">${escHtml(r.paymentRef || 'Not entered')}</div></div>
+          <div class="cf-reg-detail-cell"><div class="cf-reg-detail-k">Submitted At</div><div class="cf-reg-detail-v">${escHtml(dtSub)}</div></div>
+          <div class="cf-reg-detail-cell" style="grid-column:1/-1"><div class="cf-reg-detail-k">CricHeroes Profile</div><div class="cf-reg-detail-v">${chHtml}</div></div>
+          ${dtResub ? `<div class="cf-reg-detail-cell"><div class="cf-reg-detail-k">Resubmitted</div><div class="cf-reg-detail-v">${escHtml(dtResub)}</div></div>` : ''}
+          ${dtRev ? `<div class="cf-reg-detail-cell"><div class="cf-reg-detail-k">Reviewed</div><div class="cf-reg-detail-v">${escHtml(dtRev)}</div></div>` : ''}
+          ${r.rejectionReason ? `<div class="cf-reg-detail-cell" style="grid-column:1/-1;border-color:var(--red)"><div class="cf-reg-detail-k" style="color:#FFB4AB">Admin Feedback</div><div class="cf-reg-detail-v">${escHtml(r.rejectionReason)}</div></div>` : ''}
+        </div>
+        ${shotSection}
+      `;
+
+      if (r.paymentScreenshotUrl) {
+        const zBtn = document.getElementById('regDetailZoomBtn');
+        const zImg = document.getElementById('regDetailShotImg');
+        const openZ = () => window.openPayShotZoom(r.paymentScreenshotUrl, `Payment · ${r.name || r.id}`);
+        if (zBtn) zBtn.onclick = openZ;
+        if (zImg) zImg.onclick = openZ;
+      }
+
+      if (r.status === 'pending') {
+        actions.innerHTML = `
+          <button type="button" class="btn btn-s" style="flex:1" onclick="approveRegistration('${escHtml(r.id)}');closeModal('regDetailModal')">Approve &amp; Add to Pool</button>
+          <button type="button" class="btn btn-d" style="flex:1" onclick="closeModal('regDetailModal');openRejectModal('${escHtml(r.id)}')">Decline / Return</button>
+          <button type="button" class="btn" onclick="closeModal('regDetailModal')">Close</button>
+        `;
+      } else if (r.status === 'rejected') {
+        actions.innerHTML = `
+          ${r.allowEdit
+            ? `<button type="button" class="btn btn-gold" onclick="copyRegEditLink('${escHtml(r.id)}')">Copy Edit Link</button>`
+            : `<button type="button" class="btn" onclick="toggleRegEditable('${escHtml(r.id)}', true);closeModal('regDetailModal')">Allow Edit</button>`}
+          <button type="button" class="btn btn-d" onclick="closeModal('regDetailModal');deleteRegistration('${escHtml(r.id)}')">Delete</button>
+          <button type="button" class="btn" onclick="closeModal('regDetailModal')">Close</button>
+        `;
+      } else {
+        actions.innerHTML = `
+          <button type="button" class="btn btn-d" onclick="closeModal('regDetailModal');deleteRegistration('${escHtml(r.id)}')">Delete Record</button>
+          <button type="button" class="btn" onclick="closeModal('regDetailModal')">Close</button>
+        `;
+      }
+      document.getElementById('regDetailModal')?.classList.add('open');
+    };
 
     window.approveRegistration = async (regId) => {
       if (!isAdmin) return;
