@@ -6525,3 +6525,56 @@ body.cf-desk-mode #minPublicNav {
   background: #0F0E0D;
   cursor: zoom-in;
 }
+
+/* Players Pool Table — keep crisp horizontal rows on phone & desktop */
+.cf-players-table-card {
+  padding: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cf-players-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+}
+
+.cf-players-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #1C1B1A;
+  white-space: nowrap;
+}
+
+.cf-players-table th,
+.cf-players-table td {
+  white-space: nowrap;
+  vertical-align: middle;
+  font-size: 14px;
+}
+
+.cf-players-table td[data-label="Player"] {
+  min-width: 150px;
+  white-space: normal;
+}
+
+.cf-players-table td[data-label="Team"] {
+  min-width: 110px;
+  white-space: normal;
+}
+
+@media (max-width: 640px) {
+  .cf-players-table th,
+  .cf-players-table td {
+    padding: 8px 8px;
+  }
+
+  .cf-players-table td[data-label="Player"] {
+    min-width: 130px;
+  }
+
+  .cf-players-table td[data-label="Actions"] > div {
+    flex-wrap: nowrap !important;
+  }
+}

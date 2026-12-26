@@ -2537,6 +2537,149 @@
     boot();
   }
 
+  // Universal mobile + desktop image decoder & compressor (supports JPG, PNG, WEBP, AVIF, GIF, BMP, SVG, JFIF & iPhone HEIC/HEIF)
+  let _heicLoaderPromise = null;
+  function loadHeic2Any() {
+    if (typeof global.heic2any === 'function') return Promise.resolve(global.heic2any);
+    if (_heicLoaderPromise) return _heicLoaderPromise;
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',
+      'https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js'
+    ];
+    _heicLoaderPromise = new Promise((resolve, reject) => {
+      let idx = 0;
+      const tryNext = () => {
+        if (typeof global.heic2any === 'function') { resolve(global.heic2any); return; }
+        if (idx >= urls.length) { reject(new Error('Could not load HEIC converter')); return; }
+        const s = document.createElement('script');
+        s.src = urls[idx++];
+        s.async = true;
+        s.onload = () => (typeof global.heic2any === 'function') ? resolve(global.heic2any) : tryNext();
+        s.onerror = () => tryNext();
+        document.head.appendChild(s);
+      };
+      tryNext();
+    });
+    return _heicLoaderPromise;
+  }
+
+  async function isHeicLikeFile(file) {
+    const name = String((file && file.name) || '');
+    const type = String((file && file.type) || '');
+    if (/\.(heic|heif|hif)$/i.test(name) || /image\/(hei[cf]|heic-sequence|heif-sequence)/i.test(type)) return true;
+    try {
+      const buf = await file.slice(0, 24).arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      if (bytes.length >= 12) {
+        const box = String.fromCharCode(bytes[4], bytes[5], bytes[6], bytes[7]);
+        const brand = String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]).toLowerCase();
+        if (box === 'ftyp' && ['heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1', 'heis', 'heim'].includes(brand)) return true;
+      }
+    } catch { }
+    return false;
+  }
+
+  function loadHtmlImageFromBlob(blob) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      let objUrl = '';
+      const cleanup = () => {
+        if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch { } objUrl = ''; }
+      };
+      img.onload = () => { cleanup(); resolve(img); };
+      img.onerror = () => {
+        cleanup();
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Image decoding failed'));
+        reader.onload = (ev) => {
+          const img2 = new Image();
+          img2.onload = () => resolve(img2);
+          img2.onerror = () => reject(new Error('Image decoding failed'));
+          img2.src = ev.target.result;
+        };
+        reader.readAsDataURL(blob);
+      };
+      try {
+        objUrl = URL.createObjectURL(blob);
+        img.src = objUrl;
+      } catch {
+        img.onerror();
+      }
+    });
+  }
+
+  async function decodeImageSource(blob) {
+    if (typeof global.createImageBitmap === 'function') {
+      try {
+        return await global.createImageBitmap(blob, { imageOrientation: 'from-image' });
+      } catch {
+        try {
+          return await global.createImageBitmap(blob);
+        } catch { }
+      }
+    }
+    return await loadHtmlImageFromBlob(blob);
+  }
+
+  async function cfCompressImage(file, maxW = 700, maxH = 1000, quality = 0.74, preserveAlpha = false) {
+    if (!file || typeof file.slice !== 'function' || file.size === 0) {
+      throw new Error('Selected file is empty or invalid');
+    }
+    let workBlob = file;
+    let triedHeic = false;
+    if (await isHeicLikeFile(file)) {
+      triedHeic = true;
+      const conv = await loadHeic2Any();
+      const converted = await conv({ blob: file, toType: 'image/jpeg', quality: 0.92 });
+      workBlob = Array.isArray(converted) ? converted[0] : converted;
+    }
+
+    let source;
+    try {
+      source = await decodeImageSource(workBlob);
+    } catch (decodeErr) {
+      if (!triedHeic) {
+        try {
+          const conv = await loadHeic2Any();
+          const converted = await conv({ blob: file, toType: 'image/jpeg', quality: 0.92 });
+          workBlob = Array.isArray(converted) ? converted[0] : converted;
+          source = await decodeImageSource(workBlob);
+        } catch {
+          const extMatch = String(file.name || '').match(/\.([a-z0-9]+)$/i);
+          const fmt = extMatch ? ` (.${extMatch[1].toUpperCase()})` : '';
+          throw new Error(`Unsupported or corrupted image format${fmt}. Please pick a JPG, PNG, WEBP, AVIF, or HEIC photo.`);
+        }
+      } else {
+        throw decodeErr;
+      }
+    }
+
+    try {
+      let w = source.width || source.naturalWidth || 0;
+      let h = source.height || source.naturalHeight || 0;
+      if (w <= 0 || h <= 0) throw new Error('Image dimensions could not be read');
+      if (w > maxW) { h = Math.max(1, Math.round(h * maxW / w)); w = maxW; }
+      if (h > maxH) { w = Math.max(1, Math.round(w * maxH / h)); h = maxH; }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const mimeHint = String(workBlob.type || file.type || file.name || '');
+      const usePng = preserveAlpha && /png|webp|svg|gif/i.test(mimeHint);
+      if (!usePng) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.drawImage(source, 0, 0, w, h);
+      return usePng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality);
+    } finally {
+      if (source && typeof source.close === 'function') {
+        try { source.close(); } catch { }
+      }
+    }
+  }
+
   global.CricForgeUI = {
     TEAM_BRANDS,
     refreshGlides: refreshAllGlides,
@@ -2556,6 +2699,7 @@
     emptyState: emptyStateHtml,
     confirm: cfConfirm,
     copyPrompt: cfCopyPrompt,
+    compressImage: cfCompressImage,
     mountCmd: (fn) => CmdPalette.mount(fn),
     openCmd: () => CmdPalette.open(),
     closeCmd: () => CmdPalette.close()

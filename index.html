@@ -5112,7 +5112,7 @@
                   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
                     <label for="tournLogoFile" class="btn"
                       style="padding:6px 12px;font-size:14px;min-height:38px;cursor:pointer">Upload logo</label>
-                    <input type="file" id="tournLogoFile" accept="image/*" style="display:none"
+                    <input type="file" id="tournLogoFile" accept="image/*,.heic,.heif,.hif,.avif,.webp,.bmp,.jfif" style="display:none"
                       onchange="uploadTournamentLogo(this)">
                     <button type="button" class="btn btn-d" id="removeTournLogoBtn"
                       style="display:none;padding:6px 12px;font-size:14px;min-height:38px"
@@ -6594,8 +6594,8 @@
           </div>
         </div>
         <div class="cf-pending-pool-strip" id="playersPendingBanner"></div>
-        <div class="card" style="overflow-x:auto">
-          <table class="cf-mob-stack-table">
+        <div class="card cf-players-table-card" style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+          <table class="cf-players-table">
             <thead>
               <tr>
                 <th id="selectPlayersTh" style="display:none;width:36px;text-align:center"><input type="checkbox"
@@ -7242,7 +7242,7 @@
         <label for="pPhotoFile" id="pPhotoFileLabel"
           style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border:1px solid var(--border2);border-radius:2px;cursor:pointer;font-size:14px;color:var(--text);background:var(--surface2)">Choose
           photo from device</label>
-        <input id="pPhotoFile" type="file" accept="image/*" style="display:none" onchange="previewPlayerPhoto(this)">
+        <input id="pPhotoFile" type="file" accept="image/*,.heic,.heif,.hif,.avif,.webp,.bmp,.jfif" style="display:none" onchange="previewPlayerPhoto(this)">
       </div>
       <div class="fr" style="display:flex;align-items:center;gap:8px">
         <input id="pIcon" type="checkbox" style="width:20px;height:20px;min-height:20px;accent-color:var(--gold)">
@@ -7278,7 +7278,7 @@
         <label for="tLogoFile" id="tLogoFileLabel"
           style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border:1px solid var(--border2);border-radius:2px;cursor:pointer;font-size:14px;font-weight:700;color:var(--gold)">Choose
           Team Logo</label>
-        <input type="file" id="tLogoFile" accept="image/*" style="display:none" onchange="previewTeamLogo(this)">
+        <input type="file" id="tLogoFile" accept="image/*,.heic,.heif,.hif,.avif,.webp,.bmp,.jfif" style="display:none" onchange="previewTeamLogo(this)">
         <input type="hidden" id="tLogo">
       </div>
       <input type="hidden" id="tEditId">
@@ -7328,7 +7328,7 @@
         <label for="qrFileInput" id="qrFileLabel"
           style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border:1px solid var(--border2);border-radius:2px;cursor:pointer;font-size:14px;font-weight:700;color:var(--gold)">Upload
           QR from device</label>
-        <input type="file" id="qrFileInput" accept="image/*" style="display:none" onchange="previewPaymentQr(this)">
+        <input type="file" id="qrFileInput" accept="image/*,.heic,.heif,.hif,.avif,.webp,.bmp,.jfif" style="display:none" onchange="previewPaymentQr(this)">
       </div>
       <div class="fr"><label>Fee / Payment Note (Optional)</label><input id="qrNoteInput"
           placeholder="e.g. Registration Fee: ₹200"></div>
@@ -10302,21 +10302,26 @@
     };
     // ── Photo helpers ──
     // Compress image via canvas and return base64 data URL
-    function compressImage(file, maxW = 700, maxH = 1000, quality = 0.78, preserveAlpha = false) {
-      return new Promise((resolve, reject) => {
+    async function compressImage(file, maxW = 700, maxH = 1000, quality = 0.78, preserveAlpha = false) {
+      if (window.CricForgeUI && typeof window.CricForgeUI.compressImage === 'function') {
+        return await window.CricForgeUI.compressImage(file, maxW, maxH, quality, preserveAlpha);
+      }
+      return await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('File reading failed'));
         reader.onload = e => {
           const img = new Image();
-          img.onerror = () => reject(new Error('Image loading failed'));
+          img.onerror = () => reject(new Error('Unsupported or invalid image file'));
           img.onload = () => {
             let w = img.width, h = img.height;
             if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
             if (h > maxH) { w = Math.round(w * maxH / h); h = maxH; }
             const canvas = document.createElement('canvas');
             canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
             const usePng = preserveAlpha && /png|webp|svg/i.test(file.type || '');
+            const ctx = canvas.getContext('2d');
+            if (!usePng) { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h); }
+            ctx.drawImage(img, 0, 0, w, h);
             resolve(usePng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality));
           };
           img.src = e.target.result;
@@ -10435,17 +10440,29 @@
         if (onResolved) onResolved(p.photo);
       }
     }
-    window.previewPlayerPhoto = (input) => {
-      const file = input.files[0]; if (!file) return;
-      const url = URL.createObjectURL(file);
-      document.getElementById('pPhotoPreview').src = url;
-      document.getElementById('pPhotoPreviewWrap').style.display = 'block';
-      document.getElementById('pPhotoFileLabel').textContent = '📷 Change photo';
-      document.getElementById('pPhoto').value = ''; // clear marker so save knows to upload
+    window.previewPlayerPhoto = async (input) => {
+      const file = input && input.files && input.files[0]; if (!file) return;
+      input._cfCompressedDataUrl = '';
+      const lbl = document.getElementById('pPhotoFileLabel');
+      if (lbl) lbl.textContent = 'Processing photo...';
+      try {
+        const dataUrl = await compressImage(file);
+        input._cfCompressedDataUrl = dataUrl;
+        document.getElementById('pPhotoPreview').src = dataUrl;
+        document.getElementById('pPhotoPreviewWrap').style.display = 'block';
+        if (lbl) lbl.textContent = '📷 Change photo';
+        document.getElementById('pPhoto').value = '';
+      } catch (e) {
+        input.value = '';
+        input._cfCompressedDataUrl = '';
+        if (lbl) lbl.textContent = '📷 Choose photo from device';
+        showMsg('Photo failed: ' + (e && e.message ? e.message : 'Unsupported image format'), 'err');
+      }
     };
     window.removePlayerPhotoPreview = () => {
       document.getElementById('pPhoto').value = '__remove__';
-      document.getElementById('pPhotoFile').value = '';
+      const fInp = document.getElementById('pPhotoFile');
+      if (fInp) { fInp.value = ''; fInp._cfCompressedDataUrl = ''; }
       document.getElementById('pPhotoPreview').src = '';
       document.getElementById('pPhotoPreviewWrap').style.display = 'none';
       document.getElementById('pPhotoFileLabel').textContent = '📷 Choose photo from device';
@@ -10470,7 +10487,7 @@
         showMsg('Compressing and saving photo...', 'ok');
         try {
           const pid = eid || (S().players.reduce((m, p) => Math.max(m, p.id), 0) + 1);
-          const dataUrl = await compressImage(file);
+          const dataUrl = fileInput._cfCompressedDataUrl || await compressImage(file);
           await savePhotoToFirestore(pid, gender, dataUrl);
           photo = 'stored'; // marker: photo is in Firestore playerPhotos collection
         } catch (e) { showMsg('Photo save failed: ' + e.message, 'err'); return; }
@@ -11318,14 +11335,13 @@
 
       try {
         const JsPdfCtor = await ensurePdfLibs();
-        const stamp = new Date().toLocaleString();
         const drafted = players.filter(p => p.team).length;
         const iconsCnt = players.filter(p => p.icon).length;
         const docPdf = createThemedPdf(
           JsPdfCtor,
           'CRICFORGE TOURNAMENT REGISTRY · OFFICIAL PLAYER LEDGER',
           'All Players Directory & Auction Status',
-          `${players.length} Registered Players  |  ${iconsCnt} Icon Stars  |  ${drafted} Sold  |  Exported ${stamp}`,
+          `${players.length} Registered Players  |  ${iconsCnt} Icon Stars  |  ${drafted} Sold`,
           'landscape'
         );
 
@@ -11444,12 +11460,11 @@
         const JsPdfCtor = await ensurePdfLibs();
         const players = S().players || [];
         const totalDrafted = players.filter(p => p.team).length;
-        const stamp = new Date().toLocaleString();
         const docPdf = createThemedPdf(
           JsPdfCtor,
           done ? 'CRICFORGE OFFICIAL RELEASE · AUCTION COMPLETE' : 'CRICFORGE TOURNAMENT DESK · LIVE ROSTERS',
           'Official Franchise Squads',
-          `${teams.length} Franchises  |  ${totalDrafted}/${players.length} Players Drafted  |  Generated ${stamp}`,
+          `${teams.length} Franchises  |  ${totalDrafted}/${players.length} Players Drafted`,
           'portrait'
         );
 
@@ -11691,9 +11706,10 @@
       wrap.innerHTML = `<div class="reg-grid">${list.map(r => {
         const roleDisp = r.role === 'Batsmen' ? 'Batter' : (r.role || 'All-rounder');
         const dt = r.createdAt ? new Date(r.createdAt).toLocaleString() : '—';
-        const storedImg = (!r.photoDataUrl && r.syncedPlayerId) ? getPhotoSync(r.syncedPlayerId, 'male') : '';
+        const storedImg = (!r.photoDataUrl && r.syncedPlayerId) ? getLinkedPlayerPhotoSync(r.syncedPlayerId) : '';
         const portraitSrc = r.photoDataUrl || storedImg || '';
-        const av = portraitSrc ? `<img class="reg-avatar" src="${portraitSrc}" alt="${escHtml(r.name || 'Player')}" loading="lazy" decoding="async">` : `<div class="reg-avatar-fb">${escHtml((r.name || 'P').slice(0, 1).toUpperCase())}</div>`;
+        const syncPidAttr = (!portraitSrc && r.syncedPlayerId) ? ` data-reg-sync-pid="${escHtml(r.syncedPlayerId)}"` : '';
+        const av = portraitSrc ? `<img class="reg-avatar" src="${portraitSrc}" alt="${escHtml(r.name || 'Player')}" loading="lazy" decoding="async">` : `<div class="reg-avatar-fb"${syncPidAttr}>${escHtml((r.name || 'P').slice(0, 1).toUpperCase())}</div>`;
         const shotPreview = r.paymentScreenshotUrl
           ? `<div class="cf-reg-shot-preview">
               <div style="display:flex;align-items:center;gap:8px;min-width:0">
@@ -11744,6 +11760,28 @@
               </div>`)}
         </div>`;
       }).join('')}</div>`;
+      wrap.querySelectorAll('[data-reg-sync-pid]').forEach(el => {
+        const pid = el.getAttribute('data-reg-sync-pid');
+        if (!pid || typeof loadPhotoFromFirestore !== 'function') return;
+        loadPhotoFromFirestore(pid, 'male').then(url => {
+          if (!url || !el.isConnected) return;
+          const img = document.createElement('img');
+          img.className = 'reg-avatar';
+          img.src = url;
+          img.alt = 'Player';
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          el.replaceWith(img);
+        }).catch(() => { });
+      });
+    }
+
+    function getLinkedPlayerPhotoSync(playerId) {
+      if (playerId === null || playerId === undefined || playerId === '') return '';
+      const cached = _photoMemCache[photoDocId(playerId)];
+      if (cached) return cached;
+      const pl = STATE.male.players.find(x => String(x.id) === String(playerId));
+      return pl ? resolvePlayerPhotoSync(pl) : '';
     }
 
     window.openPayShotZoom = (src, label = 'Payment Screenshot') => {
@@ -11772,7 +11810,7 @@
 
       let portraitSrc = r.photoDataUrl || '';
       if (!portraitSrc && r.syncedPlayerId) {
-        portraitSrc = getPhotoSync(r.syncedPlayerId, 'male') || '';
+        portraitSrc = getLinkedPlayerPhotoSync(r.syncedPlayerId) || '';
         if (!portraitSrc && typeof loadPhotoFromFirestore === 'function') {
           try { portraitSrc = await loadPhotoFromFirestore(r.syncedPlayerId, 'male') || ''; } catch { }
         }
@@ -11865,8 +11903,26 @@
       if (!isAdmin) return;
       const r = ALL_REGS.find(x => x.id === regId); if (!r) return;
       const g = 'male';
-      if (STATE.male.players.some(p => p.regId === r.id)) { showMsg('Player already in auction pool.', 'ok'); return; }
       try {
+        const nowTs = Date.now();
+        const existingPl = STATE[g].players.find(p => String(p.regId || '') === String(r.id));
+        if (existingPl) {
+          await updateDoc(regDocRef(r.id), {
+            status: 'approved', allowEdit: false, syncedPlayerId: existingPl.id,
+            reviewedAt: nowTs, rejectionReason: '', photoDataUrl: ''
+          });
+          r.status = 'approved';
+          r.allowEdit = false;
+          r.syncedPlayerId = existingPl.id;
+          r.reviewedAt = nowTs;
+          r.rejectionReason = '';
+          r.photoDataUrl = '';
+          PENDING_REGS.male = ALL_REGS.filter(x => x.status === 'pending');
+          renderRegistrations();
+          renderPlayers();
+          showMsg(`${r.name} synced to Approved list (Player #${existingPl.id}).`, 'ok');
+          return;
+        }
         const mx = STATE[g].players.reduce((m, p) => Math.max(m, p.id), 0) + 1;
         let photoVal = '';
         if (r.photoDataUrl) {
@@ -11879,8 +11935,21 @@
           cricheroes: r.cricheroes || '', paymentRef: r.paymentRef || '', role: r.role || 'All-rounder',
           icon: false, photo: photoVal, basePrice: 0, soldPrice: null, team: null, regId: r.id
         });
-        await saveToFirestore(g);
-        await updateDoc(regDocRef(r.id), { status: 'approved', allowEdit: false, syncedPlayerId: mx, reviewedAt: Date.now(), rejectionReason: '', photoDataUrl: '' });
+        const savedOk = await saveToFirestore(g);
+        if (!savedOk) throw new Error('Could not save player to tournament pool.');
+        await updateDoc(regDocRef(r.id), {
+          status: 'approved', allowEdit: false, syncedPlayerId: mx,
+          reviewedAt: nowTs, rejectionReason: '', photoDataUrl: ''
+        });
+        r.status = 'approved';
+        r.allowEdit = false;
+        r.syncedPlayerId = mx;
+        r.reviewedAt = nowTs;
+        r.rejectionReason = '';
+        r.photoDataUrl = '';
+        PENDING_REGS.male = ALL_REGS.filter(x => x.status === 'pending');
+        renderRegistrations();
+        renderPlayers();
         showMsg(`${r.name} approved and added as Player #${mx}!`, 'ok');
       } catch (e) {
         console.error('Approve failed:', e);

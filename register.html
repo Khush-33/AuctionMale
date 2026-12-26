@@ -1689,6 +1689,175 @@
         transition-duration: 0.01ms !important;
       }
     }
+
+    /* Mobile Single-Screen Fit — keep registration chrome compact so Step 1..4 fit comfortably above the fold */
+    @media (max-width: 640px) {
+      body {
+        padding: 10px 10px 16px;
+      }
+
+      .reg-brand-bar {
+        margin-bottom: 6px;
+        gap: 8px;
+      }
+
+      .reg-brand-logo {
+        height: 36px;
+        max-width: 170px;
+      }
+
+      .cf-powered-badge {
+        padding: 4px 8px;
+      }
+
+      .top-pill {
+        min-height: 36px;
+        padding: 0 10px;
+        font-size: 14px;
+      }
+
+      .top-links {
+        display: none;
+      }
+
+      .reg-bug-hdr {
+        margin-bottom: 0;
+        padding: 4px 10px;
+      }
+
+      .header {
+        margin-bottom: 8px;
+      }
+
+      .header h1 {
+        font-size: 23px;
+        line-height: 1.05;
+      }
+
+      .sub-tag {
+        display: none;
+      }
+
+      .mode-switch {
+        margin-bottom: 6px;
+        padding: 3px;
+      }
+
+      .mode-btn {
+        min-height: 38px;
+        padding: 6px 8px;
+        font-size: 14px;
+        gap: 6px;
+      }
+
+      .stepper {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        margin-bottom: 6px;
+      }
+
+      .step-pill {
+        min-height: 38px;
+        padding: 4px 3px;
+        font-size: 14px;
+        line-height: 1.1;
+        border-right: 1px solid var(--line) !important;
+        border-bottom: none !important;
+        word-break: keep-all;
+      }
+
+      .step-pill:last-child {
+        border-right: none !important;
+      }
+
+      .wiz-progress-rail {
+        margin-bottom: 8px;
+      }
+
+      .card {
+        padding: 12px 12px;
+      }
+
+      .step-title {
+        font-size: 21px;
+        margin-bottom: 2px;
+      }
+
+      .step-desc {
+        font-size: 14px;
+        margin-bottom: 10px;
+        line-height: 1.35;
+      }
+
+      .field {
+        margin-bottom: 10px;
+      }
+
+      .field label {
+        margin-bottom: 4px;
+      }
+
+      .field input {
+        min-height: 44px;
+        padding: 8px 10px;
+      }
+
+      .row2 {
+        grid-template-columns: 112px minmax(0, 1fr) !important;
+        gap: 8px;
+      }
+
+      .role-card {
+        min-height: 62px;
+        padding: 8px 4px;
+      }
+
+      .role-card span {
+        margin-bottom: 4px;
+      }
+
+      .size-chip {
+        min-height: 40px;
+      }
+
+      .photo-drop {
+        padding: 12px 10px;
+      }
+
+      .preview-box {
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .qr-box {
+        padding: 10px;
+        margin-bottom: 10px;
+      }
+
+      .qr-box img {
+        max-width: 150px;
+      }
+
+      .summary-chip {
+        padding: 10px 12px;
+        margin-bottom: 10px;
+      }
+
+      .nav-btns {
+        margin-top: 10px;
+        gap: 8px;
+      }
+
+      .btn {
+        min-height: 44px;
+        padding: 8px 12px;
+      }
+
+      .site-footer {
+        margin-top: 12px;
+        padding-top: 10px;
+        gap: 6px 12px;
+      }
+    }
   </style>
 </head>
 
@@ -1742,9 +1911,9 @@
     </div>
 
     <div class="stepper" id="stepper">
-      <div class="step-pill active" data-step="1">01 Identity</div>
-      <div class="step-pill" data-step="2">02 Kit & Role</div>
-      <div class="step-pill" data-step="3">03 Portrait</div>
+      <div class="step-pill active" data-step="1">01 Info</div>
+      <div class="step-pill" data-step="2">02 Kit</div>
+      <div class="step-pill" data-step="3">03 Photo</div>
       <div class="step-pill" data-step="4">04 Review</div>
     </div>
     <div class="wiz-progress-rail" id="wizardRail">
@@ -1899,11 +2068,11 @@
             <span style="display:block;font-size:16px;font-weight:700;color:var(--text)" id="photoLabel">Select portrait
               photograph *
             </span>
-            <span style="display:block;font-size:14px;color:var(--secondary);margin-top:4px">Required · JPG or PNG ·
+            <span style="display:block;font-size:14px;color:var(--secondary);margin-top:4px">Required · JPG, PNG, WEBP, HEIC or AVIF ·
               Sized
               automatically for broadcast cards</span>
           </label>
-          <input type="file" id="rPhotoFile" accept="image/*" style="display:none" onchange="onPhotoSelect(this)">
+          <input type="file" id="rPhotoFile" accept="image/*,.heic,.heif,.hif,.avif,.webp,.bmp,.jfif" style="display:none" onchange="onPhotoSelect(this)">
           <div class="field-inline-err" id="errPhoto" role="alert"></div>
 
           <div class="preview-box" id="photoPreviewBox">
@@ -1959,7 +2128,7 @@
               <span style="display:block;font-size:15px;font-weight:700;color:var(--text)" id="payShotLabel">Upload payment screenshot *</span>
               <span style="display:block;font-size:14px;color:var(--secondary);margin-top:3px">Required · Screenshot showing UPI transaction status / ID</span>
             </label>
-            <input type="file" id="rPayShotFile" accept="image/*" style="display:none" onchange="onPayShotSelect(this)">
+            <input type="file" id="rPayShotFile" accept="image/*,.heic,.heif,.hif,.avif,.webp,.bmp,.jfif" style="display:none" onchange="onPayShotSelect(this)">
             <div class="field-inline-err" id="errPayShot" role="alert"></div>
 
             <div class="preview-box" id="payShotPreviewBox">
@@ -2313,20 +2482,26 @@
       if (btn) btn.classList.add('sel');
     };
 
-    function compressImage(file, maxW = 700, maxH = 1000, quality = 0.74) {
-      return new Promise((resolve, reject) => {
+    async function compressImage(file, maxW = 700, maxH = 1000, quality = 0.74, preserveAlpha = false) {
+      if (window.CricForgeUI && typeof window.CricForgeUI.compressImage === 'function') {
+        return await window.CricForgeUI.compressImage(file, maxW, maxH, quality, preserveAlpha);
+      }
+      return await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('Failed to read file'));
         reader.onload = e => {
           const img = new Image();
-          img.onerror = () => reject(new Error('Invalid image file'));
+          img.onerror = () => reject(new Error('Unsupported or invalid image file'));
           img.onload = () => {
             let w = img.width, h = img.height;
             if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
             if (h > maxH) { w = Math.round(w * maxH / h); h = maxH; }
             const canvas = document.createElement('canvas');
             canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.src = e.target.result;
