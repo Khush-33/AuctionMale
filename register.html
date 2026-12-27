@@ -98,6 +98,7 @@
     }
 
     @media (min-width: 1280px) {
+
       .wrap,
       .site-footer {
         max-width: 680px;
@@ -935,6 +936,7 @@
     }
 
     @media (min-width: 1280px) {
+
       .wrap,
       .site-footer {
         max-width: 680px;
@@ -2068,11 +2070,13 @@
             <span style="display:block;font-size:16px;font-weight:700;color:var(--text)" id="photoLabel">Select portrait
               photograph *
             </span>
-            <span style="display:block;font-size:14px;color:var(--secondary);margin-top:4px">Required · JPG, PNG, WEBP, HEIC or AVIF ·
+            <span style="display:block;font-size:14px;color:var(--secondary);margin-top:4px">Required · JPG, PNG, WEBP,
+              HEIC or AVIF ·
               Sized
               automatically for broadcast cards</span>
           </label>
-          <input type="file" id="rPhotoFile" accept="image/*,.heic,.heif,.hif,.avif,.webp,.bmp,.jfif" style="display:none" onchange="onPhotoSelect(this)">
+          <input type="file" id="rPhotoFile" accept="image/*,.heic,.heif,.hif,.avif,.webp,.bmp,.jfif"
+            style="display:none" onchange="onPhotoSelect(this)">
           <div class="field-inline-err" id="errPhoto" role="alert"></div>
 
           <div class="preview-box" id="photoPreviewBox">
@@ -2115,7 +2119,8 @@
           </div>
 
           <div class="field" id="payShotField" style="display:none">
-            <label for="rPayShotFile">Payment screenshot * <span style="font-weight:500;color:var(--secondary)">(Required because QR payment is enabled)</span></label>
+            <label for="rPayShotFile">Payment screenshot * <span
+                style="font-weight:500;color:var(--secondary)">(Required because QR payment is enabled)</span></label>
             <label for="rPayShotFile" id="payShotDropZone" class="photo-drop" style="display:block;padding:16px 14px">
               <span style="margin-bottom:6px;display:flex;justify-content:center;color:var(--yellow)">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -2125,20 +2130,26 @@
                   <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
                 </svg>
               </span>
-              <span style="display:block;font-size:15px;font-weight:700;color:var(--text)" id="payShotLabel">Upload payment screenshot *</span>
-              <span style="display:block;font-size:14px;color:var(--secondary);margin-top:3px">Required · Screenshot showing UPI transaction status / ID</span>
+              <span style="display:block;font-size:15px;font-weight:700;color:var(--text)" id="payShotLabel">Upload
+                payment screenshot *</span>
+              <span style="display:block;font-size:14px;color:var(--secondary);margin-top:3px">Required · Screenshot
+                showing UPI transaction status / ID</span>
             </label>
-            <input type="file" id="rPayShotFile" accept="image/*,.heic,.heif,.hif,.avif,.webp,.bmp,.jfif" style="display:none" onchange="onPayShotSelect(this)">
+            <input type="file" id="rPayShotFile" accept="image/*,.heic,.heif,.hif,.avif,.webp,.bmp,.jfif"
+              style="display:none" onchange="onPayShotSelect(this)">
             <div class="field-inline-err" id="errPayShot" role="alert"></div>
 
             <div class="preview-box" id="payShotPreviewBox">
               <div class="preview-card-thumb" style="border-color:var(--success)">
-                <img id="payShotPreviewImg" src="assets/cricforge-logo.png" alt="Uploaded payment screenshot preview" style="object-fit:contain;background:#0F0E0D">
+                <img id="payShotPreviewImg" src="assets/cricforge-logo.png" alt="Uploaded payment screenshot preview"
+                  style="object-fit:contain;background:#0F0E0D">
                 <div class="preview-card-tag" style="background:var(--success);color:#141312">PAID</div>
               </div>
               <div style="flex:1;min-width:0">
-                <div style="font-family:var(--font-display);font-weight:700;font-size:18px;color:var(--text)">Payment Screenshot Attached</div>
-                <div style="font-size:14px;color:var(--secondary)">Will be sent to the tournament admin for verification.</div>
+                <div style="font-family:var(--font-display);font-weight:700;font-size:18px;color:var(--text)">Payment
+                  Screenshot Attached</div>
+                <div style="font-size:14px;color:var(--secondary)">Will be sent to the tournament admin for
+                  verification.</div>
                 <button type="button" class="btn" style="min-height:40px;margin-top:10px;padding:0 12px"
                   onclick="clearPayShot()">Remove screenshot</button>
               </div>
@@ -2184,7 +2195,7 @@
           <div class="summary-chip" id="pendingDetails" style="text-align:left"></div>
           <div class="nav-btns">
             <button type="button" class="btn" onclick='switchMode("status", true)'>Check status</button>
-            <a href="index.html?viewer=1" id="pendingShowcaseLink" class="btn btn-next">View showcase</a>
+            <a href="index.html" id="pendingShowcaseLink" class="btn btn-next">Go to Landing Page</a>
           </div>
         </div>
       </div>
@@ -2328,7 +2339,7 @@
     const qrDocRef = () => tenantId === 'main' ? doc(db, 'auction', 'paymentQr') : doc(db, 'tenants', tenantId, 'public', 'paymentQr');
 
     if (isPortalScoped) {
-      ['topShowcaseLink', 'pendingShowcaseLink', 'statusShowcaseLink'].forEach(id => {
+      ['topShowcaseLink', 'statusShowcaseLink'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
       });
