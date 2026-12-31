@@ -6572,6 +6572,8 @@
             <option value="normal">Normal only</option>
           </select>
           <div style="display:none;gap:8px;margin-left:auto;align-items:center;flex-wrap:wrap" id="playersAdminActions">
+            <button type="button" class="btn" id="fixShiftedPhotosBtn"
+              onclick="openPhotoRepairModal()">Fix Photos</button>
             <button type="button" class="btn btn-d" id="togglePlayerRemoveModeBtn"
               onclick="togglePlayerRemoveMode()">Remove Players</button>
             <button class="btn btn-p" id="addPlayerBtn" onclick="openAddPlayer()">+ Add Player</button>
@@ -7254,6 +7256,35 @@
           onclick="removePlayerFromModal()">Remove</button>
         <button class="btn btn-p" onclick="savePlayer()">Save Player</button>
         <button class="btn" onclick="closeModal('addPlayerModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIX SHIFTED PLAYER PHOTOS MODAL (Admin) -->
+  <div class="ov" id="photoRepairModal" onclick="maybeClose('photoRepairModal',event)">
+    <div class="modal" style="max-width:740px"><button class="cx" aria-label="Close dialog"
+        onclick="closeModal('photoRepairModal')">✕</button>
+      <h3>Fix Shifted Player Photos</h3>
+      <div style="font-size:14px;color:var(--secondary);line-height:1.5;margin-bottom:12px">
+        Preview current vs. realigned portraits before saving. Pick an offset (e.g. <strong>+1</strong> pulls from the next ID, <strong>-1</strong> pulls from the previous ID) or adjust any individual row below.
+      </div>
+      <div class="cf-repair-controls">
+        <div class="fr" style="margin:0"><label for="repairFromId">From ID</label><input id="repairFromId" type="number" min="1" oninput="renderPhotoRepairPreview()"></div>
+        <div class="fr" style="margin:0"><label for="repairToId">To ID</label><input id="repairToId" type="number" min="1" oninput="renderPhotoRepairPreview()"></div>
+        <div class="fr" style="margin:0"><label for="repairOffset">Shift Offset</label><input id="repairOffset" type="number" value="0" oninput="renderPhotoRepairPreview()"></div>
+      </div>
+      <div class="cf-repair-presets">
+        <button type="button" class="btn" style="padding:4px 10px;min-height:38px;font-size:14px" onclick="setPhotoRepairPreset(1)">Take from +1</button>
+        <button type="button" class="btn" style="padding:4px 10px;min-height:38px;font-size:14px" onclick="setPhotoRepairPreset(2)">Take from +2</button>
+        <button type="button" class="btn" style="padding:4px 10px;min-height:38px;font-size:14px" onclick="setPhotoRepairPreset(-1)">Take from -1</button>
+        <button type="button" class="btn" style="padding:4px 10px;min-height:38px;font-size:14px" onclick="setPhotoRepairPreset(-2)">Take from -2</button>
+        <button type="button" class="btn" style="padding:4px 10px;min-height:38px;font-size:14px" onclick="setPhotoRepairPreset(0)">Reset (Keep)</button>
+      </div>
+      <div id="photoRepairOrphanNote" style="display:none;font-size:14px;color:var(--green);margin-bottom:10px"></div>
+      <div class="cf-repair-list" id="photoRepairPreview"></div>
+      <div class="mbtns" style="margin-top:14px">
+        <button type="button" class="btn btn-p" id="applyPhotoRepairBtn" onclick="applyPhotoRepair()">Apply Photo Fix</button>
+        <button type="button" class="btn" onclick="closeModal('photoRepairModal')">Cancel</button>
       </div>
     </div>
   </div>
@@ -10719,6 +10750,228 @@
     window.removePlayerFromModal = async () => {
       const eid = document.getElementById('pEditId').value;
       if (eid) await window.removePlayer(eid);
+    };
+
+    let _repairSourceSnapshot = new Map();
+    let _repairRowOverrides = new Map();
+
+    window.setPhotoRepairPreset = (offset) => {
+      const offInp = document.getElementById('repairOffset');
+      if (offInp) offInp.value = String(offset);
+      _repairRowOverrides.clear();
+      window.renderPhotoRepairPreview();
+    };
+
+    window.setPhotoRepairRowOverride = (pid, srcKey) => {
+      _repairRowOverrides.set(String(pid), srcKey);
+      window.renderPhotoRepairPreview();
+    };
+
+    window.openPhotoRepairModal = async () => {
+      if (!isAdmin) return;
+      const players = [...(S().players || [])].sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+      if (!players.length) { showMsg('No players in pool.', 'err'); return; }
+
+      _repairSourceSnapshot = new Map();
+      _repairRowOverrides = new Map();
+      const maxId = players.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0);
+      const fromEl = document.getElementById('repairFromId');
+      const toEl = document.getElementById('repairToId');
+      const offEl = document.getElementById('repairOffset');
+      if (fromEl) fromEl.value = String(players[0].id);
+      if (toEl) toEl.value = String(maxId);
+      if (offEl) offEl.value = '0';
+
+      const prevEl = document.getElementById('photoRepairPreview');
+      if (prevEl) prevEl.innerHTML = '<div style="padding:16px;text-align:center;font-size:14px;color:var(--secondary)">Loading current player photos for preview...</div>';
+      const noteEl = document.getElementById('photoRepairOrphanNote');
+      if (noteEl) noteEl.style.display = 'none';
+      document.getElementById('photoRepairModal').classList.add('open');
+
+      // Load all current surviving player photos into a frozen snapshot map
+      await Promise.all(players.map(async p => {
+        let kind = 'none';
+        let dataUrl = '';
+        if (p.photo === 'stored') {
+          dataUrl = await loadPhotoFromFirestore(p, gender) || '';
+          if (dataUrl) kind = 'stored';
+        } else if (p.photo) {
+          kind = 'url';
+          dataUrl = String(p.photo).trim();
+        }
+        _repairSourceSnapshot.set(String(p.id), {
+          slotId: Number(p.id),
+          label: `#${p.id} ${p.name}`,
+          kind,
+          dataUrl,
+          oldDocKey: p.photo === 'stored' ? photoDocId(playerPhotoKey(p)) : ''
+        });
+      }));
+
+      // Probe trailing slots (maxId + 1 .. maxId + 5) in case old orphaned Firestore photo docs still exist
+      let orphanCount = 0;
+      await Promise.all([1, 2, 3, 4, 5].map(async delta => {
+        const probeId = maxId + delta;
+        const probeDocKey = photoDocId(probeId);
+        if (_repairSourceSnapshot.has(String(probeId))) return;
+        try {
+          const snap = await getDoc(doc(db, 'playerPhotos', probeDocKey));
+          if (snap.exists() && snap.data().dataUrl) {
+            orphanCount++;
+            _repairSourceSnapshot.set(String(probeId), {
+              slotId: probeId,
+              label: `#${probeId} (Recovered Orphan Slot)`,
+              kind: 'stored',
+              dataUrl: snap.data().dataUrl,
+              oldDocKey: probeDocKey
+            });
+          }
+        } catch { }
+      }));
+
+      if (noteEl && orphanCount > 0) {
+        noteEl.textContent = `Found ${orphanCount} orphaned photo slot(s) after #${maxId} — available in +1 / +2 / dropdown options!`;
+        noteEl.style.display = 'block';
+      }
+      window.renderPhotoRepairPreview();
+    };
+
+    function computeRepairSourceForPlayer(p, fromId, toId, offset) {
+      const pid = Number(p.id);
+      const pidKey = String(pid);
+      if (_repairRowOverrides.has(pidKey)) {
+        const ov = _repairRowOverrides.get(pidKey);
+        if (ov === '__clear__') return { mode: 'clear', srcKey: '__clear__', snap: null };
+        if (ov === '__keep__') return { mode: 'keep', srcKey: pidKey, snap: _repairSourceSnapshot.get(pidKey) || null };
+        return { mode: 'move', srcKey: ov, snap: _repairSourceSnapshot.get(ov) || null };
+      }
+      if (pid >= fromId && pid <= toId && offset !== 0) {
+        const candKey = String(pid + offset);
+        const snap = _repairSourceSnapshot.get(candKey) || null;
+        if (snap && snap.dataUrl) return { mode: 'move', srcKey: candKey, snap };
+        return { mode: 'keep', srcKey: pidKey, snap: _repairSourceSnapshot.get(pidKey) || null };
+      }
+      return { mode: 'keep', srcKey: pidKey, snap: _repairSourceSnapshot.get(pidKey) || null };
+    }
+
+    window.renderPhotoRepairPreview = () => {
+      const prevEl = document.getElementById('photoRepairPreview');
+      if (!prevEl) return;
+      const players = [...(S().players || [])].sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+      const fromId = parseInt(document.getElementById('repairFromId')?.value || '1', 10) || 1;
+      const toId = parseInt(document.getElementById('repairToId')?.value || String(players.length), 10) || players.length;
+      const offset = parseInt(document.getElementById('repairOffset')?.value || '0', 10) || 0;
+
+      const allSourceChoices = Array.from(_repairSourceSnapshot.values())
+        .filter(s => s.dataUrl)
+        .sort((a, b) => a.slotId - b.slotId);
+
+      prevEl.innerHTML = players.map(p => {
+        const curSnap = _repairSourceSnapshot.get(String(p.id)) || { dataUrl: '' };
+        const plan = computeRepairSourceForPlayer(p, fromId, toId, offset);
+        const nextUrl = plan.mode === 'clear' ? '' : (plan.snap ? plan.snap.dataUrl : '');
+        const selVal = _repairRowOverrides.has(String(p.id))
+          ? _repairRowOverrides.get(String(p.id))
+          : (plan.mode === 'move' ? plan.srcKey : '__keep__');
+
+        const curThumb = curSnap.dataUrl
+          ? `<img class="cf-repair-thumb" src="${curSnap.dataUrl}" alt="">`
+          : `<div class="cf-repair-empty">—</div>`;
+        const nextThumb = nextUrl
+          ? `<img class="cf-repair-thumb" style="${plan.mode === 'move' ? 'border-color:var(--green)' : ''}" src="${nextUrl}" alt="">`
+          : `<div class="cf-repair-empty">—</div>`;
+
+        const statusHint = plan.mode === 'move'
+          ? `<span style="color:var(--green);font-weight:700">From #${escHtml(plan.srcKey)}</span>`
+          : (plan.mode === 'clear' ? `<span style="color:var(--red);font-weight:700">Cleared</span>` : `<span style="color:var(--secondary)">Unchanged</span>`);
+
+        const opts = [
+          `<option value="__keep__"${selVal === '__keep__' ? ' selected' : ''}>Keep current (#${p.id})</option>`,
+          ...allSourceChoices.map(sc => `<option value="${sc.slotId}"${selVal === String(sc.slotId) ? ' selected' : ''}>Photo from ${escHtml(sc.label)}</option>`),
+          `<option value="__clear__"${selVal === '__clear__' ? ' selected' : ''}>Clear photo</option>`
+        ].join('');
+
+        return `<div class="cf-repair-row">
+          <div style="min-width:0">
+            <div style="font-size:15px;font-weight:700;color:var(--text)">#${p.id} ${escHtml(p.name)}</div>
+            <div style="font-size:14px">${statusHint}</div>
+          </div>
+          <div class="cf-repair-thumb-box">${curThumb}<span style="font-size:14px;color:var(--secondary)">Now</span></div>
+          <div class="cf-repair-thumb-box">${nextThumb}<span style="font-size:14px;color:var(--secondary)">New</span></div>
+          <select aria-label="Source photo for ${escHtml(p.name)}" onchange="setPhotoRepairRowOverride(${p.id}, this.value)" style="width:100%;min-height:42px;padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:16px">${opts}</select>
+        </div>`;
+      }).join('');
+    };
+
+    window.applyPhotoRepair = async () => {
+      if (!isAdmin) return;
+      const btn = document.getElementById('applyPhotoRepairBtn');
+      const prevTxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving Photos...'; }
+      try {
+        const players = S().players || [];
+        const fromId = parseInt(document.getElementById('repairFromId')?.value || '1', 10) || 1;
+        const toId = parseInt(document.getElementById('repairToId')?.value || String(players.length), 10) || players.length;
+        const offset = parseInt(document.getElementById('repairOffset')?.value || '0', 10) || 0;
+
+        let changed = 0;
+        const newPhotoOps = [];
+        const oldDocsPossiblyUnused = new Set();
+
+        for (const p of players) {
+          const plan = computeRepairSourceForPlayer(p, fromId, toId, offset);
+          if (plan.mode === 'keep') continue;
+          if (p.photo === 'stored') oldDocsPossiblyUnused.add(photoDocId(playerPhotoKey(p)));
+
+          if (plan.mode === 'clear' || !plan.snap || !plan.snap.dataUrl) {
+            p.photo = '';
+            p.photoKey = '';
+            changed++;
+          } else if (plan.snap.kind === 'url') {
+            p.photo = plan.snap.dataUrl;
+            p.photoKey = '';
+            changed++;
+          } else {
+            const freshKey = makePhotoKey();
+            const docK = photoDocId(freshKey);
+            _photoMemCache[docK] = plan.snap.dataUrl;
+            newPhotoOps.push(setDoc(doc(db, 'playerPhotos', docK), { dataUrl: plan.snap.dataUrl }));
+            p.photo = 'stored';
+            p.photoKey = freshKey;
+            changed++;
+          }
+        }
+
+        if (!changed) {
+          closeModal('photoRepairModal');
+          showMsg('No photo changes selected.', 'ok');
+          return;
+        }
+
+        if (newPhotoOps.length) await Promise.all(newPhotoOps);
+        const savedOk = await saveToFirestore(gender);
+        if (!savedOk) throw new Error('Could not update players list');
+
+        const activePhotoDocIds = new Set(
+          (S().players || []).filter(p => p.photo === 'stored').map(p => photoDocId(playerPhotoKey(p)))
+        );
+        const cleanupTasks = Array.from(oldDocsPossiblyUnused)
+          .filter(k => !activePhotoDocIds.has(k))
+          .map(k => {
+            delete _photoMemCache[k];
+            return deleteDoc(doc(db, 'playerPhotos', k)).catch(() => { });
+          });
+        if (cleanupTasks.length) await Promise.allSettled(cleanupTasks);
+
+        closeModal('photoRepairModal');
+        renderAll();
+        showMsg(`Updated photos for ${changed} player${changed === 1 ? '' : 's'} cleanly!`, 'ok');
+      } catch (e) {
+        console.error('Photo repair failed:', e);
+        showMsg('Photo repair failed: ' + (e.message || 'Check connection'), 'err');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = prevTxt || 'Apply Photo Fix'; }
+      }
     };
     window.quickSell = (id) => {
       if (!isAdmin) return;
