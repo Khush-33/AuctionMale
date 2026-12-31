@@ -11240,7 +11240,7 @@
     window.addEventListener('resize', updateStickyOffsets, { passive: true });
 
     // ═══════════════════════════════════════════════════════
-    // DOWNLOAD PLAYERS PPT
+    // DOWNLOAD PLAYERS PPT (Website Theme, Times New Roman, Large Logo)
     // ═══════════════════════════════════════════════════════
     window.downloadPPT = async function () {
       const btn = document.querySelector('[onclick="downloadPPT()"]');
@@ -11248,7 +11248,6 @@
       showMsg('Generating PPT, please wait…', 'ok');
 
       try {
-        // Load PptxGenJS from CDN if not already loaded
         if (!window.PptxGenJS) {
           await new Promise((resolve, reject) => {
             const s = document.createElement('script');
@@ -11261,9 +11260,24 @@
 
         const pptx = new PptxGenJS();
         pptx.layout = 'LAYOUT_WIDE'; // 13.33" x 7.5"
+        const PPT_FONT = 'Times New Roman';
+        const PT = {
+          bg: '141312',       // #141312 obsidian
+          surface: '1C1B1A',  // #1C1B1A charcoal surface
+          raised: '2B2A28',   // #2B2A28 elevated panel
+          line: '58423B',     // #58423B warm border
+          primary: 'B4431F',  // #B4431F terracotta primary
+          coral: 'FFB59F',    // #FFB59F soft coral accent
+          teal: '80D5CB',     // #80D5CB secondary teal
+          tealDeep: '007068', // #007068 deep teal
+          text: 'E6E2DF',     // #E6E2DF warm light text
+          white: 'FFFFFF',
+          muted: 'DFC0B7',    // #DFC0B7 warm cream muted
+          outline: 'A68B83'
+        };
+
         const players = S().players;
         const teams = S().teams || [];
-        const accentHex = 'B9F12F';
         const tournName = (currentTid !== 'main' && currentTenantMeta && currentTenantMeta.tournamentName)
           ? currentTenantMeta.tournamentName
           : 'CricForge';
@@ -11276,41 +11290,42 @@
           } catch { return false; }
         };
 
-        // ── Cover Slide (Tournament Logo + Name + Team Logo Strip) ──
+        const decorateSlideChrome = (slideObj) => {
+          slideObj.background = { color: PT.bg };
+          slideObj.addShape('rect', { x: 0, y: 0, w: 13.33, h: 0.08, fill: { color: PT.primary } });
+          slideObj.addShape('rect', { x: 0, y: 0.08, w: 3.7, h: 0.035, fill: { color: PT.teal } });
+          slideObj.addShape('rect', { x: 0.16, y: 0.16, w: 13.01, h: 7.18, fill: { type: 'none' }, line: { color: PT.line, width: 0.75 } });
+        };
+
+        // ── Cover Slide (Big Tournament Logo + Name + Team Strip) ──
         const ts = pptx.addSlide();
-        ts.background = { color: '0B3048' };
-        ts.addShape('rect', { x: 0, y: 0, w: 13.33, h: 0.08, fill: { color: accentHex } });
-        const hasCoverLogo = safePptImage(ts, tournLogo, { x: 5.86, y: 0.75, w: 1.6, h: 1.6, sizing: { type: 'contain', w: 1.6, h: 1.6 } }); // cover logo
-        function safeAddCoverLogo() {
-          return safePptImage(ts, tournLogo, {
-            x: 5.86, y: 0.75, w: 1.6, h: 1.6,
-            sizing: { type: 'contain', w: 1.6, h: 1.6 }
-          });
-        }
+        decorateSlideChrome(ts);
+        ts.addShape('rect', { x: 5.26, y: 0.42, w: 2.8, h: 2.8, fill: { color: PT.surface }, line: { color: PT.line, width: 1.5 } });
+        const hasCoverLogo = safePptImage(ts, tournLogo, { x: 5.41, y: 0.57, w: 2.5, h: 2.5, sizing: { type: 'contain', w: 2.5, h: 2.5 } });
         if (!hasCoverLogo) {
-          ts.addText('🏏', { x: 5.9, y: 0.9, w: 1.5, h: 1.1, fontSize: 52, align: 'center' });
+          ts.addText('CF', { x: 5.26, y: 1.05, w: 2.8, h: 1.5, fontSize: 64, bold: true, italic: true, color: PT.coral, fontFace: PPT_FONT, align: 'center' });
         }
         ts.addText(`${tournName} — Official Roster`, {
-          x: 0.5, y: 2.55, w: 12.33, h: 1.2,
-          fontSize: 40, bold: true, color: 'F2F0E9', fontFace: 'Georgia', italic: true, align: 'center'
+          x: 0.5, y: 3.38, w: 12.33, h: 1.0,
+          fontSize: 44, bold: true, italic: true, color: PT.white, fontFace: PPT_FONT, align: 'center'
         });
         ts.addText(`${teams.length} Participating Franchises  ·  ${players.length} Players`, {
-          x: 0.5, y: 3.75, w: 12.33, h: 0.55,
-          fontSize: 18, color: accentHex, fontFace: 'Arial', align: 'center'
+          x: 0.5, y: 4.38, w: 12.33, h: 0.55,
+          fontSize: 21, bold: true, color: PT.teal, fontFace: PPT_FONT, align: 'center'
         });
         if (teams.length) {
           const stripTeams = teams.slice(0, 8);
-          const slotW = Math.min(1.5, 11.8 / stripTeams.length);
+          const slotW = Math.min(1.55, 11.8 / stripTeams.length);
           const startX = (13.33 - stripTeams.length * slotW) / 2;
           stripTeams.forEach((tm, idx) => {
             const cx = startX + idx * slotW + slotW / 2;
-            if (!safePptImage(ts, tm.logo, { x: cx - 0.36, y: 4.75, w: 0.72, h: 0.72, sizing: { type: 'contain', w: 0.72, h: 0.72 } })) {
-              ts.addShape('rect', { x: cx - 0.34, y: 4.77, w: 0.68, h: 0.68, fill: { color: '0B3048' }, line: { color: accentHex, width: 1 } });
-              ts.addText(String(tm.name || 'T').slice(0, 2).toUpperCase(), { x: cx - 0.34, y: 4.82, w: 0.68, h: 0.58, fontSize: 16, bold: true, color: accentHex, align: 'center' });
+            ts.addShape('rect', { x: cx - 0.45, y: 5.05, w: 0.9, h: 0.9, fill: { color: PT.surface }, line: { color: PT.line, width: 1 } });
+            if (!safePptImage(ts, tm.logo, { x: cx - 0.4, y: 5.1, w: 0.8, h: 0.8, sizing: { type: 'contain', w: 0.8, h: 0.8 } })) {
+              ts.addText(String(tm.name || 'T').slice(0, 2).toUpperCase(), { x: cx - 0.45, y: 5.2, w: 0.9, h: 0.6, fontSize: 18, bold: true, color: PT.coral, fontFace: PPT_FONT, align: 'center' });
             }
             ts.addText(String(tm.name || ''), {
-              x: startX + idx * slotW + 0.04, y: 5.55, w: slotW - 0.08, h: 0.5,
-              fontSize: 9.5, color: 'F2F0E9', fontFace: 'Arial', align: 'center'
+              x: startX + idx * slotW + 0.04, y: 6.02, w: slotW - 0.08, h: 0.55,
+              fontSize: 12, bold: true, color: PT.text, fontFace: PPT_FONT, align: 'center'
             });
           });
         }
@@ -11320,28 +11335,31 @@
           for (let pageStart = 0; pageStart < teams.length; pageStart += 8) {
             const batch = teams.slice(pageStart, pageStart + 8);
             const fSlide = pptx.addSlide();
-            fSlide.background = { color: '0B3048' };
-            fSlide.addShape('rect', { x: 0, y: 0, w: 13.33, h: 0.08, fill: { color: accentHex } });
-            safePptImage(fSlide, tournLogo, { x: 0.5, y: 0.28, w: 0.65, h: 0.65, sizing: { type: 'contain', w: 0.65, h: 0.65 } });
+            decorateSlideChrome(fSlide);
+            fSlide.addShape('rect', { x: 0.45, y: 0.25, w: 1.15, h: 1.15, fill: { color: PT.surface }, line: { color: PT.line, width: 1 } });
+            if (!safePptImage(fSlide, tournLogo, { x: 0.52, y: 0.32, w: 1.01, h: 1.01, sizing: { type: 'contain', w: 1.01, h: 1.01 } })) {
+              fSlide.addText('CF', { x: 0.45, y: 0.5, w: 1.15, h: 0.65, fontSize: 28, bold: true, italic: true, color: PT.coral, fontFace: PPT_FONT, align: 'center' });
+            }
             fSlide.addText(`${tournName} — Franchises (${pageStart + 1}–${pageStart + batch.length})`, {
-              x: tournLogo ? 1.3 : 0.5, y: 0.32, w: 11.2, h: 0.6,
-              fontSize: 24, bold: true, italic: true, color: 'F2F0E9', fontFace: 'Georgia'
+              x: 1.8, y: 0.45, w: 11.1, h: 0.75,
+              fontSize: 28, bold: true, italic: true, color: PT.white, fontFace: PPT_FONT
             });
             batch.forEach((tm, idx) => {
               const col = idx % 4;
               const row = Math.floor(idx / 4);
               const x = 0.55 + col * 3.12;
-              const y = 1.25 + row * 2.85;
-              fSlide.addShape('rect', { x, y, w: 2.92, h: 2.6, fill: { color: '0B3048' }, line: { color: '0B3048', width: 1.2 } });
-              if (!safePptImage(fSlide, tm.logo, { x: x + 0.91, y: y + 0.22, w: 1.1, h: 1.1, sizing: { type: 'contain', w: 1.1, h: 1.1 } })) {
-                fSlide.addShape('rect', { x: x + 0.96, y: y + 0.27, w: 1.0, h: 1.0, fill: { color: '0B3048' }, line: { color: accentHex, width: 1 } });
-                fSlide.addText(String(tm.name || 'T').slice(0, 2).toUpperCase(), { x: x + 0.96, y: y + 0.35, w: 1.0, h: 0.85, fontSize: 24, bold: true, color: accentHex, align: 'center' });
+              const y = 1.62 + row * 2.75;
+              fSlide.addShape('rect', { x, y, w: 2.92, h: 2.55, fill: { color: PT.surface }, line: { color: PT.line, width: 1.2 } });
+              fSlide.addShape('rect', { x, y, w: 2.92, h: 0.06, fill: { color: idx % 2 === 0 ? PT.primary : PT.tealDeep } });
+              fSlide.addShape('rect', { x: x + 0.86, y: y + 0.16, w: 1.2, h: 1.2, fill: { color: PT.bg }, line: { color: PT.line, width: 0.8 } });
+              if (!safePptImage(fSlide, tm.logo, { x: x + 0.91, y: y + 0.21, w: 1.1, h: 1.1, sizing: { type: 'contain', w: 1.1, h: 1.1 } })) {
+                fSlide.addText(String(tm.name || 'T').slice(0, 2).toUpperCase(), { x: x + 0.86, y: y + 0.4, w: 1.2, h: 0.7, fontSize: 26, bold: true, color: PT.coral, fontFace: PPT_FONT, align: 'center' });
               }
-              fSlide.addText(String(tm.name || ''), { x: x + 0.14, y: y + 1.45, w: 2.64, h: 0.45, fontSize: 13.5, bold: true, italic: true, color: 'F2F0E9', fontFace: 'Georgia', align: 'center' });
-              fSlide.addText(String(tm.owner || 'Franchise Squad'), { x: x + 0.14, y: y + 1.9, w: 2.64, h: 0.3, fontSize: 10, color: 'F2F0E9', fontFace: 'Arial', align: 'center' });
+              fSlide.addText(String(tm.name || ''), { x: x + 0.12, y: y + 1.42, w: 2.68, h: 0.45, fontSize: 16, bold: true, italic: true, color: PT.white, fontFace: PPT_FONT, align: 'center' });
+              fSlide.addText(String(tm.owner || 'Franchise Squad'), { x: x + 0.12, y: y + 1.86, w: 2.68, h: 0.3, fontSize: 12, color: PT.muted, fontFace: PPT_FONT, align: 'center' });
               const soldCnt = players.filter(pl => pl.team === tm.id).length;
               fSlide.addText(`Purse ₹${Number(tm.budget || 0).toLocaleString('en-IN')} · ${soldCnt} Players`, {
-                x: x + 0.14, y: y + 2.2, w: 2.64, h: 0.28, fontSize: 9.5, bold: true, color: accentHex, fontFace: 'Arial', align: 'center'
+                x: x + 0.12, y: y + 2.16, w: 2.68, h: 0.32, fontSize: 11.5, bold: true, color: PT.teal, fontFace: PPT_FONT, align: 'center'
               });
             });
           }
@@ -11350,133 +11368,134 @@
         // ── One slide per player ──
         for (const p of players) {
           const slide = pptx.addSlide();
-          slide.background = { color: '0B3048' };
+          decorateSlideChrome(slide);
 
-          // Left photo background box
+          // Left photo frame matching website card
           slide.addShape('rect', {
-            x: 0.2, y: 0.2, w: 5.0, h: 7.1,
-            fill: { color: '0B3048' },
-            line: { color: accentHex, width: 1.5 }
+            x: 0.32, y: 0.28, w: 4.9, h: 6.72,
+            fill: { color: PT.surface },
+            line: { color: p.icon ? PT.coral : PT.line, width: 1.5 }
           });
 
-          // Attempt to embed the player photo from Firestore (uploaded via Players tab)
           let photoLoaded = false;
           if (p.photo === 'stored') {
-            // Photo was uploaded via the Players tab → fetch base64 dataUrl from Firestore
             const dataUrl = await loadPhotoFromFirestore(p, gender);
-            if (dataUrl) {
-              slide.addImage({
-                data: dataUrl,
-                x: 0.2, y: 0.2, w: 5.0, h: 7.1,
-                sizing: { type: 'contain', w: 5.0, h: 7.1 }
-              });
+            if (safePptImage(slide, dataUrl, { x: 0.42, y: 0.38, w: 4.7, h: 6.52, sizing: { type: 'contain', w: 4.7, h: 6.52 } })) {
               photoLoaded = true;
             }
           }
           if (!photoLoaded) {
-            slide.addText('🧑', {
-              x: 0.2, y: 2.8, w: 5.0, h: 1.5, fontSize: 72, align: 'center'
+            slide.addText(String(p.name || 'P').slice(0, 2).toUpperCase(), {
+              x: 0.32, y: 2.6, w: 4.9, h: 1.6, fontSize: 72, bold: true, italic: true, color: PT.coral, fontFace: PPT_FONT, align: 'center'
             });
           }
 
           // ID badge (top-left over photo)
           slide.addShape('rect', {
-            x: 0.25, y: 0.25, w: 1.1, h: 0.48,
-            fill: { color: p.icon ? 'f59e0b' : accentHex }
+            x: 0.42, y: 0.38, w: 1.25, h: 0.54,
+            fill: { color: p.icon ? PT.primary : PT.tealDeep }
           });
           slide.addText(`#${p.id}`, {
-            x: 0.25, y: 0.25, w: 1.1, h: 0.48,
-            fontSize: 17, bold: true, color: 'ffffff', fontFace: 'Arial', align: 'center'
+            x: 0.42, y: 0.38, w: 1.25, h: 0.54,
+            fontSize: 20, bold: true, color: PT.white, fontFace: PPT_FONT, align: 'center'
           });
+
+          // Big Top-Right Tournament Logo frame
+          slide.addShape('rect', {
+            x: 11.42, y: 0.28, w: 1.5, h: 1.5,
+            fill: { color: PT.surface }, line: { color: PT.line, width: 1 }
+          });
+          if (!safePptImage(slide, tournLogo, { x: 11.5, y: 0.36, w: 1.34, h: 1.34, sizing: { type: 'contain', w: 1.34, h: 1.34 } })) {
+            slide.addText('CF', { x: 11.42, y: 0.65, w: 1.5, h: 0.75, fontSize: 34, bold: true, italic: true, color: PT.coral, fontFace: PPT_FONT, align: 'center' });
+          }
 
           // ── Right side details ──
-          const rx = 5.5; // right column x start
+          const rx = 5.55;
 
-          // Player name
           slide.addText(p.name, {
-            x: rx, y: 0.35, w: 7.5, h: 1.1,
-            fontSize: 38, bold: true, color: 'F2F0E9', fontFace: 'Arial'
+            x: rx, y: 0.32, w: 5.7, h: 1.15,
+            fontSize: 40, bold: true, italic: true, color: PT.white, fontFace: PPT_FONT
           });
 
-          // Icon badge
-          let infoY = 1.5;
+          let infoY = 1.52;
           if (p.icon) {
             slide.addShape('rect', {
-              x: rx, y: infoY, w: 2.4, h: 0.42,
-              fill: { color: '78350f' }, line: { color: 'f59e0b', width: 1 }
+              x: rx, y: infoY, w: 2.55, h: 0.46,
+              fill: { color: PT.primary }, line: { color: PT.coral, width: 1 }
             });
-            slide.addText('⭐ Icon Player', {
-              x: rx, y: infoY, w: 2.4, h: 0.42,
-              fontSize: 13, color: 'f59e0b', fontFace: 'Arial', bold: true, align: 'center'
+            slide.addText('ICON PLAYER', {
+              x: rx, y: infoY, w: 2.55, h: 0.46,
+              fontSize: 14, color: PT.white, fontFace: PPT_FONT, bold: true, align: 'center'
             });
-            infoY += 0.6;
           }
 
-          // Role chip
+          const roleX = p.icon ? (rx + 2.75) : rx;
           slide.addShape('rect', {
-            x: rx, y: infoY, w: 2.4, h: 0.42,
-            fill: { color: '0B3048' }, line: { color: '0B3048', width: 1 }
+            x: roleX, y: infoY, w: 2.55, h: 0.46,
+            fill: { color: PT.raised }, line: { color: PT.line, width: 1 }
           });
-          slide.addText(p.role, {
-            x: rx, y: infoY, w: 2.4, h: 0.42,
-            fontSize: 13, color: '94a3b8', fontFace: 'Arial', align: 'center'
+          slide.addText(String(p.role || 'All-rounder'), {
+            x: roleX, y: infoY, w: 2.55, h: 0.46,
+            fontSize: 15, bold: true, color: PT.teal, fontFace: PPT_FONT, align: 'center'
           });
-          infoY += 0.75;
+          infoY += 0.72;
 
-          // Detail rows
+          // Detail rows inside clean surface panel
           const details = [
             { label: 'PLAYER NAME', value: p.name },
-            { label: 'AGE', value: String(p.age) },
-            { label: 'ROLE', value: p.role },
-            { label: 'PLAYER ID', value: `#${p.id}` },
+            { label: 'AGE', value: `${p.age || '-'} Years` },
+            { label: 'ROLE', value: p.role || 'All-rounder' },
+            { label: 'BASE PRICE', value: `₹${Number(effBase(p) || 0).toLocaleString('en-IN')}` },
           ];
           for (const d of details) {
+            slide.addShape('rect', {
+              x: rx, y: infoY, w: 5.65, h: 0.78,
+              fill: { color: PT.surface }, line: { color: PT.line, width: 0.75 }
+            });
             slide.addText(d.label, {
-              x: rx, y: infoY, w: 7.3, h: 0.28,
-              fontSize: 8.5, color: '0B3048', fontFace: 'Arial', charSpacing: 2
+              x: rx + 0.16, y: infoY + 0.06, w: 5.3, h: 0.24,
+              fontSize: 11, bold: true, color: PT.muted, fontFace: PPT_FONT
             });
-            slide.addText(d.value, {
-              x: rx, y: infoY + 0.26, w: 7.3, h: 0.5,
-              fontSize: 22, bold: true, color: 'F2F0E9', fontFace: 'Arial'
+            slide.addText(String(d.value), {
+              x: rx + 0.16, y: infoY + 0.3, w: 5.3, h: 0.42,
+              fontSize: 22, bold: true, color: PT.white, fontFace: PPT_FONT
             });
-            infoY += 0.9;
+            infoY += 0.88;
           }
-
-          // Top-right Tournament Logo badge
-          safePptImage(slide, tournLogo, {
-            x: 12.15, y: 0.28, w: 0.82, h: 0.82,
-            sizing: { type: 'contain', w: 0.82, h: 0.82 }
-          });
 
           // Drafted Team Badge & Logo if sold
           const soldTeam = p.team ? teams.find(tm => tm.id === p.team) : null;
           if (soldTeam) {
             slide.addShape('rect', {
-              x: rx, y: 5.95, w: 7.3, h: 0.92,
-              fill: { color: '0B3048' }, line: { color: accentHex, width: 1 }
+              x: rx, y: 5.82, w: 7.35, h: 1.06,
+              fill: { color: PT.surface }, line: { color: PT.teal, width: 1.25 }
             });
             safePptImage(slide, soldTeam.logo, {
-              x: rx + 0.14, y: 6.06, w: 0.7, h: 0.7,
-              sizing: { type: 'contain', w: 0.7, h: 0.7 }
+              x: rx + 0.16, y: 5.95, w: 0.8, h: 0.8,
+              sizing: { type: 'contain', w: 0.8, h: 0.8 }
             });
             slide.addText(`DRAFTED · ${String(soldTeam.name || '').toUpperCase()}`, {
-              x: rx + (soldTeam.logo ? 0.98 : 0.2), y: 6.06, w: 5.9, h: 0.32,
-              fontSize: 11, bold: true, color: accentHex, fontFace: 'Arial'
+              x: rx + (soldTeam.logo ? 1.12 : 0.2), y: 5.94, w: 6.0, h: 0.36,
+              fontSize: 13.5, bold: true, color: PT.coral, fontFace: PPT_FONT
             });
             slide.addText(`Sold Price: ₹${Number(p.soldPrice || 0).toLocaleString('en-IN')}`, {
-              x: rx + (soldTeam.logo ? 0.98 : 0.2), y: 6.4, w: 5.9, h: 0.35,
-              fontSize: 13.5, bold: true, color: 'F2F0E9', fontFace: 'Arial'
+              x: rx + (soldTeam.logo ? 1.12 : 0.2), y: 6.34, w: 6.0, h: 0.42,
+              fontSize: 18, bold: true, color: PT.teal, fontFace: PPT_FONT
             });
           }
 
-          // Bottom accent bar
+          // Bottom editorial bar
           slide.addShape('rect', {
-            x: 0, y: 7.2, w: 13.33, h: 0.3,
-            fill: { color: accentHex }
+            x: 0, y: 7.12, w: 13.33, h: 0.38,
+            fill: { color: PT.raised }
+          });
+          slide.addShape('rect', {
+            x: 0, y: 7.12, w: 13.33, h: 0.03,
+            fill: { color: PT.primary }
           });
           slide.addText(`${tournName} — Official Auction Roster`, {
-            x: 0.3, y: 7.2, w: 12.7, h: 0.3,
-            fontSize: 9, bold: true, color: '0B3048', fontFace: 'Arial', align: 'right'
+            x: 0.35, y: 7.16, w: 12.63, h: 0.3,
+            fontSize: 12, bold: true, italic: true, color: PT.coral, fontFace: PPT_FONT, align: 'right'
           });
         }
 
@@ -11542,11 +11561,11 @@
       docPdf.setFillColor(...C.bg);
       docPdf.rect(0, 0, w, h, 'F');
       docPdf.setFillColor(...C.primary);
-      docPdf.rect(0, 0, w, 4, 'F');
+      docPdf.rect(0, 0, w, 5, 'F');
       docPdf.setFillColor(...C.teal);
-      docPdf.rect(0, 4, Math.round(w * 0.28), 1.5, 'F');
+      docPdf.rect(0, 5, Math.round(w * 0.28), 2, 'F');
       docPdf.setDrawColor(...C.line);
-      docPdf.setLineWidth(0.5);
+      docPdf.setLineWidth(0.6);
       docPdf.rect(18, 18, w - 36, h - 36, 'S');
     }
 
@@ -11566,53 +11585,55 @@
         : 'CricForge';
       const logoUrl = (STATE.male && STATE.male.tournamentLogo) || (currentTenantMeta && currentTenantMeta.tournamentLogo) || '';
       const imgFmt = _pdfImgFormat(logoUrl);
-      const textMaxW = pageW - 64 - (imgFmt ? 84 : 28);
+      const hdrH = 98;
+      const logoBoxSize = 80;
+      const textMaxW = pageW - 64 - (logoBoxSize + 36);
 
       docPdf.setFillColor(...C.surface);
-      docPdf.rect(32, 30, pageW - 64, 78, 'F');
+      docPdf.rect(32, 28, pageW - 64, hdrH, 'F');
       docPdf.setFillColor(...C.primary);
-      docPdf.rect(32, 30, 4.5, 78, 'F');
+      docPdf.rect(32, 28, 5, hdrH, 'F');
       docPdf.setDrawColor(...C.line);
-      docPdf.setLineWidth(0.75);
-      docPdf.rect(32, 30, pageW - 64, 78, 'S');
+      docPdf.setLineWidth(0.8);
+      docPdf.rect(32, 28, pageW - 64, hdrH, 'S');
 
-      const logoX = pageW - 32 - 64;
-      const logoY = 43;
+      const logoX = pageW - 32 - logoBoxSize - 10;
+      const logoY = 37;
       docPdf.setFillColor(...C.bg);
-      docPdf.rect(logoX, logoY, 52, 52, 'F');
+      docPdf.rect(logoX, logoY, logoBoxSize, logoBoxSize, 'F');
       docPdf.setDrawColor(...C.line);
-      docPdf.rect(logoX, logoY, 52, 52, 'S');
+      docPdf.rect(logoX, logoY, logoBoxSize, logoBoxSize, 'S');
       let drewLogo = false;
       if (imgFmt) {
         try {
-          docPdf.addImage(logoUrl, imgFmt, logoX + 4, logoY + 4, 44, 44);
+          docPdf.addImage(logoUrl, imgFmt, logoX + 4, logoY + 4, logoBoxSize - 8, logoBoxSize - 8);
           drewLogo = true;
         } catch { drewLogo = false; }
       }
       if (!drewLogo) {
         docPdf.setFont('times', 'bolditalic');
-        docPdf.setFontSize(16);
+        docPdf.setFontSize(24);
         docPdf.setTextColor(...C.coral);
-        docPdf.text('CF', logoX + 26, logoY + 32, { align: 'center' });
+        docPdf.text('CF', logoX + logoBoxSize / 2, logoY + 48, { align: 'center' });
       }
 
       const fullEyebrow = (tName && tName.toLowerCase() !== 'cricforge' && !eyebrow.toUpperCase().includes(tName.toUpperCase()))
         ? `${String(tName).toUpperCase()}  |  ${eyebrow}`
         : eyebrow;
-      docPdf.setFont('helvetica', 'bold');
-      docPdf.setFontSize(8);
+      docPdf.setFont('times', 'bold');
+      docPdf.setFontSize(10);
       docPdf.setTextColor(...C.coral);
-      docPdf.text(fullEyebrow, 48, 48, { maxWidth: textMaxW });
+      docPdf.text(fullEyebrow, 48, 50, { maxWidth: textMaxW });
 
       docPdf.setFont('times', 'bolditalic');
-      docPdf.setFontSize(22);
+      docPdf.setFontSize(26);
       docPdf.setTextColor(...C.white);
-      docPdf.text(italicHeading, 48, 74, { maxWidth: textMaxW });
+      docPdf.text(italicHeading, 48, 80, { maxWidth: textMaxW });
 
-      docPdf.setFont('helvetica', 'normal');
-      docPdf.setFontSize(9.5);
+      docPdf.setFont('times', 'normal');
+      docPdf.setFontSize(11.5);
       docPdf.setTextColor(...C.muted);
-      docPdf.text(subtitle, 48, 94, { maxWidth: textMaxW });
+      docPdf.text(subtitle, 48, 106, { maxWidth: textMaxW });
       return docPdf;
     }
 
@@ -11624,16 +11645,16 @@
       for (let pg = 1; pg <= totalPages; pg++) {
         docPdf.setPage(pg);
         docPdf.setDrawColor(...C.line);
-        docPdf.setLineWidth(0.5);
-        docPdf.line(32, pageH - 40, pageW - 32, pageH - 40);
+        docPdf.setLineWidth(0.6);
+        docPdf.line(32, pageH - 42, pageW - 32, pageH - 42);
         docPdf.setFont('times', 'italic');
-        docPdf.setFontSize(9);
+        docPdf.setFontSize(10.5);
         docPdf.setTextColor(...C.coral);
-        docPdf.text(labelText, 32, pageH - 26);
-        docPdf.setFont('helvetica', 'normal');
-        docPdf.setFontSize(8.5);
+        docPdf.text(labelText, 32, pageH - 25);
+        docPdf.setFont('times', 'normal');
+        docPdf.setFontSize(10.5);
         docPdf.setTextColor(...C.muted);
-        docPdf.text(`Page ${pg} of ${totalPages}`, pageW - 32, pageH - 26, { align: 'right' });
+        docPdf.text(`Page ${pg} of ${totalPages}`, pageW - 32, pageH - 25, { align: 'right' });
       }
     }
 
@@ -11670,20 +11691,20 @@
         kpis.forEach(([k, v, barCol], idx) => {
           const x = 32 + idx * (cardW + 9);
           docPdf.setFillColor(...C.surface);
-          docPdf.rect(x, 120, cardW, 44, 'F');
+          docPdf.rect(x, 138, cardW, 52, 'F');
           docPdf.setFillColor(...barCol);
-          docPdf.rect(x, 120, cardW, 2.5, 'F');
+          docPdf.rect(x, 138, cardW, 3, 'F');
           docPdf.setDrawColor(...C.line);
-          docPdf.setLineWidth(0.6);
-          docPdf.rect(x, 120, cardW, 44, 'S');
-          docPdf.setFont('helvetica', 'bold');
-          docPdf.setFontSize(7.5);
+          docPdf.setLineWidth(0.65);
+          docPdf.rect(x, 138, cardW, 52, 'S');
+          docPdf.setFont('times', 'bold');
+          docPdf.setFontSize(9.5);
           docPdf.setTextColor(...C.muted);
-          docPdf.text(k.toUpperCase(), x + 11, 136);
-          docPdf.setFont('helvetica', 'bold');
-          docPdf.setFontSize(16);
+          docPdf.text(k.toUpperCase(), x + 12, 156);
+          docPdf.setFont('times', 'bold');
+          docPdf.setFontSize(20);
           docPdf.setTextColor(...C.white);
-          docPdf.text(v, x + 11, 155);
+          docPdf.text(v, x + 12, 179);
         });
 
         const rows = players.map(p => {
@@ -11704,33 +11725,35 @@
         });
 
         docPdf.autoTable({
-          startY: 176,
-          margin: { left: 32, right: 32, bottom: 52 },
+          startY: 204,
+          margin: { left: 32, right: 32, bottom: 56 },
           head: [['ID', 'Player Name', 'Age', 'Mobile', 'Jersey', 'Role', 'Tier', 'Base', 'Sold Price', 'Franchise']],
           body: rows,
           theme: 'grid',
           styles: {
-            fontSize: 8.5,
-            cellPadding: 5.5,
+            font: 'times',
+            fontSize: 10.5,
+            cellPadding: 7,
             fillColor: C.surface,
             textColor: C.text,
             lineColor: C.line,
-            lineWidth: 0.45
+            lineWidth: 0.5
           },
           headStyles: {
+            font: 'times',
             fillColor: C.raised,
             textColor: C.coral,
             fontStyle: 'bold',
-            fontSize: 8
+            fontSize: 10
           },
           alternateRowStyles: { fillColor: C.surfaceAlt },
           columnStyles: {
-            0: { cellWidth: 34, halign: 'center', textColor: C.coral, fontStyle: 'bold' },
+            0: { cellWidth: 38, halign: 'center', textColor: C.coral, fontStyle: 'bold' },
             1: { font: 'times', fontStyle: 'bolditalic', textColor: C.white },
-            2: { cellWidth: 32, halign: 'center' },
-            6: { cellWidth: 52, halign: 'center' },
-            7: { cellWidth: 64, halign: 'right' },
-            8: { cellWidth: 68, halign: 'right', fontStyle: 'bold' }
+            2: { cellWidth: 36, halign: 'center' },
+            6: { cellWidth: 60, halign: 'center' },
+            7: { cellWidth: 74, halign: 'right' },
+            8: { cellWidth: 78, halign: 'right', fontStyle: 'bold' }
           },
           didParseCell: (data) => {
             if (data.section !== 'body') return;
@@ -11784,14 +11807,14 @@
         const C = CF_PDF_THEME;
         const pageW = docPdf.internal.pageSize.getWidth();
         const pageH = docPdf.internal.pageSize.getHeight();
-        let curY = 126;
+        let curY = 148;
 
         // Overview Table
         docPdf.setFont('times', 'bolditalic');
-        docPdf.setFontSize(13.5);
+        docPdf.setFontSize(16);
         docPdf.setTextColor(...C.coral);
         docPdf.text('Franchise Standings & Squad Overview', 32, curY);
-        curY += 10;
+        curY += 12;
 
         const ovHead = isAdmin
           ? [['#', 'Franchise', 'Owner', 'Squad', 'Icons', 'Budget', 'Spent', 'Left']]
@@ -11807,28 +11830,29 @@
 
         docPdf.autoTable({
           startY: curY,
-          margin: { left: 32, right: 32, bottom: 52 },
+          margin: { left: 32, right: 32, bottom: 56 },
           head: ovHead,
           body: ovRows,
           theme: 'grid',
           styles: {
-            fontSize: 8.5,
-            cellPadding: 5.5,
+            font: 'times',
+            fontSize: 10.5,
+            cellPadding: 7,
             fillColor: C.surface,
             textColor: C.text,
             lineColor: C.line,
-            lineWidth: 0.45
+            lineWidth: 0.5
           },
-          headStyles: { fillColor: C.raised, textColor: C.coral, fontStyle: 'bold', fontSize: 8 },
+          headStyles: { font: 'times', fillColor: C.raised, textColor: C.coral, fontStyle: 'bold', fontSize: 10 },
           alternateRowStyles: { fillColor: C.surfaceAlt },
           columnStyles: {
-            0: { cellWidth: 26, halign: 'center', textColor: C.coral, fontStyle: 'bold' },
+            0: { cellWidth: 28, halign: 'center', textColor: C.coral, fontStyle: 'bold' },
             1: { font: 'times', fontStyle: 'bolditalic', textColor: C.white },
             7: { textColor: C.teal, fontStyle: 'bold' }
           }
         });
 
-        curY = (docPdf.lastAutoTable && docPdf.lastAutoTable.finalY ? docPdf.lastAutoTable.finalY : 150) + 22;
+        curY = (docPdf.lastAutoTable && docPdf.lastAutoTable.finalY ? docPdf.lastAutoTable.finalY : 180) + 26;
 
         // Every Franchise Squad with rich editorial italic Team Name banner matching the website theme
         teams.forEach((t, tIdx) => {
@@ -11841,49 +11865,49 @@
           const rem = teamRem(t);
           const tLogoFmt = _pdfImgFormat(t.logo || '');
 
-          if (curY > pageH - 150) {
+          if (curY > pageH - 170) {
             docPdf.addPage();
             curY = 36;
           }
 
           docPdf.setFillColor(...C.surface);
-          docPdf.rect(32, curY, pageW - 64, 52, 'F');
+          docPdf.rect(32, curY, pageW - 64, 64, 'F');
           docPdf.setFillColor(...(tIdx % 2 === 0 ? C.primary : C.tealDeep));
-          docPdf.rect(32, curY, 4.5, 52, 'F');
+          docPdf.rect(32, curY, 5, 64, 'F');
           docPdf.setDrawColor(...C.line);
-          docPdf.setLineWidth(0.75);
-          docPdf.rect(32, curY, pageW - 64, 52, 'S');
+          docPdf.setLineWidth(0.8);
+          docPdf.rect(32, curY, pageW - 64, 64, 'S');
 
           if (tLogoFmt) {
-            const bx = pageW - 32 - 44;
-            const by = curY + 8;
+            const bx = pageW - 32 - 58;
+            const by = curY + 7;
             docPdf.setFillColor(...C.bg);
-            docPdf.rect(bx, by, 36, 36, 'F');
-            try { docPdf.addImage(t.logo, tLogoFmt, bx + 2, by + 2, 32, 32); } catch { }
+            docPdf.rect(bx, by, 50, 50, 'F');
+            try { docPdf.addImage(t.logo, tLogoFmt, bx + 3, by + 3, 44, 44); } catch { }
           }
 
-          const hdrMaxW = pageW - 64 - (tLogoFmt ? 68 : 24);
+          const hdrMaxW = pageW - 64 - (tLogoFmt ? 84 : 24);
           docPdf.setFont('times', 'bolditalic');
-          docPdf.setFontSize(14.5);
+          docPdf.setFontSize(17.5);
           docPdf.setTextColor(...C.white);
-          docPdf.text(`${tIdx + 1}.  ${String(t.name || 'Franchise')}`, 46, curY + 21, { maxWidth: hdrMaxW });
+          docPdf.text(`${tIdx + 1}.  ${String(t.name || 'Franchise')}`, 46, curY + 25, { maxWidth: hdrMaxW });
 
-          docPdf.setFont('helvetica', 'normal');
-          docPdf.setFontSize(9);
+          docPdf.setFont('times', 'normal');
+          docPdf.setFontSize(11);
           docPdf.setTextColor(...C.muted);
           const metaLine = isAdmin
             ? `Owner: ${String(t.owner || '-')}  |  Squad: ${tp.length}/${sqCapPdf}  |  Icons: ${icons}  |  Spent: ${fmtPdf(sp)}  |  Purse Left: ${fmtPdf(rem)}`
             : `Owner: ${String(t.owner || '-')}  |  Confirmed Squad: ${tp.length}/${sqCapPdf}  |  Icon Stars: ${icons}`;
-          docPdf.text(metaLine, 46, curY + 39, { maxWidth: hdrMaxW });
+          docPdf.text(metaLine, 46, curY + 47, { maxWidth: hdrMaxW });
 
-          curY += 58;
+          curY += 72;
 
           if (!tp.length) {
             docPdf.setFont('times', 'italic');
-            docPdf.setFontSize(9.5);
+            docPdf.setFontSize(11);
             docPdf.setTextColor(...C.outline);
-            docPdf.text('No players drafted into this franchise yet.', 44, curY + 12);
-            curY += 28;
+            docPdf.text('No players drafted into this franchise yet.', 44, curY + 14);
+            curY += 32;
           } else {
             const headCols = isAdmin
               ? [['#', 'ID', 'Player Name', 'Role', 'Jersey', 'Tier', 'Base', 'Final Price']]
@@ -11898,32 +11922,33 @@
 
             docPdf.autoTable({
               startY: curY,
-              margin: { left: 32, right: 32, bottom: 52 },
+              margin: { left: 32, right: 32, bottom: 56 },
               head: headCols,
               body: rows,
               theme: 'grid',
               styles: {
-                fontSize: 8.5,
-                cellPadding: 5,
+                font: 'times',
+                fontSize: 10.5,
+                cellPadding: 6.5,
                 fillColor: C.surface,
                 textColor: C.text,
                 lineColor: C.line,
-                lineWidth: 0.45
+                lineWidth: 0.5
               },
-              headStyles: { fillColor: C.raised, textColor: C.coral, fontStyle: 'bold', fontSize: 8 },
+              headStyles: { font: 'times', fillColor: C.raised, textColor: C.coral, fontStyle: 'bold', fontSize: 10 },
               alternateRowStyles: { fillColor: C.surfaceAlt },
               columnStyles: isAdmin ? {
-                0: { cellWidth: 24, halign: 'center' },
-                1: { cellWidth: 32, halign: 'center', textColor: C.coral, fontStyle: 'bold' },
-                2: { font: 'times', fontStyle: 'bolditalic', textColor: C.white },
-                5: { cellWidth: 52, halign: 'center' },
-                6: { cellWidth: 64, halign: 'right' },
-                7: { cellWidth: 72, halign: 'right', textColor: C.teal, fontStyle: 'bold' }
-              } : {
-                0: { cellWidth: 28, halign: 'center' },
+                0: { cellWidth: 26, halign: 'center' },
                 1: { cellWidth: 36, halign: 'center', textColor: C.coral, fontStyle: 'bold' },
                 2: { font: 'times', fontStyle: 'bolditalic', textColor: C.white },
-                5: { cellWidth: 60, halign: 'center' }
+                5: { cellWidth: 58, halign: 'center' },
+                6: { cellWidth: 70, halign: 'right' },
+                7: { cellWidth: 80, halign: 'right', textColor: C.teal, fontStyle: 'bold' }
+              } : {
+                0: { cellWidth: 30, halign: 'center' },
+                1: { cellWidth: 40, halign: 'center', textColor: C.coral, fontStyle: 'bold' },
+                2: { font: 'times', fontStyle: 'bolditalic', textColor: C.white },
+                5: { cellWidth: 66, halign: 'center' }
               },
               didParseCell: (data) => {
                 if (data.section === 'body' && data.column.index === 5 && data.cell.raw === 'ICON') {
@@ -11932,7 +11957,7 @@
                 }
               }
             });
-            curY = (docPdf.lastAutoTable && docPdf.lastAutoTable.finalY ? docPdf.lastAutoTable.finalY : curY + 40) + 20;
+            curY = (docPdf.lastAutoTable && docPdf.lastAutoTable.finalY ? docPdf.lastAutoTable.finalY : curY + 44) + 22;
           }
         });
 
