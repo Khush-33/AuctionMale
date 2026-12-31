@@ -4738,15 +4738,17 @@
       const pRec = findPlayerRecord(m, pid);
       const rawPhoto = pRec && pRec.photo ? pRec.photo : '';
       const isStored = rawPhoto === 'stored';
-      const directSrc = rawPhoto && !isStored ? rawPhoto : (isStored && PHOTO_CACHE[`${gender}_${pid}`] ? PHOTO_CACHE[`${gender}_${pid}`] : '');
+      const pKey = (pRec && pRec.photoKey) ? String(pRec.photoKey) : ((pid !== null && pid !== undefined) ? String(pid) : '');
+      const cacheKey = `${fsPhotoPrefix}_${pKey}`;
+      const directSrc = rawPhoto && !isStored ? rawPhoto : (isStored && PHOTO_CACHE[cacheKey] ? PHOTO_CACHE[cacheKey] : '');
       const nm = (pRec && pRec.name) || (pOrId && typeof pOrId === 'object' ? pOrId.name : '') || '?';
       const fb = esc(nm.trim().charAt(0).toUpperCase() || '🏏');
       const fs = Math.max(12, Math.round(size * 0.42));
       return `<span class="p-avatar" style="width:${size}px;height:${size}px">
       ${directSrc
           ? `<img src="${esc(directSrc)}" alt="${esc(nm)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
-          : (isStored && pid !== null && pid !== undefined
-            ? `<img data-player-pid="${esc(pid)}" data-player-gender="${gender}" alt="${esc(nm)}" loading="lazy" decoding="async" style="display:none" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+          : (isStored && pKey
+            ? `<img data-player-pid="${esc(pid)}" data-player-pkey="${esc(pKey)}" data-player-gender="${gender}" alt="${esc(nm)}" loading="lazy" decoding="async" style="display:none" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
             : '')}
       <span class="p-avatar-fb" style="display:${directSrc ? 'none' : 'flex'};font-size:${fs}px">${fb}</span>
     </span>`;
@@ -4754,10 +4756,9 @@
 
     function hydratePlayerPhotos() {
       document.querySelectorAll('img[data-potm-pid], img[data-player-pid]').forEach(async (img) => {
-        const pid = img.getAttribute('data-player-pid') || img.getAttribute('data-potm-pid');
-        const g = img.getAttribute('data-player-gender') || img.getAttribute('data-potm-gender') || gender;
-        if (!pid) return;
-        const cacheKey = `${fsPhotoPrefix}_${pid}`;
+        const pKey = img.getAttribute('data-player-pkey') || img.getAttribute('data-player-pid') || img.getAttribute('data-potm-pid');
+        if (!pKey) return;
+        const cacheKey = `${fsPhotoPrefix}_${pKey}`;
         if (PHOTO_CACHE[cacheKey]) {
           img.src = PHOTO_CACHE[cacheKey];
           img.style.display = 'block';
@@ -4797,7 +4798,9 @@
       const pRec = findPlayerRecord(m, potmPerf.id);
       const rawPhoto = pRec && pRec.photo ? pRec.photo : '';
       const isStored = rawPhoto === 'stored';
-      const directSrc = rawPhoto && !isStored ? rawPhoto : (isStored && PHOTO_CACHE[`${gender}_${potmPerf.id}`] ? PHOTO_CACHE[`${gender}_${potmPerf.id}`] : '');
+      const potmPKey = (pRec && pRec.photoKey) ? String(pRec.photoKey) : String(potmPerf.id);
+      const potmCacheKey = `${fsPhotoPrefix}_${potmPKey}`;
+      const directSrc = rawPhoto && !isStored ? rawPhoto : (isStored && PHOTO_CACHE[potmCacheKey] ? PHOTO_CACHE[potmCacheKey] : '');
       const fbEmoji = '🏏';
       const statsSummary = formatPotmPerfSummary(potmPerf);
 
@@ -4806,7 +4809,7 @@
         ${directSrc
           ? `<img src="${esc(directSrc)}" alt="${esc(potmPerf.name)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
           : (isStored
-            ? `<img data-potm-pid="${esc(potmPerf.id)}" data-potm-gender="${gender}" alt="${esc(potmPerf.name)}" loading="lazy" decoding="async" style="display:none" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+            ? `<img data-potm-pid="${esc(potmPerf.id)}" data-player-pkey="${esc(potmPKey)}" data-potm-gender="${gender}" alt="${esc(potmPerf.name)}" loading="lazy" decoding="async" style="display:none" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
             : '')}
         <div class="potm-avatar-fb" style="display:${directSrc ? 'none' : 'flex'}">${fbEmoji}</div>
       </div>

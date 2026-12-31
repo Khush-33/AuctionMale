@@ -7637,7 +7637,9 @@
 
     const auctionDocId = (tid = currentTid) => (tid === 'main' ? 'main' : tid);
     const tourneyDocId = (tid = currentTid) => (tid === 'main' ? 'male' : tid);
-    const photoDocId = (pid, tid = currentTid) => `${tid === 'main' ? 'male' : tid}_${pid}`;
+    const makePhotoKey = () => 'pk' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const playerPhotoKey = (p) => (p && p.photoKey) ? String(p.photoKey) : ((p && p.id !== undefined && p.id !== null) ? String(p.id) : '');
+    const photoDocId = (pidOrKey, tid = currentTid) => `${tid === 'main' ? 'male' : tid}_${pidOrKey}`;
     const regCollectionRef = (tid = currentTid) => (tid === 'main' ? collection(db, 'registrations') : collection(db, 'tenants', tid, 'registrations'));
     const regDocRef = (regId, tid = currentTid) => (tid === 'main' ? doc(db, 'registrations', String(regId)) : doc(db, 'tenants', tid, 'registrations', String(regId)));
     const qrDocRef = (tid = currentTid) => (tid === 'main' ? doc(db, 'auction', 'paymentQr') : doc(db, 'tenants', tid, 'public', 'paymentQr'));
@@ -8133,7 +8135,9 @@
         PAYMENT_QR = { dataUrl: '', note: '' };
         TOURNAMENT_STATS.male = {};
         _privateContacts = {};
-        // photo cache cleared per tenant
+        if (typeof _photoMemCache === 'object' && _photoMemCache) {
+          Object.keys(_photoMemCache).forEach(k => delete _photoMemCache[k]);
+        }
       }
       _subscribedTid = currentTid;
       startTenantMetaListener();
@@ -10274,7 +10278,7 @@
       document.getElementById('pPhotoFile').value = '';
       // Load existing photo from Firestore for preview
       if (p.photo === 'stored') {
-        const dataUrl = await loadPhotoFromFirestore(p.id, gender);
+        const dataUrl = await loadPhotoFromFirestore(p, gender);
         if (dataUrl) {
           document.getElementById('pPhotoPreview').src = dataUrl;
           document.getElementById('pPhotoPreviewWrap').style.display = 'block';
@@ -10372,17 +10376,32 @@
     const _photoMemCache = {};
     function resolvePlayerPhotoSync(p) {
       if (!p || !p.photo) return '';
-      if (p.photo === 'stored') return _photoMemCache[photoDocId(p.id)] || '';
+      if (p.photo === 'stored') {
+        const k = photoDocId(playerPhotoKey(p));
+        return _photoMemCache[k] || '';
+      }
       return String(p.photo).trim();
     }
     // Save compressed photo to Firestore separate collection
-    async function savePhotoToFirestore(pid, g, dataUrl) {
-      if (dataUrl) _photoMemCache[photoDocId(pid)] = dataUrl;
-      await setDoc(doc(db, 'playerPhotos', photoDocId(pid)), { dataUrl });
+    async function savePhotoToFirestore(keyOrId, g, dataUrl) {
+      const k = photoDocId(keyOrId);
+      if (dataUrl) _photoMemCache[k] = dataUrl;
+      await setDoc(doc(db, 'playerPhotos', k), { dataUrl });
     }
-    // Load photo from Firestore
-    async function loadPhotoFromFirestore(pid, g) {
-      const k = photoDocId(pid);
+    // Delete photo doc & evict in-memory cache entry cleanly
+    async function deletePhotoFromFirestoreByDocId(docKey) {
+      if (!docKey) return;
+      delete _photoMemCache[docKey];
+      await deleteDoc(doc(db, 'playerPhotos', docKey)).catch(() => { });
+    }
+    // Load photo from Firestore (supports player object with immutable photoKey or legacy ID lookup)
+    async function loadPhotoFromFirestore(pidOrPlayer, g) {
+      const pl = (pidOrPlayer && typeof pidOrPlayer === 'object')
+        ? pidOrPlayer
+        : S().players.find(x => String(x.id) === String(pidOrPlayer));
+      const key = pl ? playerPhotoKey(pl) : String(pidOrPlayer || '');
+      if (!key) return null;
+      const k = photoDocId(key);
       if (_photoMemCache[k]) return _photoMemCache[k];
       try {
         const snap = await getDoc(doc(db, 'playerPhotos', k));
@@ -10393,14 +10412,17 @@
     }
     // Display player photo helper supporting base64 stored in Firestore + Google Drive fallback
     async function displayPlayerPhoto(p, imgEl, fbEl, onResolved) {
+      const targetToken = p ? `${playerPhotoKey(p)}:${p.id ?? ''}` : '';
+      if (imgEl) imgEl.dataset.cfPhotoTarget = targetToken;
       if (!p || !p.photo) {
         imgEl.style.display = 'none';
+        imgEl.removeAttribute('src');
         fbEl.style.display = 'flex';
         fbEl.textContent = '🧑';
         return;
       }
       if (p.photo === 'stored') {
-        const cached = _photoMemCache[photoDocId(p.id)];
+        const cached = _photoMemCache[photoDocId(playerPhotoKey(p))];
         if (cached) {
           imgEl.src = cached;
           imgEl.style.display = 'block';
@@ -10409,9 +10431,11 @@
           return;
         }
         imgEl.style.display = 'none';
+        imgEl.removeAttribute('src');
         fbEl.style.display = 'flex';
         fbEl.textContent = '⏳';
-        const dataUrl = await loadPhotoFromFirestore(p.id, gender);
+        const dataUrl = await loadPhotoFromFirestore(p, gender);
+        if (imgEl.dataset.cfPhotoTarget !== targetToken) return;
         if (dataUrl) {
           imgEl.src = dataUrl;
           imgEl.style.display = 'block';
@@ -10478,22 +10502,33 @@
       const cricheroes = document.getElementById('pCricHeroes').value.trim();
       const icon = document.getElementById('pIcon').checked, eid = parseInt(document.getElementById('pEditId').value) || 0;
       if (!name) { showMsg('Enter player name', 'err'); return }
+      const existingPl = eid ? S().players.find(p => p.id === eid) : null;
       let photo = document.getElementById('pPhoto').value.trim();
-      if (photo === '__remove__') photo = '';
+      const removingPhoto = photo === '__remove__';
+      if (removingPhoto) photo = '';
+      let nextPhotoKey = (existingPl && !removingPhoto && existingPl.photoKey) ? existingPl.photoKey : '';
       const fileInput = document.getElementById('pPhotoFile');
       const file = fileInput && fileInput.files && fileInput.files[0];
       if (!photo && !file) { showMsg('Player photo is compulsory. Please choose a portrait photo.', 'err'); return; }
       if (file) {
         showMsg('Compressing and saving photo...', 'ok');
         try {
-          const pid = eid || (S().players.reduce((m, p) => Math.max(m, p.id), 0) + 1);
+          const freshKey = makePhotoKey();
           const dataUrl = fileInput._cfCompressedDataUrl || await compressImage(file);
-          await savePhotoToFirestore(pid, gender, dataUrl);
+          await savePhotoToFirestore(freshKey, gender, dataUrl);
+          if (existingPl && existingPl.photo === 'stored') {
+            const oldDocKey = photoDocId(playerPhotoKey(existingPl));
+            if (oldDocKey !== photoDocId(freshKey)) await deletePhotoFromFirestoreByDocId(oldDocKey);
+          }
+          nextPhotoKey = freshKey;
           photo = 'stored'; // marker: photo is in Firestore playerPhotos collection
         } catch (e) { showMsg('Photo save failed: ' + e.message, 'err'); return; }
+      } else if (removingPhoto && existingPl && existingPl.photo === 'stored') {
+        await deletePhotoFromFirestoreByDocId(photoDocId(playerPhotoKey(existingPl)));
+        nextPhotoKey = '';
       }
-      if (eid) { const i = S().players.findIndex(p => p.id === eid); S().players[i] = { ...S().players[i], name, age, mobile, jerseySize, jerseyNumber, cricheroes, photo, role, basePrice: base, icon } }
-      else { const mx = S().players.reduce((m, p) => Math.max(m, p.id), 0); S().players.push({ id: mx + 1, name, age, mobile, jerseySize, jerseyNumber, cricheroes, photo, role, icon, basePrice: base, soldPrice: null, team: null }) }
+      if (eid) { const i = S().players.findIndex(p => p.id === eid); S().players[i] = { ...S().players[i], name, age, mobile, jerseySize, jerseyNumber, cricheroes, photo, photoKey: nextPhotoKey, role, basePrice: base, icon } }
+      else { const mx = S().players.reduce((m, p) => Math.max(m, p.id), 0); S().players.push({ id: mx + 1, name, age, mobile, jerseySize, jerseyNumber, cricheroes, photo, photoKey: nextPhotoKey, role, icon, basePrice: base, soldPrice: null, team: null }) }
       await saveToFirestore(); closeModal('addPlayerModal'); showMsg(eid ? 'Updated!' : 'Player added!', 'ok'); renderAll();
     };
     function findLinkedRegIdsForPlayer(p, oldId) {
@@ -10510,38 +10545,72 @@
       return ids;
     }
 
-    async function syncShiftedAndDeletedPlayerDocs(playersToDelete, shiftedStoredPhotos, survivingPlayers, idChanges) {
-      const ops = [];
-
-      // 1. Write moved stored photos to their compacted IDs first
-      shiftedStoredPhotos.forEach(({ newId, dataUrl }) => {
-        ops.push(setDoc(doc(db, 'playerPhotos', photoDocId(newId)), { dataUrl }));
-      });
-      if (ops.length) {
-        await Promise.allSettled(ops);
-        ops.length = 0;
+    async function prepareAndCleanPlayerPhotosOnPurge(playersToDelete, survivingPlayers, idChanges) {
+      // 1. Protect any legacy shifted player (no photoKey yet) by migrating its photo to a fresh immutable photoKey FIRST
+      const legacyShifted = idChanges.filter(c => c.player.photo === 'stored' && !c.player.photoKey);
+      const oldLegacyKeysToDelete = new Set();
+      if (legacyShifted.length) {
+        await Promise.all(legacyShifted.map(async c => {
+          const oldDocKey = photoDocId(c.oldId);
+          let dataUrl = _photoMemCache[oldDocKey] || null;
+          if (!dataUrl) {
+            try {
+              const snap = await getDoc(doc(db, 'playerPhotos', oldDocKey));
+              dataUrl = snap.exists() ? snap.data().dataUrl : null;
+            } catch { }
+          }
+          const freshKey = makePhotoKey();
+          const newDocKey = photoDocId(freshKey);
+          if (dataUrl) {
+            _photoMemCache[newDocKey] = dataUrl;
+            await setDoc(doc(db, 'playerPhotos', newDocKey), { dataUrl }).catch(() => { });
+          }
+          c.nextPlayer.photoKey = freshKey;
+          oldLegacyKeysToDelete.add(oldDocKey);
+        }));
       }
 
-      // 2. Delete orphaned/old photo docs unless occupied by a surviving stored photo
-      const activeStoredIds = new Set(survivingPlayers.filter(p => p.photo === 'stored').map(p => String(p.id)));
-      const photoIdsToDelete = new Set();
-      playersToDelete.forEach(p => photoIdsToDelete.add(String(p.id)));
-      shiftedStoredPhotos.forEach(sp => photoIdsToDelete.add(String(sp.oldId)));
-      activeStoredIds.forEach(id => photoIdsToDelete.delete(id));
-      photoIdsToDelete.forEach(pid => ops.push(deleteDoc(doc(db, 'playerPhotos', photoDocId(pid)))));
+      // 2. Determine exact photo doc IDs still owned by surviving players (now using immutable photoKey or unshifted id)
+      const survivingPhotoDocIds = new Set(
+        survivingPlayers
+          .filter(p => p.photo === 'stored')
+          .map(p => photoDocId(playerPhotoKey(p)))
+      );
 
-      // 3. Delete registrations linked to removed players
+      // 3. Collect ALL photo doc IDs belonging to deleted players + migrated legacy IDs, clear cache, and delete from Firestore
+      const docIdsToDelete = new Set(oldLegacyKeysToDelete);
+      playersToDelete.forEach(p => {
+        if (p.photoKey) docIdsToDelete.add(photoDocId(p.photoKey));
+        docIdsToDelete.add(photoDocId(p.id));
+      });
+      survivingPhotoDocIds.forEach(k => docIdsToDelete.delete(k));
+
+      docIdsToDelete.forEach(k => delete _photoMemCache[k]);
+      const delTasks = Array.from(docIdsToDelete).map(k =>
+        deleteDoc(doc(db, 'playerPhotos', k)).catch(err => console.warn('Photo delete warning:', k, err))
+      );
+      if (delTasks.length) await Promise.allSettled(delTasks);
+    }
+
+    async function syncPurgedPlayerRegistrations(playersToDelete, idChanges) {
+      const ops = [];
       const regIdsToDelete = new Set();
       playersToDelete.forEach(p => {
         findLinkedRegIdsForPlayer(p, p.id).forEach(rid => regIdsToDelete.add(rid));
       });
-      regIdsToDelete.forEach(rid => ops.push(deleteDoc(regDocRef(rid))));
+      regIdsToDelete.forEach(rid => {
+        const idx = ALL_REGS.findIndex(x => String(x.id) === String(rid));
+        if (idx !== -1) ALL_REGS.splice(idx, 1);
+        ops.push(deleteDoc(regDocRef(rid)).catch(() => { }));
+      });
+      PENDING_REGS.male = ALL_REGS.filter(x => x.status === 'pending');
 
-      // 4. Update syncedPlayerId on registrations of renumbered surviving players
       idChanges.forEach(({ player, oldId, newId }) => {
         findLinkedRegIdsForPlayer(player, oldId).forEach(rid => {
           if (!regIdsToDelete.has(rid)) {
-            ops.push(updateDoc(regDocRef(rid), { syncedPlayerId: newId }));
+            const rec = ALL_REGS.find(x => String(x.id) === String(rid));
+            if (rec) rec.syncedPlayerId = newId;
+            ops.push(updateDoc(regDocRef(rid), { syncedPlayerId: newId }).catch(() => { }));
           }
         });
       });
@@ -10557,7 +10626,7 @@
       const prevPlayers = JSON.parse(JSON.stringify(S().players));
       const prevAuctionState = JSON.parse(JSON.stringify(S().auctionState || {}));
 
-      // Compact surviving players sequentially (1..N) in ascending order
+      // Compact surviving players sequentially (1..N) in ascending order while keeping each player's photoKey immutable
       const survivingRaw = [...S().players]
         .filter(x => !targetIds.has(String(x.id)))
         .sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
@@ -10568,25 +10637,16 @@
         const oldId = p.id;
         const newId = idx + 1;
         idMap.set(String(oldId), newId);
-        if (String(oldId) !== String(newId)) {
-          idChanges.push({ player: p, oldId, newId });
-        }
         const nextP = { ...p, id: newId };
         if ('displayId' in nextP) delete nextP.displayId;
+        if (String(oldId) !== String(newId)) {
+          idChanges.push({ player: p, nextPlayer: nextP, oldId, newId });
+        }
         return nextP;
       });
 
-      // Read any shifted stored photos BEFORE mutating Firestore photo keys
-      const shiftedStoredPhotos = [];
-      if (idChanges.length) {
-        const readTasks = idChanges
-          .filter(c => c.player.photo === 'stored')
-          .map(async c => {
-            const dataUrl = await loadPhotoFromFirestore(c.oldId, gender);
-            if (dataUrl) shiftedStoredPhotos.push({ oldId: c.oldId, newId: c.newId, dataUrl });
-          });
-        if (readTasks.length) await Promise.all(readTasks);
-      }
+      // Migrate legacy shifted photos + evict cache + delete removed photos BEFORE saving compacted players list
+      await prepareAndCleanPlayerPhotosOnPurge(targets, renumberedPlayers, idChanges);
 
       STATE[gender].players = renumberedPlayers;
       if (S().auctionState) {
@@ -10622,7 +10682,7 @@
 
       _selPlayerIds.clear();
       _playerRemoveMode = false;
-      await syncShiftedAndDeletedPlayerDocs(targets, shiftedStoredPhotos, renumberedPlayers, idChanges);
+      await syncPurgedPlayerRegistrations(targets, idChanges);
 
       closeModal('addPlayerModal');
       if (typeof closePlayerCard === 'function') closePlayerCard();
@@ -11050,7 +11110,7 @@
           let photoLoaded = false;
           if (p.photo === 'stored') {
             // Photo was uploaded via the Players tab → fetch base64 dataUrl from Firestore
-            const dataUrl = await loadPhotoFromFirestore(p.id, gender);
+            const dataUrl = await loadPhotoFromFirestore(p, gender);
             if (dataUrl) {
               slide.addImage({
                 data: dataUrl,
@@ -11778,10 +11838,9 @@
 
     function getLinkedPlayerPhotoSync(playerId) {
       if (playerId === null || playerId === undefined || playerId === '') return '';
-      const cached = _photoMemCache[photoDocId(playerId)];
-      if (cached) return cached;
       const pl = STATE.male.players.find(x => String(x.id) === String(playerId));
-      return pl ? resolvePlayerPhotoSync(pl) : '';
+      if (pl) return resolvePlayerPhotoSync(pl);
+      return _photoMemCache[photoDocId(playerId)] || '';
     }
 
     window.openPayShotZoom = (src, label = 'Payment Screenshot') => {
@@ -11925,15 +11984,17 @@
         }
         const mx = STATE[g].players.reduce((m, p) => Math.max(m, p.id), 0) + 1;
         let photoVal = '';
+        let photoKey = '';
         if (r.photoDataUrl) {
-          await savePhotoToFirestore(mx, g, r.photoDataUrl);
+          photoKey = makePhotoKey();
+          await savePhotoToFirestore(photoKey, g, r.photoDataUrl);
           photoVal = 'stored';
         }
         STATE[g].players.push({
           id: mx, name: r.name, age: parseInt(r.age, 10) || 0, mobile: r.mobile || '',
           jerseySize: r.jerseySize || '', jerseyNumber: (r.jerseyNumber !== undefined && r.jerseyNumber !== null) ? r.jerseyNumber : '',
           cricheroes: r.cricheroes || '', paymentRef: r.paymentRef || '', role: r.role || 'All-rounder',
-          icon: false, photo: photoVal, basePrice: 0, soldPrice: null, team: null, regId: r.id
+          icon: false, photo: photoVal, photoKey, basePrice: 0, soldPrice: null, team: null, regId: r.id
         });
         const savedOk = await saveToFirestore(g);
         if (!savedOk) throw new Error('Could not save player to tournament pool.');
