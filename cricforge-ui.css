@@ -2848,7 +2848,24 @@ body.cf-3d-fs-lock {
   line-height: 1.45;
 }
 
+.lv-live-footer {
+  width: 100%;
+  max-width: 1720px;
+  margin: 4px auto 0;
+  padding: 14px 12px 16px;
+  border-top: 1px solid var(--line);
+  box-sizing: border-box;
+  font-size: 14px;
+  color: var(--secondary);
+  text-align: center;
+}
+
 @media (max-width: 640px) {
+  .lv-live-footer {
+    order: 8;
+    padding: 12px 8px 14px;
+  }
+
   .lv-safe-calc {
     order: 4;
     padding: 12px;
