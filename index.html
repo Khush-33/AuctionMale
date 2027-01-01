@@ -6732,17 +6732,32 @@
               <div class="mc-l">One-Time Top-up</div>
               <div class="mc-v" style="font-size:1.5rem" id="r-topup"></div>
             </div>
+            <div class="rule-box">
+              <div class="mc-l">Players Per Team</div>
+              <div class="mc-v" style="font-size:1.5rem" id="r-squadsize"></div>
+            </div>
+            <div class="rule-box">
+              <div class="mc-l">Bid Increments</div>
+              <div class="mc-v" style="font-size:1.05rem;line-height:1.35" id="r-bidsteps"></div>
+            </div>
+            <div class="rule-box">
+              <div class="mc-l">Bid Decrements</div>
+              <div class="mc-v" style="font-size:1.05rem;line-height:1.35" id="r-biddown"></div>
+            </div>
           </div>
         </div>
         <div class="card" id="editRulesCard" style="display:none">
           <div class="ed-title">Edit Governance Rules</div>
-          <div class="cf-modal-grid-2" style="max-width:520px">
-            <div class="fr"><label>Normal Base (₹)</label><input id="ru-normal" type="number"></div>
-            <div class="fr"><label>Icon Base (₹)</label><input id="ru-icon" type="number"></div>
-            <div class="fr"><label>Start Budget (₹)</label><input id="ru-budget" type="number"></div>
-            <div class="fr"><label>Max Normal Cap (₹)</label><input id="ru-maxnormal" type="number"></div>
-            <div class="fr"><label>Max Icon Cap (₹)</label><input id="ru-maxicon" type="number"></div>
-            <div class="fr"><label>Top-up Amount (₹)</label><input id="ru-topup" type="number"></div>
+          <div class="cf-modal-grid-2" style="max-width:560px">
+            <div class="fr"><label>Normal Base (₹)</label><input id="ru-normal" type="number" min="0"></div>
+            <div class="fr"><label>Icon Base (₹)</label><input id="ru-icon" type="number" min="0"></div>
+            <div class="fr"><label>Start Budget (₹)</label><input id="ru-budget" type="number" min="0"></div>
+            <div class="fr"><label>Max Normal Cap (₹)</label><input id="ru-maxnormal" type="number" min="0"></div>
+            <div class="fr"><label>Max Icon Cap (₹)</label><input id="ru-maxicon" type="number" min="0"></div>
+            <div class="fr"><label>Top-up Amount (₹)</label><input id="ru-topup" type="number" min="0"></div>
+            <div class="fr"><label>Players Per Team</label><input id="ru-squadsize" type="number" min="1" max="100" step="1"></div>
+            <div class="fr"><label>Bid Increments (₹, comma-separated)</label><input id="ru-bidsteps" type="text" placeholder="100, 200, 500, 1000"></div>
+            <div class="fr"><label>Bid Decrements (₹, comma-separated)</label><input id="ru-biddown" type="text" placeholder="100, 200"></div>
           </div>
           <button class="btn btn-p" style="margin-top:8px" onclick="saveRules()">Save Rules</button>
         </div>
@@ -7604,7 +7619,7 @@
     // DATA DEFINITIONS
     // ═══════════════════════════════════════════════════════
     const MALE_DEFAULTS = {
-      rules: { normalBase: 100, iconBase: 200, startBudget: 8000, maxNormal: 1000, maxIcon: 2000, topupAmt: 1000 },
+      rules: { normalBase: 100, iconBase: 200, startBudget: 8000, maxNormal: 1000, maxIcon: 2000, topupAmt: 1000, squadSize: 8, bidSteps: [100, 200, 500, 1000], bidDownSteps: [100, 200] },
       teams: [
         { id: 1, name: "Rajesh Bokadiya", owner: "Rajesh Bokadiya", budget: 8000, topupUsed: false },
         { id: 2, name: "Santosh Oswal", owner: "Santosh Oswal", budget: 8000, topupUsed: false },
@@ -7712,10 +7727,40 @@
       const rSq = S().rules && Number(S().rules.squadSize);
       return Math.max(1, Number.isFinite(rSq) && rSq > 0 ? rSq : Number(DEF().squadSize || 8));
     };
+    const parseBidSteps = (val, fallback, allowEmpty = false) => {
+      const fb = Array.isArray(fallback) ? [...fallback] : [];
+      if (val === undefined || val === null) return fb;
+      if (Array.isArray(val)) {
+        const nums = val.map(x => Math.round(Math.abs(Number(x)))).filter(n => Number.isFinite(n) && n > 0);
+        const uniq = [...new Set(nums)].slice(0, 8);
+        return uniq.length ? uniq : (allowEmpty ? [] : fb);
+      }
+      const trimmed = String(val).trim();
+      if (!trimmed) return allowEmpty ? [] : null;
+      const parts = trimmed.split(/[,;\n/]+/);
+      const nums = [];
+      for (const item of parts) {
+        const cleaned = String(item).replace(/[₹+\s]/g, '');
+        if (!cleaned) continue;
+        const n = Math.round(Math.abs(Number(cleaned)));
+        if (Number.isFinite(n) && n > 0 && !nums.includes(n)) nums.push(n);
+      }
+      return nums.length ? nums.slice(0, 8) : null;
+    };
+    const effBidSteps = () => {
+      const raw = S().rules && S().rules.bidSteps;
+      const parsed = parseBidSteps(raw, [100, 200, 500, 1000], false);
+      return parsed && parsed.length ? parsed : [100, 200, 500, 1000];
+    };
+    const effBidDownSteps = () => {
+      const raw = S().rules && S().rules.bidDownSteps;
+      const parsed = parseBidSteps(raw, [100, 200], true);
+      return parsed === null ? [100, 200] : parsed;
+    };
     const effBase = p => p.basePrice > 0 ? p.basePrice : (p.icon ? S().rules.iconBase : S().rules.normalBase);
     const effMax = p => {
       const cap = Number(p.icon ? S().rules.maxIcon : S().rules.maxNormal) || 0;
-      return p.basePrice > 0 ? Math.max(Number(p.basePrice), cap) : cap;
+      return Math.max(effBase(p), p.basePrice > 0 ? Math.max(Number(p.basePrice), cap) : cap);
     };
     const roleBadge = r => {
       const isMale = gender === 'male';
@@ -8481,10 +8526,28 @@
       const r = S().rules;
       const m = { 'r-normal': r.normalBase, 'r-icon': r.iconBase, 'r-budget': r.startBudget, 'r-maxnormal': r.maxNormal, 'r-maxicon': r.maxIcon, 'r-topup': r.topupAmt };
       Object.entries(m).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.textContent = fmt(v); });
+      const sqEl = document.getElementById('r-squadsize');
+      if (sqEl) {
+        const sq = effSquadSize();
+        sqEl.textContent = `${sq} Player${sq === 1 ? '' : 's'}`;
+      }
+      const bsEl = document.getElementById('r-bidsteps');
+      if (bsEl) bsEl.textContent = effBidSteps().map(n => `+${fmt(n)}`).join(', ');
+      const bdEl = document.getElementById('r-biddown');
+      if (bdEl) {
+        const downs = effBidDownSteps();
+        bdEl.textContent = downs.length ? downs.map(n => `-${fmt(n)}`).join(', ') : 'None';
+      }
     }
     function syncRuleInputs() {
       const r = S().rules;
       [['ru-normal', 'normalBase'], ['ru-icon', 'iconBase'], ['ru-budget', 'startBudget'], ['ru-maxnormal', 'maxNormal'], ['ru-maxicon', 'maxIcon'], ['ru-topup', 'topupAmt']].forEach(([id, k]) => { const el = document.getElementById(id); if (el) el.value = r[k]; });
+      const sqEl = document.getElementById('ru-squadsize');
+      if (sqEl) sqEl.value = effSquadSize();
+      const bsEl = document.getElementById('ru-bidsteps');
+      if (bsEl) bsEl.value = effBidSteps().join(', ');
+      const bdEl = document.getElementById('ru-biddown');
+      if (bdEl) bdEl.value = effBidDownSteps().join(', ');
     }
     window.saveRules = async () => {
       if (!isAdmin) { showMsg('Admin only', 'err'); return }
@@ -8493,13 +8556,49 @@
         const v = parseInt(document.getElementById(id)?.value, 10);
         return Number.isFinite(v) && v >= 0 ? v : fb;
       };
-      r.normalBase = readRuleNum('ru-normal', 100);
-      r.iconBase = readRuleNum('ru-icon', 200);
-      r.startBudget = readRuleNum('ru-budget', 8000);
-      r.maxNormal = readRuleNum('ru-maxnormal', 1000);
-      r.maxIcon = readRuleNum('ru-maxicon', 2000);
-      r.topupAmt = readRuleNum('ru-topup', 1000);
-      await saveToFirestore(); showMsg('Rules saved!', 'ok'); renderAll();
+      const nextNorm = readRuleNum('ru-normal', 100);
+      const nextIcon = readRuleNum('ru-icon', 200);
+      const nextBudget = readRuleNum('ru-budget', 8000);
+      const nextMaxN = readRuleNum('ru-maxnormal', 1000);
+      const nextMaxI = readRuleNum('ru-maxicon', 2000);
+      const nextTopup = readRuleNum('ru-topup', 1000);
+      const rawSq = parseInt(document.getElementById('ru-squadsize')?.value, 10);
+      if (!Number.isFinite(rawSq) || rawSq < 1) {
+        showMsg('Players Per Team must be at least 1!', 'err');
+        return;
+      }
+      if (nextMaxN < nextNorm) {
+        showMsg('Max Normal Cap cannot be less than Normal Base!', 'err');
+        return;
+      }
+      if (nextMaxI < nextIcon) {
+        showMsg('Max Icon Cap cannot be less than Icon Base!', 'err');
+        return;
+      }
+      const nextSteps = parseBidSteps(document.getElementById('ru-bidsteps')?.value ?? '', effBidSteps(), false);
+      if (!nextSteps || !nextSteps.length) {
+        showMsg('Enter at least one positive Bid Increment (e.g. 100, 200, 500)!', 'err');
+        return;
+      }
+      const rawDownVal = document.getElementById('ru-biddown')?.value ?? '';
+      const nextDowns = parseBidSteps(rawDownVal, effBidDownSteps(), true);
+      if (nextDowns === null) {
+        showMsg('Bid Decrements must be positive numbers (or leave blank for none)!', 'err');
+        return;
+      }
+      r.normalBase = nextNorm;
+      r.iconBase = nextIcon;
+      r.startBudget = nextBudget;
+      r.maxNormal = nextMaxN;
+      r.maxIcon = nextMaxI;
+      r.topupAmt = nextTopup;
+      r.squadSize = Math.min(100, rawSq);
+      r.bidSteps = nextSteps;
+      r.bidDownSteps = nextDowns;
+      renderAll();
+      syncRuleInputs();
+      await saveToFirestore();
+      showMsg('Rules saved!', 'ok');
     };
 
     let _publicTab = 'overview';
@@ -9201,9 +9300,10 @@
       <span><span style="display:inline-block;width:12px;height:12px;background:var(--bg);border:1px solid var(--border2);border-radius:1px;vertical-align:middle;margin-right:4px"></span>Skipped</span>
     </div>
     <div class="pid-grid">${S().players.map(pl => {
-        const isCur = as.currentId === pl.id, isSold = !!pl.team, isSkip = as.drawn.includes(pl.id) && !pl.team && !isCur;
+        const drawnList = Array.isArray(as.drawn) ? as.drawn : [];
+        const isCur = as.currentId === pl.id, isSold = !!pl.team, isSkip = drawnList.includes(pl.id) && !pl.team && !isCur;
         let cls = 'pid-cell'; if (isCur) cls += ` pid-active ${gender}`; else if (isSold) cls += ' pid-sold'; else if (isSkip) cls += ' pid-skip';
-        return `<div class="${cls}" title="${pl.name}">#${pl.id}${pl.icon ? ' ★' : ''}</div>`;
+        return `<div class="${cls}" title="${escHtml(pl.name)}">#${pl.id}${pl.icon ? ' ★' : ''}</div>`;
       }).join('')}</div></div>`;
 
       // Populate calc teams dropdown
@@ -9243,13 +9343,14 @@
         return;
       }
 
+      const maxPid = S().players.reduce((mx, pl) => Math.max(mx, Number(pl.id) || 0), 0);
       const drawHtml = `<div class="draw-box ${gender}">
     <div style="font-family:'Public Sans',sans-serif;font-size:14px;font-weight:600;color:var(--gold);margin-bottom:12px;letter-spacing:0.11em;text-transform:uppercase">Call Next Contender</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap">
-      <input class="draw-input" type="number" id="drawIdInput" min="1" max="${S().players.length}" placeholder="—" onkeydown="if(event.key==='Enter')drawPlayer()">
+      <input class="draw-input" type="number" id="drawIdInput" min="1" max="${maxPid || 1}" placeholder="—" onkeydown="if(event.key==='Enter')drawPlayer()">
       <button class="btn btn-p" style="padding:12px 24px;font-size:18px;border-radius:4px" onclick="drawPlayer()">Open Floor</button>
     </div>
-    <div style="font-size:14px;color:var(--muted);margin-top:10px">Type an ID from 1 to ${S().players.length}. When the gavel falls, it is final.</div>
+    <div style="font-size:14px;color:var(--muted);margin-top:10px">${maxPid ? `Enter a Player ID (1–${maxPid}).` : 'Add players before drawing.'} When the gavel falls, it is final.</div>
   </div>`;
 
       if (!p) { div.innerHTML = drawHtml + gridHtml; return }
@@ -9278,12 +9379,12 @@
           <div class="cf-bid-meter-track"><div class="cf-bid-meter-fill" style="width:${Math.min(100, Math.max(6, Math.round(((bid - effBase(p)) / Math.max(1, maxBid - effBase(p))) * 100)))}%;background:${bid >= maxBid * 0.85 ? '#FFB59F' : '#FFB59F'}"></div></div>
         </div>
         <div class="bidrow">
-          <button class="btn" onclick="adjBid(-100)">-₹100</button>
-          <button class="btn" onclick="adjBid(-200)">-₹200</button>
-          <button class="btn btn-p" onclick="adjBid(100)">+₹100</button>
-          <button class="btn btn-p" onclick="adjBid(200)">+₹200</button>
-          <button class="btn btn-p" onclick="adjBid(500)">+₹500</button>
-          <button class="btn btn-p" onclick="adjBid(1000)">+₹1000</button>
+          ${effBidDownSteps().map(step => `<button type="button" class="btn" onclick="adjBid(${-step})">-${fmt(step)}</button>`).join('')}
+          ${effBidSteps().map(step => `<button type="button" class="btn btn-p" onclick="adjBid(${step})">+${fmt(step)}</button>`).join('')}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <input id="customBidInput" type="number" min="${effBase(p)}" max="${maxBid}" placeholder="Custom ₹..." style="font-size:16px;padding:7px 10px;width:136px;background:var(--bg);color:#fff;border:1px solid var(--border2);border-radius:4px" onkeydown="if(event.key==='Enter')setExactBid()">
+          <button type="button" class="btn" style="padding:8px 12px" onclick="setExactBid()">Set Bid</button>
         </div>
         ${bid >= maxBid ? `<div style="margin-top:8px;font-size:14px;color:var(--red);font-weight:700">Max bid of ${fmt(maxBid)} reached.</div>` : ''}
       </div>
@@ -9292,11 +9393,12 @@
       <div style="font-family:'Public Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.10em;margin-bottom:10px;text-transform:uppercase;color:var(--muted)">Select Winning Team</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         ${S().teams.map(t => {
-        const rem = teamRem(t), ok = rem >= bid;
+        const rem = teamRem(t);
         const sInfo = computeTeamSafeBid(t, !!p.icon);
-        const safeTag = sInfo.full ? 'Squad Full' : `Safe ${fmt(Math.max(0, sInfo.capped))} · Reserve ${fmt(sInfo.reserve)}`;
+        const ok = !sInfo.full && rem >= bid;
+        const safeTag = sInfo.full ? `Squad Full (${sInfo.alreadyHave}/${sInfo.squadCap})` : `Safe ${fmt(Math.max(0, sInfo.capped))} · Reserve ${fmt(sInfo.reserve)}`;
         return `<div class="tpill ${String(as.sel) === String(t.id) ? 'sel ' + gender : ''} ${!ok ? 'noaff' : ''}" title="${escHtml(safeTag)}" onclick="selTeam(${t.id})">
-            <span>${escHtml(t.name)}</span><span style="font-size:14px;opacity:.8">${fmt(rem)}</span></div>`;
+            <span>${escHtml(t.name)}</span><span style="font-size:13px;opacity:.82">${sInfo.full ? `FULL (${sInfo.alreadyHave}/${sInfo.squadCap})` : `${sInfo.alreadyHave}/${sInfo.squadCap} · ${fmt(rem)}`}</span></div>`;
       }).join('')}
       </div>
     </div>
@@ -9765,25 +9867,31 @@
     window.drawPlayer = () => {
       if (!isAdmin) { showMsg('Admin only', 'err'); return }
       const inp = document.getElementById('drawIdInput'); if (!inp) return;
-      const id = parseInt(inp.value);
-      if (!id || id < 1 || id > S().players.length) { showMsg('Enter valid ID 1–' + S().players.length, 'err'); return }
-      const p = S().players.find(x => x.id === id);
-      if (!p) { showMsg('Not found', 'err'); return }
+      const id = parseInt(inp.value, 10);
+      if (!Number.isFinite(id) || id < 1) { showMsg('Enter a valid Player ID!', 'err'); return }
+      const p = S().players.find(x => Number(x.id) === id);
+      if (!p) { showMsg(`Player #${id} not found!`, 'err'); return }
       if (p.team) { showMsg(p.name + ' already sold!', 'err'); return }
-      const as = S().auctionState;
-      as.currentId = id; as.bid = effBase(p); as.sel = null; delete as.lastStamp;
+      const as = S().auctionState || (S().auctionState = { currentId: null, bid: 0, sel: null, drawn: [] });
+      if (!Array.isArray(as.drawn)) as.drawn = [];
+      as.currentId = p.id; as.bid = effBase(p); as.sel = null; delete as.lastStamp;
       as.bidHistory = [{ bid: as.bid, teamId: null, teamName: 'Opening Base', kind: 'open', ts: Date.now() }];
       p.bidHistory = [...as.bidHistory];
-      if (!as.drawn.includes(id)) as.drawn.push(id);
+      if (!as.drawn.includes(p.id)) as.drawn.push(p.id);
       saveToFirestore(); renderAuction(); renderLiveView();
     };
     window.adjBid = (d) => {
       if (!isAdmin) return;
       const as = S().auctionState;
-      const p = S().players.find(x => x.id === as.currentId); if (!p) return;
+      const p = S().players.find(x => String(x.id) === String(as.currentId)); if (!p) return;
       const base = effBase(p), max = effMax(p);
-      let nb = Math.max(base, (as.bid || base) + d);
+      const cur = as.bid || base;
+      let nb = Math.max(base, cur + d);
       if (nb > max) nb = max;
+      if (nb === cur) {
+        showMsg(d > 0 ? `Already at max cap (${fmt(max)})` : `Already at base price (${fmt(base)})`, 'err');
+        return;
+      }
       as.bid = nb; as.sel = null;
       if (!Array.isArray(as.bidHistory)) as.bidHistory = [];
       as.bidHistory.push({ bid: nb, teamId: null, teamName: `${d > 0 ? '+' : ''}${fmt(d)} Step`, kind: 'raise', ts: Date.now() });
@@ -9795,19 +9903,51 @@
         window.CricForgeUI.pulseValue(document.getElementById('lv-bid-val'));
       }
     };
+    window.setExactBid = () => {
+      if (!isAdmin) return;
+      const inp = document.getElementById('customBidInput');
+      if (!inp) return;
+      const val = parseInt(inp.value, 10);
+      const as = S().auctionState;
+      const p = S().players.find(x => String(x.id) === String(as.currentId));
+      if (!p) return;
+      const base = effBase(p), max = effMax(p);
+      if (!Number.isFinite(val)) { showMsg('Enter a custom bid amount!', 'err'); return }
+      if (val < base) { showMsg(`Bid cannot be less than base price (${fmt(base)})!`, 'err'); return }
+      if (val > max) { showMsg(`Bid cannot exceed max cap (${fmt(max)})!`, 'err'); return }
+      as.bid = val; as.sel = null;
+      if (!Array.isArray(as.bidHistory)) as.bidHistory = [];
+      as.bidHistory.push({ bid: val, teamId: null, teamName: `Custom ${fmt(val)}`, kind: 'raise', ts: Date.now() });
+      if (as.bidHistory.length > 14) as.bidHistory = as.bidHistory.slice(-14);
+      p.bidHistory = [...as.bidHistory];
+      saveToFirestore(); renderAuction(); renderLiveView();
+      if (window.CricForgeUI) {
+        window.CricForgeUI.pulseValue(document.querySelector('.cbid'));
+        window.CricForgeUI.pulseValue(document.getElementById('lv-bid-val'));
+      }
+    };
     window.selTeam = (id) => {
       if (!isAdmin) return;
       const as = S().auctionState;
-      const p = S().players.find(x => x.id === as.currentId);
-      const nextSel = as.sel === id ? null : id;
-      as.sel = nextSel;
-      if (p && nextSel) {
-        const tm = S().teams.find(x => x.id === nextSel);
-        if (!Array.isArray(as.bidHistory)) as.bidHistory = [];
+      const p = S().players.find(x => String(x.id) === String(as.currentId));
+      const sameSel = String(as.sel) === String(id);
+      const nextSel = sameSel ? null : id;
+      if (p && nextSel !== null) {
+        const tm = S().teams.find(x => String(x.id) === String(nextSel));
+        if (!tm) { showMsg('Team not found!', 'err'); return }
         const curBid = as.bid || effBase(p);
-        as.bidHistory.push({ bid: curBid, teamId: nextSel, teamName: tm ? tm.name : 'Franchise', kind: 'paddle', ts: Date.now() });
+        const sqCap = effSquadSize();
+        const have = S().players.filter(pl => isPlayerOnTeam(pl, tm.id)).length;
+        if (have >= sqCap) { showMsg(`${tm.name} squad is full (${have}/${sqCap})!`, 'err'); return }
+        const rem = teamRem(tm);
+        if (rem < curBid) { showMsg(`${tm.name} has only ${fmt(rem)} remaining (need ${fmt(curBid)})!`, 'err'); return }
+        as.sel = tm.id;
+        if (!Array.isArray(as.bidHistory)) as.bidHistory = [];
+        as.bidHistory.push({ bid: curBid, teamId: tm.id, teamName: tm.name, kind: 'paddle', ts: Date.now() });
         if (as.bidHistory.length > 14) as.bidHistory = as.bidHistory.slice(-14);
         p.bidHistory = [...as.bidHistory];
+      } else {
+        as.sel = nextSel;
       }
       saveToFirestore(); renderAuction(); renderLiveView();
     };
@@ -9919,8 +10059,12 @@
     window.sellPlayer = async () => {
       if (!isAdmin) return;
       const as = S().auctionState;
-      const p = S().players.find(x => x.id === as.currentId); if (!p || !as.sel) return;
-      const t = S().teams.find(x => x.id === as.sel), bid = as.bid || effBase(p);
+      const p = S().players.find(x => String(x.id) === String(as.currentId)); if (!p || !as.sel) return;
+      const t = S().teams.find(x => String(x.id) === String(as.sel)), bid = as.bid || effBase(p);
+      if (!t) { showMsg('Selected team not found!', 'err'); return }
+      const sqCap = effSquadSize();
+      const have = S().players.filter(pl => isPlayerOnTeam(pl, t.id)).length;
+      if (have >= sqCap) { showMsg(`${t.name} squad is full (${have}/${sqCap})!`, 'err'); return }
       if (bid > effMax(p)) { showMsg('Exceeds max bid ' + fmt(effMax(p)), 'err'); return }
       if (teamSpent(t.id) + bid > t.budget) { showMsg('Team budget exceeded!', 'err'); return }
       const i = S().players.findIndex(x => x.id === p.id);
@@ -10116,7 +10260,7 @@
           auctionState: { ...(STATE.male.auctionState || {}), drawn: Array.isArray(STATE.male.auctionState?.drawn) ? [...STATE.male.auctionState.drawn] : [] }
         };
       }
-      STATE.male.rules = { normalBase: 500, iconBase: 1000, startBudget: 10000, maxNormal: 3000, maxIcon: 5000, topupAmt: 1000 };
+      STATE.male.rules = { normalBase: 500, iconBase: 1000, startBudget: 10000, maxNormal: 3000, maxIcon: 5000, topupAmt: 1000, squadSize: 8, bidSteps: [200, 500, 1000, 2000], bidDownSteps: [200, 500] };
       STATE.male.teams = [
         { id: 1, name: 'Hyderabad Royals', owner: 'R. Deshmukh', budget: 10000 },
         { id: 2, name: 'Deccan Strikers', owner: 'A. Nair', budget: 10000 },
@@ -10975,21 +11119,36 @@
     };
     window.quickSell = (id) => {
       if (!isAdmin) return;
-      const p = S().players.find(x => x.id === id);
+      const p = S().players.find(x => String(x.id) === String(id));
+      if (!p) { showMsg('Player not found!', 'err'); return }
+      const sqCap = effSquadSize();
       document.getElementById('sellModalTitle').textContent = 'Sell — ' + p.name;
       document.getElementById('sellModalBody').innerHTML = `
-    <div class="fr"><label>Sold Price (₹)</label><input id="qP" type="number" value="${effBase(p)}"></div>
-    <div class="fr"><label>Team</label><select id="qT"><option value="">Select...</option>${S().teams.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}</select></div>
-    <div class="mbtns"><button class="btn btn-p" onclick="confirmQS(${id})">Sell</button><button class="btn" onclick="closeModal('sellModal')">Cancel</button></div>`;
+    <div class="fr"><label>Sold Price (₹)</label><input id="qP" type="number" min="0" value="${effBase(p)}"></div>
+    <div class="fr"><label>Team</label><select id="qT"><option value="">Select...</option>${S().teams.map(t => {
+      const have = S().players.filter(pl => isPlayerOnTeam(pl, t.id)).length;
+      const isFull = have >= sqCap;
+      return `<option value="${t.id}" ${isFull ? 'disabled' : ''}>${escHtml(t.name)} (${have}/${sqCap}${isFull ? ' FULL' : ' · ' + fmt(teamRem(t)) + ' left'})</option>`;
+    }).join('')}</select></div>
+    <div class="mbtns"><button class="btn btn-p" onclick="confirmQS(${p.id})">Sell</button><button class="btn" onclick="closeModal('sellModal')">Cancel</button></div>`;
       document.getElementById('sellModal').classList.add('open');
     };
     window.confirmQS = async (id) => {
-      const price = parseInt(document.getElementById('qP').value) || 0, tid = parseInt(document.getElementById('qT').value) || 0;
-      if (!tid) { showMsg('Select a team', 'err'); return }
-      const p = S().players.find(x => x.id === id), t = S().teams.find(x => x.id === tid);
+      const price = parseInt(document.getElementById('qP').value, 10);
+      const tidVal = document.getElementById('qT').value;
+      if (!tidVal) { showMsg('Select a team', 'err'); return }
+      if (!Number.isFinite(price) || price < 0) { showMsg('Enter a valid price', 'err'); return }
+      const p = S().players.find(x => String(x.id) === String(id));
+      const t = S().teams.find(x => String(x.id) === String(tidVal));
+      if (!p || !t) { showMsg('Player or team not found!', 'err'); return }
+      const sqCap = effSquadSize();
+      const have = S().players.filter(pl => isPlayerOnTeam(pl, t.id)).length;
+      if (have >= sqCap) { showMsg(`${t.name} squad is full (${have}/${sqCap})!`, 'err'); return }
       if (price > effMax(p)) { showMsg('Exceeds max bid ' + fmt(effMax(p)), 'err'); return }
-      if (teamSpent(tid) + price > t.budget) { showMsg('Team budget exceeded!', 'err'); return }
-      const i = S().players.findIndex(p => p.id === id); S().players[i].soldPrice = price; S().players[i].team = tid;
+      if (teamSpent(t.id) + price > t.budget) { showMsg('Team budget exceeded!', 'err'); return }
+      const i = S().players.findIndex(x => x.id === p.id);
+      if (i < 0) { showMsg('Player not found!', 'err'); return }
+      S().players[i].soldPrice = price; S().players[i].team = t.id;
       await saveToFirestore(); closeModal('sellModal'); if (window.CricForgeUI) window.CricForgeUI.flashArenaSurge(); showMsg('Player sold!', 'ok'); renderAll();
     };
 
@@ -11357,7 +11516,7 @@
               }
               fSlide.addText(String(tm.name || ''), { x: x + 0.12, y: y + 1.42, w: 2.68, h: 0.45, fontSize: 16, bold: true, color: PT.white, fontFace: PPT_FONT, align: 'center' });
               fSlide.addText(String(tm.owner || 'Franchise Squad'), { x: x + 0.12, y: y + 1.86, w: 2.68, h: 0.3, fontSize: 12, color: PT.muted, fontFace: PPT_FONT, align: 'center' });
-              const soldCnt = players.filter(pl => pl.team === tm.id).length;
+              const soldCnt = players.filter(pl => isPlayerOnTeam(pl, tm.id)).length;
               fSlide.addText(`Purse ₹${Number(tm.budget || 0).toLocaleString('en-IN')} · ${soldCnt} Players`, {
                 x: x + 0.12, y: y + 2.16, w: 2.68, h: 0.32, fontSize: 11.5, bold: true, color: PT.teal, fontFace: PPT_FONT, align: 'center'
               });
@@ -11464,7 +11623,7 @@
           }
 
           // Drafted Team Badge & Logo if sold
-          const soldTeam = p.team ? teams.find(tm => tm.id === p.team) : null;
+          const soldTeam = p.team ? teams.find(tm => isPlayerOnTeam(p, tm.id)) : null;
           if (soldTeam) {
             slide.addShape('rect', {
               x: rx, y: 5.82, w: 7.35, h: 1.06,
