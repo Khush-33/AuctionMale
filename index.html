@@ -5053,20 +5053,20 @@
 
       <!-- PUBLIC SHAREABLE AUCTION LANDING FALLBACK -->
       <div id="shareBroadcastPage" style="display:none">
-        <div class="card" style="text-align:center;padding:36px 24px">
+        <div class="card" style="text-align:center;padding:34px 22px">
           <div
-            style="font-family:'Public Sans',sans-serif;font-size:14px;letter-spacing:0.11em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:10px">
+            style="font-family:'Public Sans',sans-serif;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);opacity:0.72;font-weight:500;margin-bottom:8px">
             Live Auction Broadcast · Open Access</div>
           <h1
-            style="font-family:'Outfit',sans-serif;font-size:34px;font-weight:700;letter-spacing:-0.02em;text-transform:none;color:var(--text);margin-bottom:10px">
+            style="font-family:'Outfit',sans-serif;font-size:26px;font-weight:600;letter-spacing:-0.015em;text-transform:none;color:rgba(230,226,223,0.84);margin-bottom:8px">
             Welcome to the Auction Hall</h1>
-          <p style="font-size:16px;color:var(--muted);max-width:52ch;margin:0 auto 20px;line-height:1.55">Watch the
+          <p style="font-size:15px;color:var(--muted);opacity:0.74;max-width:50ch;margin:0 auto 20px;line-height:1.5">Watch the
             broadcast screen, live auctioneer floor, and real-time franchise owner paddles as players go under the
             hammer.</p>
           <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap">
-            <button class="btn btn-gold" style="padding:12px 24px;font-size:18px" onclick="openLiveView()">Step Inside the
+            <button class="btn" style="padding:11px 20px;font-size:15px;color:var(--muted);opacity:0.8" onclick="openLiveView()">Step Inside the
               Auction Hall</button>
-            <a href="index.html" class="btn" style="padding:12px 22px;font-size:16px;text-decoration:none">Visit CricForge Landing</a>
+            <a href="index.html" class="btn cf-specter-cta" style="display:inline-flex;align-items:center;gap:8px;padding:13px 24px;font-size:16px;text-decoration:none"><span>Why Just Watch? Host Your Own League · Limited Offer</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
           </div>
         </div>
       </div>
@@ -6993,12 +6993,12 @@
             aria-label="3D Live Auction Stage with Auctioneer and Franchise Owner Desks"></canvas>
           <button type="button" id="lv3dFsCloseBtn" class="lv-fs-close-btn" onclick="exit3DStageFullscreen()" aria-label="Exit Full Screen 3D Stage" title="Exit Full Screen">✕</button>
           <div class="lv-3d-top-hud">
-            <span class="lv-highest-bidder-bug is-idle" id="lvHighestBidderBug" aria-live="polite">Pre-Auction Standby ·
-              Awaiting Opening Bid</span>
+            <span class="lv-highest-bidder-bug is-idle" id="lvHighestBidderBug" aria-live="polite">Stage Standby ·
+              Awaiting Bid</span>
             <div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0">
               <span class="lv-cam-hint">3D STAGE</span>
               <button type="button" id="lv3dFsBtn" class="lv-fs-enter-btn" onclick="enter3DStageFullscreen()" aria-label="Enter Full Screen 3D Stage">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="15 3 21 3 21 9"></polyline>
                   <polyline points="9 21 3 21 3 15"></polyline>
                   <line x1="21" y1="3" x2="14" y2="10"></line>
@@ -9672,7 +9672,7 @@
             hiBug.textContent = `ON STAGE · LOT #${p.id} · OPENING BIDS`;
           } else {
             hiBug.className = 'lv-highest-bidder-bug is-idle';
-            hiBug.textContent = 'PRE-AUCTION STANDBY · AWAITING OPENING BID';
+            hiBug.textContent = 'Stage Standby · Awaiting Bid';
           }
         }
         let pStatsTxt = '';
