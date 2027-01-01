@@ -2411,6 +2411,123 @@ tr.cf-cutoff-row td {
   color: var(--secondary);
 }
 
+.lv-fs-enter-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  min-height: 36px;
+  border-radius: 6px;
+  background: #2B1D19;
+  border: 1.5px solid #FFB59F;
+  color: #FFE2DA;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background 140ms ease, transform 140ms ease, border-color 140ms ease;
+  white-space: nowrap;
+}
+
+.lv-fs-enter-btn:hover {
+  background: #B4431F;
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
+.lv-fs-enter-btn:active {
+  transform: scale(0.97);
+}
+
+.lv-fs-close-btn {
+  display: none;
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 25;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: rgba(20, 19, 18, 0.9);
+  border: 1.5px solid #FFB59F;
+  color: #FFFFFF;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.lv-fs-close-btn:hover {
+  background: #B4431F;
+  border-color: #FFFFFF;
+}
+
+body.cf-3d-fs-lock {
+  overflow: hidden !important;
+}
+
+.lv-3d-viewport.is-fs {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  z-index: 10020 !important;
+  background: #121110 !important;
+  display: block !important;
+  overflow: hidden !important;
+}
+
+.lv-3d-viewport.is-fs.is-fs-rot {
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100vh !important;
+  width: 100dvh !important;
+  height: 100vw !important;
+  transform: translate(-50%, -50%) rotate(90deg) !important;
+  transform-origin: center center !important;
+}
+
+.lv-3d-viewport.is-fs #lv3dCanvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  touch-action: none !important;
+}
+
+.lv-3d-viewport.is-fs .lv-3d-top-hud {
+  position: absolute !important;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  right: 68px;
+  padding: 0 !important;
+  background: transparent !important;
+  border-bottom: none !important;
+  z-index: 15;
+}
+
+.lv-3d-viewport.is-fs .lv-fs-enter-btn,
+.lv-3d-viewport.is-fs .lv-cam-hint {
+  display: none !important;
+}
+
+.lv-3d-viewport.is-fs .lv-fs-close-btn {
+  display: inline-flex !important;
+}
+
 .lv-3d-bottom-hud {
   position: absolute;
   left: 12px;
@@ -2442,6 +2559,14 @@ tr.cf-cutoff-row td {
     border-bottom: 1px solid var(--line);
     flex-wrap: wrap;
     gap: 6px;
+  }
+
+  .lv-cam-hint {
+    display: none;
+  }
+
+  .lv-fs-enter-btn {
+    padding: 6px 10px;
   }
 
   #lv3dCanvas {

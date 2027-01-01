@@ -1700,13 +1700,13 @@
     }
     if (!st.renderer || !st.scene || !st.camera) return;
 
-    const rect = canvas.getBoundingClientRect();
-    const cw = Math.max(240, Math.round(rect.width));
-    const ch = Math.max(180, Math.round(rect.height));
-    const isPhone = cw < 640;
+    const cw = Math.max(240, Math.round(canvas.clientWidth || canvas.getBoundingClientRect().width || 800));
+    const ch = Math.max(180, Math.round(canvas.clientHeight || canvas.getBoundingClientRect().height || 360));
+    const isFs = !!(canvas.parentElement && canvas.parentElement.classList.contains('is-fs'));
+    const isPhone = cw < 640 && !isFs;
     const aspect = cw / ch;
-    const targetFov = isPhone ? 68 : (aspect < 1.38 ? Math.min(72, Math.max(56, Math.round(56 + (1.38 - aspect) * 28))) : 56);
-    const dpr = Math.min(global.devicePixelRatio || 1, isPhone ? 1.25 : 1.5);
+    const targetFov = isPhone ? 68 : (isFs ? 50 : (aspect < 1.38 ? Math.min(72, Math.max(56, Math.round(56 + (1.38 - aspect) * 28))) : 56));
+    const dpr = Math.min(global.devicePixelRatio || 1, isFs ? 2 : (isPhone ? 1.25 : 1.5));
     if (canvas.width !== Math.round(cw * dpr) || Math.abs(st.camera.fov - targetFov) > 0.5) {
       st.renderer.setPixelRatio(dpr);
       st.renderer.setSize(cw, ch, false);
@@ -2367,8 +2367,15 @@
           if (!e.touches || !e.touches[0]) return;
           const r = wrap.getBoundingClientRect();
           if (!r.width || !r.height) return;
-          st.targetYaw = ((e.touches[0].clientX - r.left) / r.width - 0.5) * 2.0;
-          st.targetPitch = ((e.touches[0].clientY - r.top) / r.height - 0.5) * -0.9;
+          const nx = (e.touches[0].clientX - r.left) / r.width - 0.5;
+          const ny = (e.touches[0].clientY - r.top) / r.height - 0.5;
+          if (wrap.classList.contains('is-fs-rot')) {
+            st.targetYaw = ny * 2.0;
+            st.targetPitch = nx * 0.9;
+          } else {
+            st.targetYaw = nx * 2.0;
+            st.targetPitch = ny * -0.9;
+          }
         }, { passive: true });
       }
 

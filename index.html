@@ -5063,8 +5063,11 @@
           <p style="font-size:16px;color:var(--muted);max-width:52ch;margin:0 auto 20px;line-height:1.55">Watch the
             broadcast screen, live auctioneer floor, and real-time franchise owner paddles as players go under the
             hammer.</p>
-          <button class="btn btn-gold" style="padding:12px 24px;font-size:18px" onclick="openLiveView()">Step Inside the
-            Auction Hall</button>
+          <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-gold" style="padding:12px 24px;font-size:18px" onclick="openLiveView()">Step Inside the
+              Auction Hall</button>
+            <a href="index.html" class="btn" style="padding:12px 22px;font-size:16px;text-decoration:none">Visit CricForge Landing</a>
+          </div>
         </div>
       </div>
 
@@ -6988,10 +6991,22 @@
         <div class="lv-3d-viewport mood-idle" id="lv3dViewport">
           <canvas id="lv3dCanvas" role="img"
             aria-label="3D Live Auction Stage with Auctioneer and Franchise Owner Desks"></canvas>
+          <button type="button" id="lv3dFsCloseBtn" class="lv-fs-close-btn" onclick="exit3DStageFullscreen()" aria-label="Exit Full Screen 3D Stage" title="Exit Full Screen">✕</button>
           <div class="lv-3d-top-hud">
             <span class="lv-highest-bidder-bug is-idle" id="lvHighestBidderBug" aria-live="polite">Pre-Auction Standby ·
               Awaiting Opening Bid</span>
-            <span class="lv-cam-hint">3D STAGE</span>
+            <div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0">
+              <span class="lv-cam-hint">3D STAGE</span>
+              <button type="button" id="lv3dFsBtn" class="lv-fs-enter-btn" onclick="enter3DStageFullscreen()" aria-label="Enter Full Screen 3D Stage">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <polyline points="9 21 3 21 3 15"></polyline>
+                  <line x1="21" y1="3" x2="14" y2="10"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+                <span>Full Screen</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -10278,7 +10293,86 @@
       STATE.male.auctionState = { currentId: 1, bid: 2400, sel: 1, drawn: [1, 2, 3] };
       openLiveView();
     };
+    let _fsOrientationResizeBound = false;
+    function sync3DFullscreenOrientation() {
+      const vp = document.getElementById('lv3dViewport');
+      if (!vp) return;
+      if (!vp.classList.contains('is-fs')) {
+        vp.classList.remove('is-fs-rot');
+        document.body.classList.remove('cf-3d-fs-lock');
+        return;
+      }
+      const isPortrait = window.innerHeight > window.innerWidth;
+      const isMobileLike = Math.min(window.innerWidth, window.innerHeight) <= 900 || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+      vp.classList.toggle('is-fs-rot', isPortrait && isMobileLike);
+      if (window.CricForgeUI && window.CricForgeUI.syncAuction3DArena && window._lastLvArenaPayload) {
+        requestAnimationFrame(() => window.CricForgeUI.syncAuction3DArena(window._lastLvArenaPayload));
+      }
+    }
+    window.enter3DStageFullscreen = async () => {
+      const vp = document.getElementById('lv3dViewport');
+      if (!vp) return;
+      vp.classList.add('is-fs');
+      document.body.classList.add('cf-3d-fs-lock');
+      if (!_fsOrientationResizeBound) {
+        _fsOrientationResizeBound = true;
+        window.addEventListener('resize', sync3DFullscreenOrientation, { passive: true });
+        window.addEventListener('orientationchange', () => setTimeout(sync3DFullscreenOrientation, 120), { passive: true });
+        document.addEventListener('fullscreenchange', () => {
+          const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+          if (!fsEl && vp.classList.contains('is-fs') && vp._usedNativeFs) {
+            window.exit3DStageFullscreen();
+          } else {
+            sync3DFullscreenOrientation();
+          }
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && vp.classList.contains('is-fs')) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+            window.exit3DStageFullscreen();
+          }
+        }, true);
+      }
+      vp._usedNativeFs = false;
+      sync3DFullscreenOrientation();
+      const isMobileView = Math.min(window.innerWidth, window.innerHeight) <= 900 || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+      const reqFs = vp.requestFullscreen || vp.webkitRequestFullscreen || vp.msRequestFullscreen;
+      if (reqFs) {
+        try {
+          Promise.resolve(reqFs.call(vp)).then(() => {
+            vp._usedNativeFs = true;
+            if (isMobileView && screen.orientation && typeof screen.orientation.lock === 'function') {
+              return screen.orientation.lock('landscape').catch(() => {});
+            }
+          }).then(() => {
+            sync3DFullscreenOrientation();
+          }).catch(() => {});
+        } catch { }
+      }
+      setTimeout(sync3DFullscreenOrientation, 180);
+    };
+    window.exit3DStageFullscreen = async () => {
+      const vp = document.getElementById('lv3dViewport');
+      if (!vp) return;
+      vp.classList.remove('is-fs', 'is-fs-rot');
+      vp._usedNativeFs = false;
+      document.body.classList.remove('cf-3d-fs-lock');
+      try {
+        if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock();
+      } catch { }
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (fsEl && exitFs) {
+        try { await exitFs.call(document); } catch { }
+      }
+      if (window.CricForgeUI && window.CricForgeUI.syncAuction3DArena && window._lastLvArenaPayload) {
+        requestAnimationFrame(() => window.CricForgeUI.syncAuction3DArena(window._lastLvArenaPayload));
+      }
+    };
     window.closeLiveView = () => {
+      if (typeof window.exit3DStageFullscreen === 'function') window.exit3DStageFullscreen();
       document.getElementById('liveView').classList.remove('on');
       if (window.CricForgeUI && window.CricForgeUI.stopAuction3DArena) window.CricForgeUI.stopAuction3DArena();
       _lvActiveStamp = null;
