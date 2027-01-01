@@ -2406,13 +2406,31 @@ tr.cf-cutoff-row td {
   border: 1.5px solid #FFF3B0 !important;
   box-shadow: 0 6px 24px rgba(255, 210, 63, 0.34);
   font-weight: 800 !important;
+  white-space: normal !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+  line-height: 1.3 !important;
   transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+}
+
+.cf-specter-cta svg {
+  flex-shrink: 0;
 }
 
 .cf-specter-cta:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 28px rgba(255, 210, 63, 0.5);
   filter: brightness(1.05);
+}
+
+@media (max-width: 640px) {
+  .cf-specter-cta {
+    width: 100%;
+    padding: 12px 14px !important;
+    font-size: 15px !important;
+    justify-content: center;
+  }
 }
 
 .lv-cam-hint {
