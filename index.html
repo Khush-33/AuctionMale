@@ -9413,13 +9413,48 @@
       }
 
       const maxPid = S().players.reduce((mx, pl) => Math.max(mx, Number(pl.id) || 0), 0);
+      const gm = window._drawGenMode || 'random';
+      const gf = window._drawGenFilter || 'all';
+      const unsoldPoolCnt = S().players.filter(pl => !pl.team).length;
       const drawHtml = `<div class="draw-box ${gender}">
     <div style="font-family:'Public Sans',sans-serif;font-size:14px;font-weight:600;color:var(--gold);margin-bottom:12px;letter-spacing:0.11em;text-transform:uppercase">Call Next Contender</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap">
-      <input class="draw-input" type="number" id="drawIdInput" min="1" max="${maxPid || 1}" placeholder="—" onkeydown="if(event.key==='Enter')drawPlayer()">
+      <input class="draw-input" type="number" id="drawIdInput" min="1" max="${maxPid || 1}" value="${_lastGeneratedPickId ? _lastGeneratedPickId : ''}" placeholder="—" onkeydown="if(event.key==='Enter')drawPlayer()">
       <button class="btn btn-p" style="padding:12px 24px;font-size:18px;border-radius:4px" onclick="drawPlayer()">Open Floor</button>
     </div>
-    <div style="font-size:14px;color:var(--muted);margin-top:10px">${maxPid ? `Enter a Player ID (1–${maxPid}).` : 'Add players before drawing.'} When the gavel falls, it is final.</div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="font-size:14px;font-weight:600;color:var(--text)">Auto / Random Contender Generator <span style="color:var(--muted);font-weight:400">(${unsoldPoolCnt} unsold)</span></div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%">
+        <select id="drawGenMode" aria-label="Player generator mode" onchange="window._drawGenMode=this.value" style="font-size:16px;min-height:40px;padding:7px 10px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:6px;max-width:100%">
+          <option value="random" ${gm === 'random' ? 'selected' : ''}>Random (Any Unsold)</option>
+          <option value="base_desc_rand" ${gm === 'base_desc_rand' ? 'selected' : ''}>Random · Highest Base First (Desc)</option>
+          <option value="base_asc_rand" ${gm === 'base_asc_rand' ? 'selected' : ''}>Random · Lowest Base First (Asc)</option>
+          <option value="role_rand" ${gm === 'role_rand' ? 'selected' : ''}>Random · By Role Batch</option>
+          <option value="id_asc" ${gm === 'id_asc' ? 'selected' : ''}>Ascending · ID (#1 → N)</option>
+          <option value="id_desc" ${gm === 'id_desc' ? 'selected' : ''}>Descending · ID (N → #1)</option>
+          <option value="base_desc" ${gm === 'base_desc' ? 'selected' : ''}>Descending · Base Price High → Low</option>
+          <option value="base_asc" ${gm === 'base_asc' ? 'selected' : ''}>Ascending · Base Price Low → High</option>
+          <option value="name_asc" ${gm === 'name_asc' ? 'selected' : ''}>Ascending · Name (A → Z)</option>
+          <option value="name_desc" ${gm === 'name_desc' ? 'selected' : ''}>Descending · Name (Z → A)</option>
+          <option value="age_asc" ${gm === 'age_asc' ? 'selected' : ''}>Ascending · Age (Low → High)</option>
+          <option value="age_desc" ${gm === 'age_desc' ? 'selected' : ''}>Descending · Age (High → Low)</option>
+        </select>
+        <select id="drawGenFilter" aria-label="Player generator pool filter" onchange="window._drawGenFilter=this.value" style="font-size:16px;min-height:40px;padding:7px 10px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:6px;max-width:100%">
+          <option value="all" ${gf === 'all' ? 'selected' : ''}>Pool: All Unsold</option>
+          <option value="Batsmen" ${gf === 'Batsmen' ? 'selected' : ''}>Role: Batsmen</option>
+          <option value="Bowler" ${gf === 'Bowler' ? 'selected' : ''}>Role: Bowler</option>
+          <option value="All-rounder" ${gf === 'All-rounder' ? 'selected' : ''}>Role: All-rounder</option>
+          <option value="icon" ${gf === 'icon' ? 'selected' : ''}>Type: Icon Only</option>
+          <option value="normal" ${gf === 'normal' ? 'selected' : ''}>Type: Normal Only</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn" id="genDrawPreviewBtn" onclick="generateNextDrawPlayer(false)">Generate Player</button>
+        <button type="button" class="btn btn-gold" id="genDrawOpenBtn" onclick="generateNextDrawPlayer(true)">Generate &amp; Open Floor</button>
+      </div>
+      <div id="drawGenPreview" style="font-size:14px;color:var(--gold);min-height:20px;display:${_lastGeneratedPickLabel ? 'block' : 'none'}">${escHtml(_lastGeneratedPickLabel || '')}</div>
+    </div>
+    <div style="font-size:14px;color:var(--muted);margin-top:10px">${maxPid ? `Enter a Player ID (1–${maxPid}) or use the generator above.` : 'Add players before drawing.'} When the gavel falls, it is final.</div>
   </div>`;
 
       if (!p) { div.innerHTML = drawHtml + gridHtml; return }
@@ -9933,6 +9968,103 @@
     // ═══════════════════════════════════════════════════════
     // AUCTION ACTIONS
     // ═══════════════════════════════════════════════════════
+    window._drawGenMode = window._drawGenMode || 'random';
+    window._drawGenFilter = window._drawGenFilter || 'all';
+    let _lastGeneratedPickId = null;
+    let _lastGeneratedPickLabel = '';
+
+    window.generateNextDrawPlayer = (autoOpen = false) => {
+      if (!isAdmin) { showMsg('Admin only', 'err'); return null }
+      const modeEl = document.getElementById('drawGenMode');
+      const filtEl = document.getElementById('drawGenFilter');
+      const mode = (modeEl ? modeEl.value : window._drawGenMode) || 'random';
+      const filt = (filtEl ? filtEl.value : window._drawGenFilter) || 'all';
+      window._drawGenMode = mode;
+      window._drawGenFilter = filt;
+
+      const as = S().auctionState || (S().auctionState = { currentId: null, bid: 0, sel: null, drawn: [] });
+      const drawnSet = new Set((Array.isArray(as.drawn) ? as.drawn : []).map(x => String(x)));
+      const matchesFilter = (pl) => {
+        if (pl.team) return false;
+        if (filt === 'Batsmen' || filt === 'Bowler' || filt === 'All-rounder') return pl.role === filt;
+        if (filt === 'icon') return !!pl.icon;
+        if (filt === 'normal') return !pl.icon;
+        return true;
+      };
+
+      const allMatchingUnsold = (S().players || []).filter(matchesFilter);
+      if (!allMatchingUnsold.length) {
+        showMsg('No unsold players match the selected filter!', 'err');
+        return null;
+      }
+
+      // Prefer players not yet drawn and not currently on stage; if exhausted, recycle skipped unsold players (avoiding active currentId if alternatives exist)
+      const notOnStage = allMatchingUnsold.filter(pl => String(pl.id) !== String(as.currentId));
+      const poolNonActive = notOnStage.length ? notOnStage : allMatchingUnsold;
+      const freshPool = poolNonActive.filter(pl => !drawnSet.has(String(pl.id)));
+      const candidates = freshPool.length ? freshPool : poolNonActive;
+
+      const pickRandom = (arr) => {
+        if (!arr || !arr.length) return null;
+        if (!autoOpen && _lastGeneratedPickId !== null && arr.length > 1) {
+          const alt = arr.filter(pl => String(pl.id) !== String(_lastGeneratedPickId));
+          if (alt.length) return alt[Math.floor(Math.random() * alt.length)];
+        }
+        return arr[Math.floor(Math.random() * arr.length)];
+      };
+      let chosen = null;
+      let tierNote = '';
+      if (mode === 'random') {
+        chosen = pickRandom(candidates);
+      } else if (mode === 'base_desc_rand') {
+        const topBase = Math.max(...candidates.map(pl => effBase(pl)));
+        const topTier = candidates.filter(pl => effBase(pl) === topBase);
+        chosen = pickRandom(topTier);
+        tierNote = ` · ${topTier.length} left in ${fmt(topBase)} top tier`;
+      } else if (mode === 'base_asc_rand') {
+        const lowBase = Math.min(...candidates.map(pl => effBase(pl)));
+        const lowTier = candidates.filter(pl => effBase(pl) === lowBase);
+        chosen = pickRandom(lowTier);
+        tierNote = ` · ${lowTier.length} left in ${fmt(lowBase)} tier`;
+      } else if (mode === 'role_rand') {
+        const roleOrder = ['Batsmen', 'Bowler', 'All-rounder'];
+        const nextRole = roleOrder.find(r => candidates.some(pl => pl.role === r));
+        const bucket = nextRole ? candidates.filter(pl => pl.role === nextRole) : candidates;
+        chosen = pickRandom(bucket);
+        if (nextRole) tierNote = ` · ${bucket.length} left in ${nextRole}`;
+      } else {
+        const sorted = candidates.slice().sort((a, b) => {
+          const idA = Number(a.id) || 0, idB = Number(b.id) || 0;
+          if (mode === 'id_desc') return idB - idA;
+          if (mode === 'base_desc') return (effBase(b) - effBase(a)) || (idA - idB);
+          if (mode === 'base_asc') return (effBase(a) - effBase(b)) || (idA - idB);
+          if (mode === 'name_asc') return String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }) || (idA - idB);
+          if (mode === 'name_desc') return String(b.name || '').localeCompare(String(a.name || ''), undefined, { sensitivity: 'base' }) || (idA - idB);
+          if (mode === 'age_asc') return ((Number(a.age) || 0) - (Number(b.age) || 0)) || (idA - idB);
+          if (mode === 'age_desc') return ((Number(b.age) || 0) - (Number(a.age) || 0)) || (idA - idB);
+          return idA - idB;
+        });
+        chosen = sorted[0];
+      }
+
+      if (!chosen) return null;
+      _lastGeneratedPickId = chosen.id;
+      _lastGeneratedPickLabel = `Next Pick: #${chosen.id} · ${chosen.name} · ${chosen.role} · Base ${fmt(effBase(chosen))}${tierNote}`;
+      const inp = document.getElementById('drawIdInput');
+      if (inp) inp.value = chosen.id;
+      const prevEl = document.getElementById('drawGenPreview');
+      if (prevEl) {
+        prevEl.style.display = 'block';
+        prevEl.textContent = _lastGeneratedPickLabel;
+      }
+      if (autoOpen) {
+        window.drawPlayer();
+      } else {
+        showMsg(`Picked #${chosen.id} ${chosen.name}${freshPool.length ? '' : ' (skipped pool)'}`, 'ok');
+      }
+      return chosen;
+    };
+
     window.drawPlayer = () => {
       if (!isAdmin) { showMsg('Admin only', 'err'); return }
       const inp = document.getElementById('drawIdInput'); if (!inp) return;
@@ -9947,6 +10079,8 @@
       as.bidHistory = [{ bid: as.bid, teamId: null, teamName: 'Opening Base', kind: 'open', ts: Date.now() }];
       p.bidHistory = [...as.bidHistory];
       if (!as.drawn.includes(p.id)) as.drawn.push(p.id);
+      _lastGeneratedPickId = null;
+      _lastGeneratedPickLabel = '';
       saveToFirestore(); renderAuction(); renderLiveView();
     };
     window.adjBid = (d) => {
