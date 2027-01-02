@@ -6574,7 +6574,20 @@
             <option value="icon">Icon only</option>
             <option value="normal">Normal only</option>
           </select>
+          <select id="sortPlayers" onchange="renderPlayers()" aria-label="Sort players">
+            <option value="id_asc">Sort: ID Ascending</option>
+            <option value="id_desc">Sort: ID Descending</option>
+            <option value="base_desc">Base Price: High → Low</option>
+            <option value="base_asc">Base Price: Low → High</option>
+            <option value="name_asc">Name: A → Z</option>
+            <option value="name_desc">Name: Z → A</option>
+            <option value="sold_desc">Sold Price: High → Low</option>
+            <option value="age_asc">Age: Low → High</option>
+            <option value="age_desc">Age: High → Low</option>
+          </select>
           <div style="display:none;gap:8px;margin-left:auto;align-items:center;flex-wrap:wrap" id="playersAdminActions">
+            <button type="button" class="btn btn-gold" id="playersExportPdfBtn"
+              onclick="downloadPlayersPDF()">Export PDF</button>
             <button type="button" class="btn" id="fixShiftedPhotosBtn"
               onclick="openPhotoRepairModal()">Fix Photos</button>
             <button type="button" class="btn btn-d" id="togglePlayerRemoveModeBtn"
@@ -8963,17 +8976,42 @@
       renderTeams();
     };
 
+    const PLAYER_SORT_LABELS = {
+      id_asc: 'ID Ascending',
+      id_desc: 'ID Descending',
+      base_desc: 'Base Price High to Low',
+      base_asc: 'Base Price Low to High',
+      name_asc: 'Name A to Z',
+      name_desc: 'Name Z to A',
+      sold_desc: 'Sold Price High to Low',
+      age_asc: 'Age Low to High',
+      age_desc: 'Age High to Low'
+    };
+
     function getFilteredPlayers() {
-      const search = (document.getElementById('searchPlayer') || { value: '' }).value.toLowerCase();
+      const search = (document.getElementById('searchPlayer') || { value: '' }).value.trim().toLowerCase();
       const role = (document.getElementById('filterRole') || { value: '' }).value;
       const status = (document.getElementById('filterStatus') || { value: '' }).value;
       const icon = (document.getElementById('filterIcon') || { value: '' }).value;
-      return S().players.filter(p =>
-        (!search || p.name.toLowerCase().includes(search)) &&
+      const sortKey = (document.getElementById('sortPlayers') || { value: 'id_asc' }).value || 'id_asc';
+      const filtered = (S().players || []).filter(p =>
+        (!search || String(p.name || '').toLowerCase().includes(search)) &&
         (!role || p.role === role) &&
         (!status || (status === 'sold' ? !!p.team : !p.team)) &&
         (!icon || (icon === 'icon' ? p.icon : !p.icon))
       );
+      return filtered.slice().sort((a, b) => {
+        const idA = Number(a.id) || 0, idB = Number(b.id) || 0;
+        if (sortKey === 'id_desc') return idB - idA;
+        if (sortKey === 'base_desc') return (effBase(b) - effBase(a)) || (idA - idB);
+        if (sortKey === 'base_asc') return (effBase(a) - effBase(b)) || (idA - idB);
+        if (sortKey === 'name_asc') return String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }) || (idA - idB);
+        if (sortKey === 'name_desc') return String(b.name || '').localeCompare(String(a.name || ''), undefined, { sensitivity: 'base' }) || (idA - idB);
+        if (sortKey === 'sold_desc') return ((Number(b.soldPrice) || 0) - (Number(a.soldPrice) || 0)) || (effBase(b) - effBase(a)) || (idA - idB);
+        if (sortKey === 'age_asc') return ((Number(a.age) || 0) - (Number(b.age) || 0)) || (idA - idB);
+        if (sortKey === 'age_desc') return ((Number(b.age) || 0) - (Number(a.age) || 0)) || (idA - idB);
+        return idA - idB;
+      });
     }
 
     function syncPlayerBulkBar(filteredList) {
@@ -9069,7 +9107,7 @@
         return;
       }
       tb.innerHTML = f.map(p => {
-        const t = S().teams.find(x => x.id === p.team);
+        const t = S().teams.find(x => isPlayerOnTeam(p, x.id));
         const idArg = typeof p.id === 'string' ? `'${p.id}'` : p.id;
         const isSel = showRemove && !p._isPendingReg && _selPlayerIds.has(String(p.id));
         const jTag = (p.jerseyNumber !== undefined && p.jerseyNumber !== '' && p.jerseyNumber !== null) || p.jerseySize
@@ -11800,19 +11838,19 @@
     }
 
     const CF_PDF_THEME = {
-      bg: [20, 19, 18],          // #141312 obsidian
-      surface: [28, 27, 26],     // #1C1B1A charcoal surface
-      surfaceAlt: [33, 31, 30],  // #211F1E alternating row
-      raised: [43, 42, 40],      // #2B2A28 table header / chip
-      line: [88, 66, 59],        // #58423B subtle warm hairline
+      bg: [255, 255, 255],       // Crisp clean white paper background
+      surface: [250, 247, 244],  // Warm ivory card / header fill (#FAF7F4)
+      surfaceAlt: [244, 240, 236], // Soft sandstone alternate row (#F4F0EC)
+      raised: [236, 229, 223],   // Warm alabaster table head (#ECE5DF)
+      line: [214, 201, 192],     // Subtle warm border hairline (#D6C9C0)
       primary: [180, 67, 31],    // #B4431F terracotta primary
-      coral: [255, 181, 159],    // #FFB59F soft coral highlight
-      teal: [128, 213, 203],     // #80D5CB secondary teal
-      tealDeep: [0, 112, 104],   // #007068 deep teal container
-      text: [230, 226, 223],     // #E6E2DF crisp warm text
-      white: [255, 255, 255],
-      muted: [223, 192, 183],    // #DFC0B7 muted warm cream
-      outline: [166, 139, 131]   // #A68B83 dim slate
+      coral: [147, 44, 7],       // #932C07 deep terracotta-amber accent on light paper
+      teal: [0, 106, 99],        // #006A63 emerald-teal for sold & money highlights
+      tealDeep: [0, 85, 128],    // #005580 deep slate blue secondary banner accent
+      text: [38, 34, 32],        // #262220 crisp dark charcoal body text
+      white: [20, 19, 18],       // #141312 dark ink for primary headings/KPI numbers
+      muted: [94, 79, 73],       // #5E4F49 readable warm slate subtitle/labels
+      outline: [130, 115, 108]   // #82736C muted dash/unsold label
     };
 
     function _pdfImgFormat(dataUrl) {
@@ -11951,22 +11989,36 @@
 
     window.downloadPlayersPDF = async () => {
       if (!isAdmin) return;
-      const players = (S().players || []).slice().sort((a, b) => (a.id - b.id));
-      if (!players.length) { showMsg('No players available to export.', 'err'); return; }
+      const players = getFilteredPlayers();
+      if (!players.length) { showMsg('No players match the current filter to export.', 'err'); return; }
       const btn = document.getElementById('exportBtn');
+      const pBtn = document.getElementById('playersExportPdfBtn');
       const prevHtml = btn ? btn.innerHTML : '';
+      const prevPHtml = pBtn ? pBtn.innerHTML : '';
       if (btn) { btn.disabled = true; btn.textContent = 'Generating PDF...'; }
+      if (pBtn) { pBtn.disabled = true; pBtn.textContent = 'Generating PDF...'; }
       const fmtPdf = (n) => 'Rs. ' + Number(n || 0).toLocaleString('en-IN');
 
       try {
         const JsPdfCtor = await ensurePdfLibs();
         const drafted = players.filter(p => p.team).length;
         const iconsCnt = players.filter(p => p.icon).length;
+        const sortKey = (document.getElementById('sortPlayers') || { value: 'id_asc' }).value || 'id_asc';
+        const filterParts = [];
+        const roleF = (document.getElementById('filterRole') || { value: '' }).value;
+        const statusF = (document.getElementById('filterStatus') || { value: '' }).value;
+        const iconF = (document.getElementById('filterIcon') || { value: '' }).value;
+        const searchF = (document.getElementById('searchPlayer') || { value: '' }).value.trim();
+        if (roleF) filterParts.push(`Role: ${roleF}`);
+        if (statusF) filterParts.push(`Status: ${statusF === 'sold' ? 'Sold' : 'Unsold'}`);
+        if (iconF) filterParts.push(`Type: ${iconF === 'icon' ? 'Icon' : 'Normal'}`);
+        if (searchF) filterParts.push(`Search: ${searchF}`);
+        filterParts.push(`Order: ${PLAYER_SORT_LABELS[sortKey] || 'ID Ascending'}`);
         const docPdf = createThemedPdf(
           JsPdfCtor,
           'CRICFORGE TOURNAMENT REGISTRY | OFFICIAL PLAYER LEDGER',
-          'All Players Directory & Auction Status',
-          `${players.length} Registered Players  |  ${iconsCnt} Icon Stars  |  ${drafted} Sold`,
+          (roleF || statusF || iconF || searchF) ? 'Filtered Players Directory & Auction Status' : 'All Players Directory & Auction Status',
+          `${players.length} Players  |  ${iconsCnt} Icon Stars  |  ${drafted} Sold  |  ${filterParts.join('  |  ')}`,
           'landscape'
         );
 
@@ -12069,6 +12121,7 @@
         showMsg('❌ Players PDF failed: ' + (err.message || 'Check connection'), 'err');
       } finally {
         if (btn) { btn.disabled = false; btn.innerHTML = prevHtml; }
+        if (pBtn) { pBtn.disabled = false; pBtn.innerHTML = prevPHtml; }
       }
     };
 
